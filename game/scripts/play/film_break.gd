@@ -15,7 +15,7 @@ const POINTS := {"red": 1, "yellow": 2, "green": 3, "brown": 4, "blue": 5, "pink
 ## {"error", "set"} after logging film.error. The break is whole or not at all.
 static func load_break(path: String, positions_dir: String = Practice.POSITIONS_DIR) -> Dictionary:
 	var set_name := path.get_file().get_basename()
-	var parsed: Variant = Practice._read_json(path)
+	var parsed: Variant = Practice.read_json(path)
 	if not parsed is Dictionary:
 		return _fail(set_name, "%s is missing or not a JSON object" % path)
 	var file: Dictionary = parsed
@@ -40,7 +40,7 @@ static func load_break(path: String, positions_dir: String = Practice.POSITIONS_
 		if not ball is String or points(ball) == 0:
 			return _fail(set_name, "%s shot %d (%s): ball %s is not a snooker ball" % [path, n, position_name,
 					JSON.stringify(ball)], n, position_name)
-		var loaded := Practice._load({"position": e.get("position"), "title": ball, "hint": e.get("hint")},
+		var loaded := Practice.load_one({"position": e.get("position"), "title": ball, "hint": e.get("hint")},
 				positions_dir)
 		if loaded.has("error"):
 			return _fail(set_name, "%s shot %d (%s): %s" % [path, n, position_name, loaded["error"]], n, position_name)
@@ -81,7 +81,7 @@ static func points(ball: String) -> int:
 static func _shot(n: int, loaded: Dictionary, positions_dir: String) -> Dictionary:
 	var position_name := str(loaded.get("position", ""))
 	var path := positions_dir.path_join(position_name + ".json")
-	var fixture: Variant = Practice._read_json(path)
+	var fixture: Variant = Practice.read_json(path)
 	var measured: Variant = (fixture as Dictionary).get("measured") if fixture is Dictionary else null
 	if not measured is Dictionary:
 		return {"error": "%s has no measured object" % path}

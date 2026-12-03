@@ -17,13 +17,13 @@ const AIM_TOL_RAD := 1.0e-6
 ## index's order. A shot that can't be loaded is left out with app.error saying why.
 static func load_all(index_path: String = INDEX_PATH, positions_dir: String = POSITIONS_DIR) -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
-	var index: Variant = _read_json(index_path)
+	var index: Variant = read_json(index_path)
 	var listed: Variant = (index as Dictionary).get("shots") if index is Dictionary else null
 	if not listed is Array:
 		_warn("%s has no shots list; the practice menu is empty" % index_path)
 		return shots
 	for entry: Variant in listed:
-		var shot := _load(entry, positions_dir)
+		var shot := load_one(entry, positions_dir)
 		if shot.has("error"):
 			_warn("practice shot %s left out: %s" % [JSON.stringify(entry), shot["error"]])
 		else:
@@ -65,7 +65,7 @@ static func same_balls(a: Array[Dictionary], b: Array[Dictionary]) -> bool:
 	return true
 
 
-static func _load(entry: Variant, positions_dir: String) -> Dictionary:
+static func load_one(entry: Variant, positions_dir: String) -> Dictionary:
 	if not entry is Dictionary:
 		return {"error": "not an object"}
 	var e: Dictionary = entry
@@ -76,7 +76,7 @@ static func _load(entry: Variant, positions_dir: String) -> Dictionary:
 	if not position_name.is_valid_filename() or position_name.contains("."):
 		return {"error": "%s is not a position name" % JSON.stringify(position_name)}
 	var path := positions_dir.path_join(position_name + ".json")
-	var fixture: Variant = _read_json(path)
+	var fixture: Variant = read_json(path)
 	if fixture == null:
 		return {"error": "%s is missing or not JSON (scripts/sync_data.py copies it from core/tests/fixtures/positions)" % path}
 	var position: Dictionary = HarnessScript.position_from_fixture(fixture)
@@ -103,7 +103,7 @@ static func _strike(value: Variant) -> Dictionary:
 	return strike
 
 
-static func _read_json(path: String) -> Variant:
+static func read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
 	var json := JSON.new()
