@@ -6,6 +6,7 @@ extends TestCase
 
 const MainScript := preload("res://scripts/main.gd")
 const HarnessScript := preload("res://scripts/autoload/harness.gd")
+const HudScript := preload("res://scripts/hud.gd")
 const SAMPLE := "res://tests/data/film_break_sample.json"
 const TEMP_DIR := "user://test_practice_main"
 const TRUMP := "film_trump_screw_left"
@@ -113,11 +114,19 @@ func test_pro_shots_lists_the_nine_and_steps_through_them() -> void:
 	var state := main.harness_film_state()
 	check_eq([state["set"], state["mode"], state["phase"], state["n"], state["of"]], ["pro_shots", "yours", "ready", 1, 9],
 			"the first shot, the player's, with nothing watched first")
-	check_eq(Array(state["controls"]), ["forward", "show_me", "close"], "the first has no Back, and no shot has Watch")
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "forward", "show_me", "close"], ["back"]],
+			"the first has Back dimmed, and no shot has Watch")
+	check(strip.button("back").disabled and strip.button("back").visible, "on the strip too: in place, dimmed")
+	var controls_row := strip.get_node("Row/Controls") as Control
+	await tree.process_frame
+	await tree.process_frame
+	var row_at := controls_row.global_position.x
 	check_eq([state["break_points"], state["strip"]["break"]], [-1, ""], "no break is counted")
 	for i in range(0, shots.size()):
 		if i > 0:
 			strip.button("forward").pressed.emit()
+			await tree.process_frame
+			await tree.process_frame
 		state = main.harness_film_state()
 		var shot: Dictionary = shots[i]
 		check_eq([state["n"], state["position"], state["mode"], state["phase"]], [i + 1, shot["position"], "yours", "ready"],
@@ -127,7 +136,12 @@ func test_pro_shots_lists_the_nine_and_steps_through_them() -> void:
 		check_eq(state["ring"] != null, shot.has("stop"), "%s: a ring where the film's white stopped, when it was measured"
 				% shot["position"])
 		check(_same(main.harness_state()["balls"], shot["balls"]), "%s is on the table" % shot["position"])
-	check(not Array(state["controls"]).has("forward") and Array(state["controls"]).has("back"), "the last has no Forward")
+		check_eq(controls_row.global_position.x, row_at, "%s: the buttons stay where they were" % shot["position"])
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "forward", "show_me", "close"], ["forward"]],
+			"the last has Forward dimmed")
+	check(strip.button("forward").disabled and not strip.button("back").disabled, "on the strip too")
+	var refused := main.harness_film_press("forward")
+	check(str(refused.get("error", "")).contains("dimmed"), "the harness cannot press it: %s" % [refused.get("error")])
 	strip.button("back").pressed.emit()
 	check_eq(main.harness_film_state()["n"], 8, "Back steps back")
 	_mark_log()
@@ -168,6 +182,9 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	check(state["ring"] != null and Vector2(state["ring"][0], state["ring"][1]).distance_to(stop) < 1e-4,
 			"a ring where the film's white stopped: %s" % [state["ring"]])
 	check(state["controls_shown"] and state["cued"] and not state["view"], "his controls and his cue, no view button")
+	var cue_left := (hud.get_node("PullCue") as Control).position.x
+	check_eq(strip.covered_rect().end.x, cue_left - HudScript.GAP,
+			"the strip takes the view button's room up to the power cue")
 	_check_shown(main, ["SpinWidget", "ElevationControl", "StrokeCue"], "his shot")
 	check(aim.enabled and (hud.get_node("SpinWidget") as Control).mouse_filter == Control.MOUSE_FILTER_STOP, "live")
 	check((main.get_node("Guides/AimLine") as Node3D).visible, "with his guides")
@@ -192,7 +209,8 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	state = main.harness_film_state()
 	check_eq([state["mode"], state["phase"]], ["yours", "after"], "judged")
 	var line := String(state["result"])
-	check(line.begins_with("Potted · ") and line.ends_with(" cm from his white"), "the result line for a pot: %s" % line)
+	check(line == "Potted · on his white" or line.begins_with("Potted · ") and line.ends_with(" cm from his white"),
+			"the result line for a pot: %s" % line)
 	check_eq(state["strip"]["line"], line, "on the strip")
 	check_eq(Array(state["controls"]), ["again", "show_me", "next", "close"], "Again, Show me, Next")
 	var attempts := _logged("film.attempt")
@@ -239,7 +257,7 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	main.skip_shot()
 	await _until_stopped(main)
 	state = main.harness_film_state()
-	check_eq(state["result"], "Missed", "the result line for an in-off")
+	check_eq([state["result"], state["strip"]["line"]], ["In-off", "In-off"], "the result line for an in-off")
 	attempts = _logged("film.attempt")
 	check(attempts.size() == 1 and attempts[0]["in_off"] == true, "logged as in off: %s" % [attempts])
 	var cue: Dictionary = main.harness_state()["balls"][int(main.harness_state()["cue_ball"])]
@@ -264,6 +282,8 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	check(state["ring"] != null, "the ring stays")
 	_check_shown(main, [], "while the filmed strike plays")
 	check(state["view"] and not aim.enabled, "the view button, no aiming")
+	var view := hud.get_node("WatchButton") as Control
+	check_eq(strip.covered_rect().end.x, view.position.x - HudScript.GAP, "the strip ends short of the view button")
 	inputs = _logged("shot.input")
 	check(inputs.size() == 1 and inputs[0]["strike_mode"] == "demo" and inputs[0]["mode"] == "film", "logged as a demo: %s" % [inputs])
 	var simulated := _logged("shot.simulated")
@@ -330,7 +350,8 @@ func test_a_break_is_watched_through_to_its_summary() -> void:
 	check_eq([state["strip"]["title"], state["strip"]["break"], state["strip"]["tip_dot"]], ["1 of 3 · Brown", "0", true],
 			"the strip: the shot, the break so far, the tip")
 	check(state["strip"]["pace"] >= 0.0 and not String(state["strip"]["line"]).is_empty(), "the pace and the words")
-	check_eq(Array(state["controls"]), ["pause", "forward", "your_shot", "close"], "its controls")
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "pause", "forward", "your_shot", "close"],
+			["back"]], "its controls")
 	check_eq(Array(state["strip"]["controls"]), Array(state["controls"]), "on the strip")
 	check(state["dots"] > 0 and state["potted_dots"] > 0 and state["ring"] == null, "the dotted path, no ring")
 	_check_shown(main, [], "watching")
@@ -341,6 +362,10 @@ func test_a_break_is_watched_through_to_its_summary() -> void:
 	var cameras := _logged("shot.camera")
 	check(cameras.size() == 1 and cameras[0].get("reason", "") != "practice", "with the ordinary cameras: %s" % [cameras])
 
+	await _wait_for(func() -> bool: return main.harness_film_state()["strip"]["break"] != "0" or not main.is_playing(),
+			15.0, "the brown to drop")
+	check(main.is_playing() and main.harness_film_state()["strip"]["break"] == "4",
+			"the brown counts as it drops, the balls still moving: %s" % main.harness_film_state()["strip"]["break"])
 	var points := [4, 11, 16]
 	for i in 3:
 		check_eq(main.harness_film_state()["n"], i + 1, "shot %d plays" % (i + 1))
@@ -393,7 +418,7 @@ func test_pausing_stepping_and_taking_a_shot_of_the_break() -> void:
 	strip.button("pause").pressed.emit()
 	var state := main.harness_film_state()
 	check(state["mode"] == "paused" and main.is_playing(), "Pause lets the shot finish")
-	check_eq(Array(state["controls"]), ["resume", "forward", "your_shot", "close"], "Resume in Pause's place")
+	check_eq(Array(state["controls"]), ["back", "resume", "forward", "your_shot", "close"], "Resume in Pause's place")
 	main.skip_shot()
 	await _until_stopped(main)
 	state = main.harness_film_state()
@@ -525,6 +550,8 @@ func test_watch_a_147_starts_from_the_menu_shows_each_stroke_and_returns_to_it()
 	check(not strip.covered_rect().intersects(board.covered_rect()) and not strip.covered_rect().intersects(watch.get_global_rect())
 			and not board.covered_rect().intersects(watch.get_global_rect()),
 			"side by side: strip %s, scoreboard %s, view %s" % [strip.covered_rect(), board.covered_rect(), watch.get_global_rect()])
+	check_eq([strip.covered_rect().position.y, strip.covered_rect().end.y], [board.covered_rect().position.y,
+			board.covered_rect().end.y], "the strip and the scoreboard one even row")
 	await _wait_for(main.is_playing, 5.0, "its strike")
 	check((dots.shown()["dots"] as PackedVector2Array).size() > 0, "the dots stay while it plays")
 	main.skip_shot()
@@ -577,8 +604,8 @@ func test_the_harness_drives_the_menu_and_the_filmed_shots() -> void:
 	check(r["ok"], "film_state: %s" % [r.get("error")])
 	if r["ok"]:
 		var state: Dictionary = r["result"]
-		for key: String in ["open", "set", "mode", "phase", "n", "of", "position", "controls", "result", "strip", "dots",
-				"potted_dots", "ring", "view", "controls_shown", "cued", "playing", "summary"]:
+		for key: String in ["open", "set", "mode", "phase", "n", "of", "position", "controls", "dimmed", "result", "strip",
+				"dots", "potted_dots", "ring", "view", "controls_shown", "cued", "playing", "summary"]:
 			check(state.has(key), "film_state has %s" % key)
 		check_eq([state["position"], state["strip"].get("title")], [TRUMP, "2 of 9 · Black"], "the shot and the strip's words")
 		var sent: Variant = JSON.parse_string(JSON.stringify(state, "", true, true))
