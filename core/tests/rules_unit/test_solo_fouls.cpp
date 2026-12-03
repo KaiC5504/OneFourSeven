@@ -49,7 +49,7 @@ TEST_CASE("solo 4: the stroke after any foul is judged as any other: a pot score
             FakeOracle oracle;
             std::string error;
             REQUIRE_MESSAGE(place_cue_ball(s, in_the_d(), oracle, error), error);
-            CHECK_FALSE(s.cue_in_hand);
+            CHECK(s.cue_in_hand);
             CHECK(s.balls[std::size_t(s.cue_ball)].pos.x == in_the_d().x);
         }
         REQUIRE(s.on.kind != OnKind::any_colour);

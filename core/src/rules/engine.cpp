@@ -600,6 +600,7 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     } else if (pre.solo) {
         // Nobody to choose after a foul: it is called, and he plays on from where the balls lie.
         post.last_penalty = j.penalty;
+        post.last_miss = false;
     } else if (foul && !post.over) {
         post.pending = Pending::after_foul;
         post.decider = opponent;
