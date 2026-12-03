@@ -25,6 +25,35 @@ left seen from baulk. Times in a shot file count from the strike; `video_times` 
 36 shots: red, colour, red, colour for the fifteen reds, then yellow to black. `strike_s` is the
 frame the cue ball first moves; `stop_s` the frame every ball is at rest.
 
+`tools/film/track.py index` writes it, and adds to the above:
+
+- at the top: `player`, `opponent`, `event`, copied into every shot file;
+- in a framing, what `track` measures with:
+  - `pinhole`: the fitted camera. `x`, `y`, `z` its centre in metres; `rx`, `ry`, `rz` its
+    rotation, world to camera, as a rotation vector; `f` the focal length in pixels down the
+    picture; `aspect` how much wider a pixel's worth is across it; `k1` the one radial term;
+    `size` the picture's width and height;
+  - `fit`: how well it fits. `lines`: for each of `right`, `left`, `baulk`, `top`, `baulk line`
+    and `D`, the `points` used and how far they map from their line (`rms_m`, `mean_m`).
+    `on_spots`: for each colour taken as standing on its spot, where it maps from the spot
+    (`off_m`: along the table, across it), the same from a camera fitted to the lines alone
+    (`lines_only_off_m`), the `frames` it was found in and its spread over them (`sd_m`);
+  - `glint`: where the lamp's reflection sits on a dark ball, as a fraction of the ball's half
+    width (`gx`) and half height (`gy`) from its centre, each six numbers multiplying 1, x, y,
+    x², xy, y² of the ball's place; `balls` it was fitted to and what is left over
+    (`rms_radii`);
+  - `outline_scale`: by colour, the size of a ball's lit outline against the outline the
+    camera gives it;
+- `hand`: what was read off the film by eye. `index` keeps it from run to run and applies it:
+  `shots` (`"<n>"`: any of `strike_s`, `stop_s`, `ball`, `seen`, `note`, each overruling the
+  finder's), `not_shots` (strike times of finds that are not shots), `more_shots` (`strike_s`
+  and `stop_s` of shots the finder missed), `cutaways` (`"<from_s to two places>"`: what it
+  shows), `framings` (`"<id>"`: its note), and a `note`.
+
+Shot 36's `seen` is "start, finish and part of the run" for want of a fourth word: its finish is
+never on film. The camera leaves for good at 309.60 s with the cue ball still rolling, so its
+`stop` is the last place the cue ball was seen, not where it stopped, and a fit must not score it.
+
 ## `named.json`
 
 What the edit's strip says for each shot, a hint for the fit and never a measurement:
@@ -56,3 +85,29 @@ also has:
 - `moved`: every other ball that moved, with where it lay and where it stopped;
 - `next_start`: the layout the next shot starts from, when the referee has re-spotted a colour
   (the next shot's own `balls` is what its fixture uses).
+
+`tools/film/track.py track` writes it, and adds:
+
+- `ball`: the ball played, from `index.json`;
+- `cue_path_note`: what the track's points are (which are a blurred ball's streak, which frames
+  have none) and, when the strike was not seen, that t = 0 is the earliest it can have been;
+- in `events`, two kinds a fit does not score: `bend` (the track turns with no ball or cushion
+  near: a ball sliding with spin) and `pot` (the object ball's pocket as `r` and `with`, `ball`,
+  and `t`, null when the ball was not followed to it);
+- in `cue_speed_before`: `off_the_cue`, the speed over the first frames after the strike
+  (`speed` is over the last frames before the first ball: a sliding ball slows), and `frames`;
+- `warnings`: what the tracker could not settle by itself. Each is answered by a fix in `hand`
+  or a sentence in `confidence`; absent when there are none;
+- `hand`: what was put in by hand. `track` keeps it from run to run and applies it, and it is
+  the only part of a shot file to edit. It may hold:
+  - `confidence`: `sure` and `rough`, written after looking at the overlay pictures; it becomes
+    the file's `confidence`;
+  - `strike_s`, `stop_s`: seconds into the video, overruling the index's;
+  - `balls`: balls the finder missed, each `ball`, `r` and `why` (`"ball": "cue"` for the cue
+    ball); they appear in `balls` marked `"how": "hand"`;
+  - `drop`: finds that are not balls, each `near` a place;
+  - `cue_path`: the cue ball's centre in frames the tracker lost it, each `video_s` and `r`;
+  - `object_ball`: `pocket` (one of `top left corner`, `top right corner`, `left middle`,
+    `right middle`, `baulk left corner`, `baulk right corner`), overruling the pocket the line
+    of centres points at; and, when the strike was not seen, which ball it was, by `ball` (a
+    colour) or `near` (a place), where the one ball gone afterwards does not say.
