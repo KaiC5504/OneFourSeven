@@ -14,17 +14,17 @@
     {
       "position": "os97_02",
       "ball": "black",
-      "hint": "Top and side cushions, out to the left of the reds."
+      "hint": "Top then left cushion, out to the left of the reds."
     },
     {
       "position": "os97_03",
       "ball": "red",
-      "hint": "Stay close, almost straight on the black."
+      "hint": "Run up a little, to sit left of the black and just below it."
     },
     {
       "position": "os97_04",
       "ball": "black",
-      "hint": "Back off the side cushion, out to the left of the reds."
+      "hint": "Back off the left cushion, out to the left of the reds."
     },
     {
       "position": "os97_05",
@@ -44,12 +44,12 @@
     {
       "position": "os97_08",
       "ball": "black",
-      "hint": "Off the top cushion and back down for the next red."
+      "hint": "Off the top cushion, back down to the right of the pack."
     },
     {
       "position": "os97_09",
       "ball": "red",
-      "hint": "Come round level with the black, on its right."
+      "hint": "Run up level with the black, on its right."
     },
     {
       "position": "os97_10",
@@ -59,12 +59,12 @@
     {
       "position": "os97_11",
       "ball": "red",
-      "hint": "Brush the corner red, then on towards the right side."
+      "hint": "Brush the corner red, then across to the right of the black."
     },
     {
       "position": "os97_12",
       "ball": "black",
-      "hint": "Stay by the black spot for the red near the cushion."
+      "hint": "Across past the black spot, to stop just to its left."
     },
     {
       "position": "os97_13",
@@ -99,12 +99,12 @@
     {
       "position": "os97_19",
       "ball": "red",
-      "hint": "Come off the red away from the others, for the black."
+      "hint": "Run straight up, to stop left of the black and below it."
     },
     {
       "position": "os97_20",
       "ball": "black",
-      "hint": "Off the top cushion, back down beside the reds."
+      "hint": "Off the top cushion, back down to the left of the reds."
     },
     {
       "position": "os97_21",
@@ -124,12 +124,12 @@
     {
       "position": "os97_24",
       "ball": "black",
-      "hint": "Off the top cushion, back down to split the two reds."
+      "hint": "Off the top cushion, down through the two reds to the last."
     },
     {
       "position": "os97_25",
       "ball": "red",
-      "hint": "Drift up the table to get on the black."
+      "hint": "Drift up the table to sit left of the pink."
     },
     {
       "position": "os97_26",
@@ -149,7 +149,7 @@
     {
       "position": "os97_29",
       "ball": "red",
-      "hint": "Come off the last red towards the black."
+      "hint": "Across to the right, to stop between the pink and the black."
     },
     {
       "position": "os97_30",
@@ -164,12 +164,12 @@
     {
       "position": "os97_32",
       "ball": "green",
-      "hint": "Baulk then right cushion, out above the brown."
+      "hint": "Baulk then right cushion, to stop well right of the brown."
     },
     {
       "position": "os97_33",
       "ball": "brown",
-      "hint": "Off the left cushion and out for the blue."
+      "hint": "Off the left cushion, out level with the blue on its left."
     },
     {
       "position": "os97_34",
