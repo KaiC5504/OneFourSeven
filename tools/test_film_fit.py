@@ -575,6 +575,7 @@ class TheSearch(unittest.TestCase):
         self.assertIn(fitshot.WIDER_AIMS[0], asked)
 
 
+@unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
 class BallMovingSearch(unittest.TestCase):
     """Reds across the cue ball's way: ball 3 at (0.05, 0.12) before the first red, and in one test
     ball 4 just off its line after it. The stand-in refit clears a ball once it has moved `clear[i]`
