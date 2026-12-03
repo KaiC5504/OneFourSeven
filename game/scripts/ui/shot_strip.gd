@@ -118,13 +118,17 @@ class PaceBar extends Control:
 			draw_style_box(_fill, Rect2(bar.position, Vector2(maxf(bar.size.x * pace, BAR_HEIGHT), BAR_HEIGHT)))
 
 
-## A button's drawn sign: a chevron, the pause bars or the play triangle, in the button's text colour.
+## A button's drawn sign, in the button's text colour: Back's chevron, the skip signs that step a
+## shot (a triangle run into a bar, as on a media player), the pause bars or the play triangle.
+## Back is the only chevron, so a step is never read as leaving.
 class Glyph extends Control:
+	const SIGNS := {"back": "previous", "forward": "next", "close": "chevron", "pause": "pause", "resume": "play"}
 	const ARM := 13.0
 	const STROKE := 5.0
 	const BAR := Vector2(8.0, 30.0)
 	const BAR_GAP := 8.0
 	const TRIANGLE := 15.0
+	const SKIP_GAP := 2.0
 
 	var kind := ""
 	var centre_x := -1.0
@@ -135,6 +139,10 @@ class Glyph extends Control:
 		centre_x = at_x
 		mouse_filter = MOUSE_FILTER_IGNORE
 		set_anchors_preset(PRESET_FULL_RECT)
+
+	## What a control's button draws: one of SIGNS' values, "" for a button of words.
+	static func sign_for(control: String) -> String:
+		return String(SIGNS.get(control, ""))
 
 	func _draw() -> void:
 		var button := get_parent() as Button
@@ -147,18 +155,30 @@ class Glyph extends Control:
 				state = "font_pressed_color"
 			colour = button.get_theme_color(state)
 		var c := Vector2(centre_x if centre_x >= 0.0 else size.x / 2.0, size.y / 2.0)
-		match kind:
-			"back", "close":
+		match sign_for(kind):
+			"chevron":
 				_chevron(c, -1.0, colour)
-			"forward":
-				_chevron(c, 1.0, colour)
+			"previous":
+				_skip(c, -1.0, colour)
+			"next":
+				_skip(c, 1.0, colour)
 			"pause":
 				for side: float in [-1.0, 1.0]:
 					var left := c.x + side * (BAR_GAP / 2.0 + BAR.x / 2.0) - BAR.x / 2.0
 					draw_rect(Rect2(Vector2(left, c.y - BAR.y / 2.0), BAR), colour)
-			"resume":
+			"play":
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-TRIANGLE * 0.6, -TRIANGLE),
 						c + Vector2(TRIANGLE, 0.0), c + Vector2(-TRIANGLE * 0.6, TRIANGLE)]), colour)
+
+	# Previous for -1, next for 1: the play triangle run into a pause bar, the pair centred.
+	func _skip(c: Vector2, pointing: float, colour: Color) -> void:
+		var length := TRIANGLE * 1.6
+		var half := (length + SKIP_GAP + BAR.x) / 2.0
+		var base := c.x - pointing * half
+		draw_colored_polygon(PackedVector2Array([Vector2(base, c.y - TRIANGLE), Vector2(base + pointing * length, c.y),
+				Vector2(base, c.y + TRIANGLE)]), colour)
+		var bar_left := c.x + half - BAR.x if pointing > 0.0 else c.x - half
+		draw_rect(Rect2(Vector2(bar_left, c.y - BAR.y / 2.0), BAR), colour)
 
 	# Pointing left for -1, right for 1, its tip a little past the centre so it looks centred.
 	func _chevron(c: Vector2, pointing: float, colour: Color) -> void:

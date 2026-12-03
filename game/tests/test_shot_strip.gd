@@ -119,6 +119,24 @@ func test_every_control_has_a_button() -> void:
 	strip.free()
 
 
+func test_back_is_the_only_chevron() -> void:
+	check_eq(ShotStrip.Glyph.sign_for("close"), "chevron", "Back leaves with a chevron")
+	check_eq([ShotStrip.Glyph.sign_for("back"), ShotStrip.Glyph.sign_for("forward")], ["previous", "next"],
+			"the steps have skip signs")
+	check_eq([ShotStrip.Glyph.sign_for("pause"), ShotStrip.Glyph.sign_for("resume")], ["pause", "play"], "pause and play")
+	var strip := ShotStrip.new()
+	for control in ShotStrip.CONTROLS:
+		var glyphs := strip.button(control).get_children().filter(func(n: Node) -> bool: return n is ShotStrip.Glyph)
+		var drawn := ShotStrip.Glyph.sign_for(control)
+		check_eq(glyphs.size(), 0 if drawn.is_empty() else 1, "%s: a drawn sign only where it has one" % control)
+		if not glyphs.is_empty():
+			check_eq((glyphs[0] as ShotStrip.Glyph).kind, control, "%s draws its own sign" % control)
+		check(drawn == "chevron" or not strip.button(control).text.contains("‹"), "%s: no chevron in its words" % control)
+	check(not strip.button("back").tooltip_text.is_empty() and not strip.button("forward").tooltip_text.is_empty(),
+			"the steps keep their tooltips")
+	strip.free()
+
+
 func test_pressed_names_the_control() -> void:
 	var strip := ShotStrip.new()
 	strip.set_controls(PackedStringArray(ShotStrip.CONTROLS))

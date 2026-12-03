@@ -134,14 +134,15 @@ the smallest honest version.
 
 ```
  (o)  12 · Black                      PACE ▬▬▬▬▭▭▭        Break 49
-  •   low · a touch of left            ‹   ❚❚   ›    Your shot    ‹ Back
+  •   low · a touch of left           ❙◀   ❚❚   ▶❙   Your shot    ‹ Back
  ───────────────────────────────────────────────────────────────────
           our table, our balls, the white's path in dots
 ```
 
 - **The strip** (top): the shot's number and ball; a cue ball with a dot at the tip's place;
   the tip in words; a pace bar. In the break, the break so far.
-- **Controls:** back one shot, pause or resume, forward one shot, Your shot, Back.
+- **Controls:** back one shot, pause or resume, forward one shot, Your shot, Back. The steps
+  carry skip signs, so Back's is the only chevron.
 - The view button of Watch a 147 (cue, from above, walk round) is here too.
 
 ### 6.2 Watching (O'Sullivan's 147)
