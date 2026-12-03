@@ -58,10 +58,10 @@
    -0.9289
   ],
   "pocket_name": "top right corner seen from baulk",
-  "heading_out_deg": -67.2,
+  "heading_out_deg": -70.9,
   "line_of_centres_deg": -67.2,
-  "object_ball_speed": 0.24,
-  "note": "The pocket is the one its line points at (1.3 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 2 frames, to (1.45, 0.05); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "object_ball_speed": 2.01,
+  "note": "The pocket is the one its line points at (2.4 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 12 frames, to (1.75, -0.85); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -319,23 +319,23 @@
    "speed_in": 2.53
   },
   {
-   "kind": "stop",
-   "t": 1.301,
-   "r": [
-    1.6963,
-    0.0622
-   ]
-  },
-  {
    "kind": "pot",
-   "t": 4.31,
+   "t": 0.7,
    "r": [
     1.8244,
     -0.9289
    ],
    "with": "top right corner seen from baulk",
    "ball": "black",
-   "note": "from the ball's first speed over the distance to the pocket: early, since it slows"
+   "note": "the last frame that shows the ball, at the pocket"
+  },
+  {
+   "kind": "stop",
+   "t": 1.301,
+   "r": [
+    1.6963,
+    0.0622
+   ]
   }
  ],
  "cue_speed_before": {
@@ -412,16 +412,16 @@
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side. The yellow to the pink are not missing: potted in shots 31 to 35. The black on its spot, nearly straight (cut about 5 degrees) into the top right corner: the line of centres points 1.3 degrees off the pocket's middle, and the frames show the black last in the jaws at 309.00 s and gone at 309.04, so potted about 0.76 s after the strike. The cue ball, from (1.196, 0.515) at about 2.5 m/s, stuns off the black and rolls straight on towards the top cushion (heading about 3 degrees), no cushion and no other ball while it is on film. The start agrees with shot 35's stop within 1 mm.",
-  "rough": "THE STOP IS NOT SEEN. The camera leaves for good at 309.60 s, 1.30 s after the strike, with the cue ball still rolling at about 0.24 m/s (10 mm a frame over the last four frames) at (1.712, 0.063), 4.6 cm short of touching the top cushion: it meets that cushion off camera and where it comes to rest is unknown. The `stop` event the tracker writes (t 1.30, at (1.696, 0.062)) is only its last sight of the ball, not a stop, and must not be scored as one. The pot event's time (4.31 s) is wrong: the black is not followed (the two frames read as its track are the cue ball after the contact), so its speed and the time from it are the cue ball's; the black drops at about 0.76 s. The run to the black is a streak (1 or 2 cm along the path)."
+  "sure": "Checked against the overlay pictures and the frames side by side. The yellow to the pink are not missing: potted in shots 31 to 35. The black on its spot, nearly straight (cut about 5 degrees) into the top right corner: its own blurred track over 12 frames heads -70.9 degrees at 2.01 m/s, 2.4 degrees off the pocket's middle on the right cushion's side, last followed at the pocket 0.70 s after the strike; the frames show it last in the jaws at 309.00 s and gone at 309.04 (about 0.76 s). The cue ball, from (1.196, 0.515) at about 2.5 m/s, stuns off the black and rolls straight on towards the top cushion (heading about 3 degrees), no cushion and no other ball while it is on film. The start agrees with shot 35's stop within 1 mm.",
+  "rough": "THE STOP IS NOT SEEN. The camera leaves for good at 309.60 s, 1.30 s after the strike, with the cue ball still rolling at about 0.24 m/s (10 mm a frame over the last four frames) at (1.712, 0.063), 4.6 cm short of touching the top cushion: it meets that cushion off camera and where it comes to rest is unknown. The `stop` event the tracker writes (t 1.30, at (1.696, 0.062)) is only its last sight of the ball, not a stop, and must not be scored as one. The line of centres (-67.2 degrees) is from a streak contact and 3.7 degrees off the black's own run. The run to the black is a streak (1 or 2 cm along the path)."
  },
  "warnings": [
   "not found before the strike: yellow, green, brown, blue, pink"
  ],
  "hand": {
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side. The yellow to the pink are not missing: potted in shots 31 to 35. The black on its spot, nearly straight (cut about 5 degrees) into the top right corner: the line of centres points 1.3 degrees off the pocket's middle, and the frames show the black last in the jaws at 309.00 s and gone at 309.04, so potted about 0.76 s after the strike. The cue ball, from (1.196, 0.515) at about 2.5 m/s, stuns off the black and rolls straight on towards the top cushion (heading about 3 degrees), no cushion and no other ball while it is on film. The start agrees with shot 35's stop within 1 mm.",
-   "rough": "THE STOP IS NOT SEEN. The camera leaves for good at 309.60 s, 1.30 s after the strike, with the cue ball still rolling at about 0.24 m/s (10 mm a frame over the last four frames) at (1.712, 0.063), 4.6 cm short of touching the top cushion: it meets that cushion off camera and where it comes to rest is unknown. The `stop` event the tracker writes (t 1.30, at (1.696, 0.062)) is only its last sight of the ball, not a stop, and must not be scored as one. The pot event's time (4.31 s) is wrong: the black is not followed (the two frames read as its track are the cue ball after the contact), so its speed and the time from it are the cue ball's; the black drops at about 0.76 s. The run to the black is a streak (1 or 2 cm along the path)."
+   "sure": "Checked against the overlay pictures and the frames side by side. The yellow to the pink are not missing: potted in shots 31 to 35. The black on its spot, nearly straight (cut about 5 degrees) into the top right corner: its own blurred track over 12 frames heads -70.9 degrees at 2.01 m/s, 2.4 degrees off the pocket's middle on the right cushion's side, last followed at the pocket 0.70 s after the strike; the frames show it last in the jaws at 309.00 s and gone at 309.04 (about 0.76 s). The cue ball, from (1.196, 0.515) at about 2.5 m/s, stuns off the black and rolls straight on towards the top cushion (heading about 3 degrees), no cushion and no other ball while it is on film. The start agrees with shot 35's stop within 1 mm.",
+   "rough": "THE STOP IS NOT SEEN. The camera leaves for good at 309.60 s, 1.30 s after the strike, with the cue ball still rolling at about 0.24 m/s (10 mm a frame over the last four frames) at (1.712, 0.063), 4.6 cm short of touching the top cushion: it meets that cushion off camera and where it comes to rest is unknown. The `stop` event the tracker writes (t 1.30, at (1.696, 0.062)) is only its last sight of the ball, not a stop, and must not be scored as one. The line of centres (-67.2 degrees) is from a streak contact and 3.7 degrees off the black's own run. The run to the black is a streak (1 or 2 cm along the path)."
   }
  }
 }

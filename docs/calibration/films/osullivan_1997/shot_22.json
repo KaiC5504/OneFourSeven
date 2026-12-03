@@ -112,21 +112,21 @@
    0.0018
   ],
   "cue_ball_at_contact": [
-   1.4371,
-   -0.0461
+   1.437,
+   -0.046
   ],
-  "cut_deg": 25.0,
-  "aim_heading_deg": 90.75,
+  "cut_deg": 25.2,
+  "aim_heading_deg": 90.77,
   "potted": true,
   "pocket": [
    1.8244,
    0.9289
   ],
   "pocket_name": "top left corner seen from baulk",
-  "heading_out_deg": 65.8,
-  "line_of_centres_deg": 65.8,
-  "object_ball_speed": null,
-  "note": "The pocket is the one its line points at (2.7 degrees off the pocket's middle); heading_out_deg is the line of centres at contact, the ball itself not followed (the black cannot be told from the shadows of moving balls); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "heading_out_deg": 70.7,
+  "line_of_centres_deg": 65.6,
+  "object_ball_speed": 2.06,
+  "note": "The pocket is given by hand; heading_out_deg is from the ball's own blurred track over 11 frames, to (1.75, 0.83); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -139,26 +139,26 @@
   {
    "t": 0.048,
    "r": [
-    1.439,
-    -0.3261
+    1.4388,
+    -0.3265
    ],
-   "how": "hand"
+   "how": "streak"
   },
   {
    "t": 0.088,
    "r": [
-    1.4392,
-    -0.2175
+    1.4391,
+    -0.2179
    ],
-   "how": "hand"
+   "how": "streak"
   },
   {
    "t": 0.128,
    "r": [
-    1.4375,
-    -0.1133
+    1.4374,
+    -0.1135
    ],
-   "how": "hand"
+   "how": "streak"
   },
   {
    "t": 0.168,
@@ -898,14 +898,14 @@
    ]
   }
  ],
- "cue_path_note": "t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). The points from t 0.17 to 2.05 marked `streak` are a blurred ball: the lit streak's centre, moved by as much as the lit centre of the ball at rest stands off its outline's centre (1 to 2 cm along the path). Every other point is the centre of the ball's fitted outline.",
+ "cue_path_note": "t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). The points from t 0.05 to 2.05 marked `streak` are a blurred ball: the lit streak's centre, moved by as much as the lit centre of the ball at rest stands off its outline's centre (1 to 2 cm along the path). Every other point is the centre of the ball's fitted outline.",
  "events": [
   {
    "kind": "ball",
-   "t": 0.154,
+   "t": 0.153,
    "r": [
-    1.4371,
-    -0.0461
+    1.437,
+    -0.046
    ],
    "with": "black",
    "ball_at": [
@@ -914,17 +914,6 @@
    ],
    "heading_in_deg": 90.8,
    "speed_in": 2.66
-  },
-  {
-   "kind": "pot",
-   "t": null,
-   "r": [
-    1.8244,
-    0.9289
-   ],
-   "with": "top left corner seen from baulk",
-   "ball": "black",
-   "note": "not timed"
   },
   {
    "kind": "bend",
@@ -937,6 +926,17 @@
    "heading_out_deg": 173.4,
    "speed_in": 0.62,
    "speed_out": 0.5
+  },
+  {
+   "kind": "pot",
+   "t": 0.64,
+   "r": [
+    1.8244,
+    0.9289
+   ],
+   "with": "top left corner seen from baulk",
+   "ball": "black",
+   "note": "from the ball's first speed over the distance to the pocket: early, since it slows"
   },
   {
    "kind": "ball",
@@ -1061,8 +1061,8 @@
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side. The black on its spot (3 mm), the cue ball level with it 0.46 m to its right; the black cut about 25 degrees into the top left corner (seen going in at 192.64 s, gone at 192.88; the caption goes from 81 to 88); the cue ball screws back off it up the table, runs between the pink and the red above it, clips that red (moved 0.28 m towards baulk left) and creeps to rest 0.24 m from the pink towards baulk and 0.10 m to its right. No cushion. Fixed by hand: the finder dropped the three streaks between the strike and the black (one touching the cue's tip, two too long for it), which left only the contact frame's mixed streak and put the line of centres at 54 degrees, 15 off the pocket, with the pocket read as baulk left; their lit centres, read off the frames and moved by the ball's own lit-centre offset at rest (4.3 px), give a straight run and a line of centres 2.7 degrees off the pocket's middle, and the pocket is given by hand (top left corner, seen). The stop is given as 196.16 s: the cue ball is at rest by then and the referee's head covers it from 196.40 s while he re-spots the black (the index's 197.08 s is the black back on its spot); it lies in the same place when he moves away at 197.2 s. Its stop agrees with shot 23's start within 0.3 mm; the black is back on its spot (2 mm) before shot 23.",
-  "rough": "The run to the black is four points 0.04 s apart (three by hand from streak centres, good to about 1 cm along the path and 2 to 3 mm across it), so the speed before the black (2.66 m/s) carries about 3 per cent and the cut (25 degrees) a few degrees. The black itself is not followed (it cannot be told from the shadows of moving balls), so the pot is not timed and heading_out_deg is the line of centres. After the black most of the cue ball's track is marked streak: beside the pink and the reds the outline fit fails and the lit centre is used. The red met at 1.59 s is read from a turn of about 50 degrees in a slow track (0.39 m/s in); the moved red was still creeping when the stop was set (it lies at (0.5395, 0.2697) afterwards). The cue ball at rest repeats to 1 mm over 7 frames after the stop (the last two drawn 2 mm towards the referee's head)."
+  "sure": "Checked against the overlay pictures and the frames side by side. The black on its spot (3 mm), the cue ball level with it 0.46 m to its right; the black cut about 25 degrees into the top left corner (seen going in at 192.64 s, gone at 192.88; the caption goes from 81 to 88); its own blurred track over 11 frames heads 70.7 degrees at 2.06 m/s, 2.2 degrees off the pocket's middle on the left cushion's side. The cue ball screws back off it up the table, runs between the pink and the red above it, clips that red (moved 0.28 m towards baulk left) and creeps to rest 0.24 m from the pink towards baulk and 0.10 m to its right. No cushion. The pocket is given by hand (top left corner, seen). The run to the black is the finder's own four points: it now takes the three streaks it once dropped (one touching the cue's tip, two long), and they agree within 0.4 mm with the lit centres that had been read off the frames by hand, so those hand points were taken out. The stop is given as 196.16 s: the cue ball is at rest by then and the referee's head covers it from 196.40 s while he re-spots the black (the index's 197.08 s is the black back on its spot); it lies in the same place when he moves away at 197.2 s. Its stop agrees with shot 23's start within 0.3 mm; the black is back on its spot (2 mm) before shot 23.",
+  "rough": "The run to the black is four streak points 0.04 s apart (good to about 1 cm along the path and 2 to 3 mm across it), so the speed before the black (2.66 m/s) carries about 3 per cent and the cut (25 degrees) a few degrees; the line of centres (65.6 degrees) is 5 degrees off the black's own run. The pot's time (t 0.64) is from the black's first speed over the distance and so early. After the black most of the cue ball's track is marked streak: beside the pink and the reds the outline fit fails and the lit centre is used. The red met at 1.59 s is read from a turn of about 50 degrees in a slow track (0.39 m/s in); the moved red was still creeping when the stop was set (it lies at (0.5395, 0.2697) afterwards). The cue ball at rest repeats to 1 mm over 7 frames after the stop (the last two drawn 2 mm towards the referee's head)."
  },
  "cannon": {
   "reaches": "red at (0.7454, 0.087), 1.588 s after the strike",
@@ -1172,35 +1172,9 @@
   "object_ball": {
    "pocket": "top left corner"
   },
-  "cue_path": [
-   {
-    "video_s": 192.28,
-    "r": [
-     1.439,
-     -0.3261
-    ],
-    "why": "streak touching the cue's tip, not taken by the finder: its lit centre at pixel (739.1, 776.5), moved 4.3 px down as the ball's at rest"
-   },
-   {
-    "video_s": 192.32,
-    "r": [
-     1.4392,
-     -0.2175
-    ],
-    "why": "streak not taken by the finder (too long): lit centre (809.5, 776.5) moved as above"
-   },
-   {
-    "video_s": 192.36,
-    "r": [
-     1.4375,
-     -0.1133
-    ],
-    "why": "streak not taken by the finder (too long): lit centre (877.0, 776.0) moved as above"
-   }
-  ],
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side. The black on its spot (3 mm), the cue ball level with it 0.46 m to its right; the black cut about 25 degrees into the top left corner (seen going in at 192.64 s, gone at 192.88; the caption goes from 81 to 88); the cue ball screws back off it up the table, runs between the pink and the red above it, clips that red (moved 0.28 m towards baulk left) and creeps to rest 0.24 m from the pink towards baulk and 0.10 m to its right. No cushion. Fixed by hand: the finder dropped the three streaks between the strike and the black (one touching the cue's tip, two too long for it), which left only the contact frame's mixed streak and put the line of centres at 54 degrees, 15 off the pocket, with the pocket read as baulk left; their lit centres, read off the frames and moved by the ball's own lit-centre offset at rest (4.3 px), give a straight run and a line of centres 2.7 degrees off the pocket's middle, and the pocket is given by hand (top left corner, seen). The stop is given as 196.16 s: the cue ball is at rest by then and the referee's head covers it from 196.40 s while he re-spots the black (the index's 197.08 s is the black back on its spot); it lies in the same place when he moves away at 197.2 s. Its stop agrees with shot 23's start within 0.3 mm; the black is back on its spot (2 mm) before shot 23.",
-   "rough": "The run to the black is four points 0.04 s apart (three by hand from streak centres, good to about 1 cm along the path and 2 to 3 mm across it), so the speed before the black (2.66 m/s) carries about 3 per cent and the cut (25 degrees) a few degrees. The black itself is not followed (it cannot be told from the shadows of moving balls), so the pot is not timed and heading_out_deg is the line of centres. After the black most of the cue ball's track is marked streak: beside the pink and the reds the outline fit fails and the lit centre is used. The red met at 1.59 s is read from a turn of about 50 degrees in a slow track (0.39 m/s in); the moved red was still creeping when the stop was set (it lies at (0.5395, 0.2697) afterwards). The cue ball at rest repeats to 1 mm over 7 frames after the stop (the last two drawn 2 mm towards the referee's head)."
+   "sure": "Checked against the overlay pictures and the frames side by side. The black on its spot (3 mm), the cue ball level with it 0.46 m to its right; the black cut about 25 degrees into the top left corner (seen going in at 192.64 s, gone at 192.88; the caption goes from 81 to 88); its own blurred track over 11 frames heads 70.7 degrees at 2.06 m/s, 2.2 degrees off the pocket's middle on the left cushion's side. The cue ball screws back off it up the table, runs between the pink and the red above it, clips that red (moved 0.28 m towards baulk left) and creeps to rest 0.24 m from the pink towards baulk and 0.10 m to its right. No cushion. The pocket is given by hand (top left corner, seen). The run to the black is the finder's own four points: it now takes the three streaks it once dropped (one touching the cue's tip, two long), and they agree within 0.4 mm with the lit centres that had been read off the frames by hand, so those hand points were taken out. The stop is given as 196.16 s: the cue ball is at rest by then and the referee's head covers it from 196.40 s while he re-spots the black (the index's 197.08 s is the black back on its spot); it lies in the same place when he moves away at 197.2 s. Its stop agrees with shot 23's start within 0.3 mm; the black is back on its spot (2 mm) before shot 23.",
+   "rough": "The run to the black is four streak points 0.04 s apart (good to about 1 cm along the path and 2 to 3 mm across it), so the speed before the black (2.66 m/s) carries about 3 per cent and the cut (25 degrees) a few degrees; the line of centres (65.6 degrees) is 5 degrees off the black's own run. The pot's time (t 0.64) is from the black's first speed over the distance and so early. After the black most of the cue ball's track is marked streak: beside the pink and the reds the outline fit fails and the lit centre is used. The red met at 1.59 s is read from a turn of about 50 degrees in a slow track (0.39 m/s in); the moved red was still creeping when the stop was set (it lies at (0.5395, 0.2697) afterwards). The cue ball at rest repeats to 1 mm over 7 frames after the stop (the last two drawn 2 mm towards the referee's head)."
   }
  }
 }
