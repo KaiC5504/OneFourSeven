@@ -58,6 +58,11 @@ public:
     // (optional, copied onto match.started)}. A match in progress is abandoned first (match.ended
     // "abandoned"). Starts frame 1 and logs match.started and frame.started with match_id on them.
     // Returns {ok, error, match: match_state()}.
+    //
+    // "solo": true (absent is false) is a frame played alone (docs/rules/README.md): best of 1,
+    // player 0 at the table whatever first_breaker says, no "level" and no "exhibition". "layout"
+    // (a name from exhibitions(); absent or "" racks, player 0 to break) starts it from that open
+    // table with the cue ball where it lies, and is refused without "solo".
     godot::Dictionary start(const godot::Dictionary &config, const godot::String &match_id);
     // Why start() would refuse `config`, "" when it would take it; nothing is changed or logged,
     // so a refused start can leave the match in progress as it was.
@@ -69,12 +74,16 @@ public:
     // without one.
     void abandon();
 
-    // Keeps the frame in play as it stands, for restore_frame: its id, counted from 1 in a match,
-    // or -1 with the refusal logged when there is no stroke to play. start() and abandon() forget
-    // every saved frame.
+    // Keeps the match as it stands, for restore_frame: its id, counted from 1 in a match, or -1
+    // with the refusal logged when there is no stroke to play (no match in progress, the frame
+    // over or a decision pending) or a stroke is being thought about (opponent_thinking or
+    // reader_thinking). start() and abandon() forget every saved frame.
     int64_t save_frame();
-    // Puts a saved frame back (balls, scores, break, ball on) and logs it: {"ok": true, "frame":
-    // frame()}, or a refusal. Later saves are kept, so a restore can itself be undone.
+    // Puts saved frame `id` back: the whole match state (balls, scores, break, ball on, stats,
+    // strokes, anything pending) and the 147's watch on its maximum. {"ok": true, "frame":
+    // frame()}, or a refusal for an id not saved in this match, no match in progress or a stroke
+    // being thought about. Later saves are kept, so a restore can itself be undone. The game logs
+    // the rewind (solo.rewind); the next rules.decision carries the frame it was judged from.
     godot::Dictionary restore_frame(int64_t id);
 
     // match_json with "frame" as frame(); empty before start.
@@ -200,6 +209,9 @@ private:
     std::string not_in_progress() const;
     // The same, and why no stroke can be played or chosen: the frame is over or a decision is pending.
     std::string no_stroke_now() const;
+    // Why the match may not be saved or put back now: a level's or the reader's stroke is being
+    // thought about, or waits to be taken. "" when neither is.
+    std::string thinking_now() const;
     // {"match_id", "frame"} for `m` and, when there is one, "shot_id": on every line a match logs.
     nlohmann::json log_context(const ofs::rules::MatchState &m, const godot::String &shot_id = godot::String()) const;
     // log_context and "params_hash", the physics values a frame.started's rack was laid with.
@@ -230,9 +242,10 @@ private:
 
     // One level's thinking: what the worker was handed, and what it gives back.
     struct OpponentJob;
-    // start()'s config read and checked; false with `why`.
+    // start()'s config read and checked; false with `why`. `layout` is a solo frame's open table.
     bool read_start(const godot::Dictionary &config, ofs::rules::MatchConfig &c, std::string &level,
-                    const ofs::opponent::Exhibition *&exhibition, std::string &why) const;
+                    const ofs::opponent::Exhibition *&exhibition, const ofs::opponent::Exhibition *&layout,
+                    std::string &why) const;
     // read_position and reader_think's frame from the game's ball list; false with `why`.
     bool reader_frame(const godot::Array &balls, int64_t cue_ball, const godot::Dictionary &on,
                       ofs::rules::FrameState &out, std::string &why) const;
@@ -266,5 +279,17 @@ private:
     int maximum_player_ = -1;
     std::string maximum_level_;
     std::string maximum_shot_;
+    // save_frame's copies, id k at k - 1. The maximum's watch goes with the match: put back
+    // without it, a maximum lost after the save would stay lost and a later loss go unlogged.
+    struct SavedFrame {
+        ofs::rules::MatchState match;
+        std::string maximum_state;
+        std::string maximum_frame;
+        bool maximum_armed = false;
+        int maximum_player = -1;
+        std::string maximum_level;
+        std::string maximum_shot;
+    };
+    std::vector<SavedFrame> saved_;
     mutable godot::String last_error_;
 };

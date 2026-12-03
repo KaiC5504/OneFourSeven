@@ -247,10 +247,16 @@ bool read_config(const Dictionary &d, rules::MatchConfig &out, std::string &why)
         why = "config: \"concede_any_time\" is not [bool, bool] (" + variant_text(allowed) + ")";
         return false;
     }
+    const Variant solo = d.has("solo") ? d["solo"] : Variant(false);
+    if (solo.get_type() != Variant::BOOL) {
+        why = "config: \"solo\" is not a bool (" + variant_text(solo) + ")";
+        return false;
+    }
     out.best_of = int(best_of);
     out.first_breaker = int(first_breaker);
     out.seed = seed;
     out.concede_any_time = {bool(pair[0]), bool(pair[1])};
+    out.solo = bool(solo);
     return true;
 }
 
@@ -610,12 +616,63 @@ void OfsMatch::_bind_methods() {
 }
 
 int64_t OfsMatch::save_frame() {
-    refusal("save_frame", "frames cannot be saved yet", nlohmann::json::object());
-    return -1;
+    return guarded(
+        [&]() -> int64_t {
+            const rules::ScopedLogContext scope(scope_context());
+            std::string why = no_stroke_now();
+            if (why.empty()) why = thinking_now();
+            if (!why.empty()) {
+                refusal("save_frame", why, json::object());
+                return -1;
+            }
+            saved_.push_back({match_, maximum_state_, maximum_frame_, maximum_armed_, maximum_player_, maximum_level_,
+                              maximum_shot_});
+            last_error_ = String();
+            return int64_t(saved_.size());
+        },
+        [&](const std::string &message) {
+            thrown("save_frame", message);
+            return int64_t(-1);
+        });
 }
 
-godot::Dictionary OfsMatch::restore_frame(int64_t id) {
-    return refused("restore_frame", "frames cannot be saved yet", {{"id", id}});
+Dictionary OfsMatch::restore_frame(int64_t id) {
+    return guarded(
+        [&]() -> Dictionary {
+            const rules::ScopedLogContext scope(scope_context());
+            const json given = {{"id", id}, {"saved", saved_.size()}};
+            std::string why = not_in_progress();
+            if (why.empty()) why = thinking_now();
+            if (why.empty() && (id < 1 || id > int64_t(saved_.size()))) {
+                why = "frame " + std::to_string(id) + " was not saved in this match";
+            }
+            if (!why.empty()) return refused("restore_frame", why, given);
+            // Copied whole before anything changes, so a copy that throws leaves the match as it was.
+            SavedFrame saved = saved_[std::size_t(id - 1)];
+            Dictionary out = answer();
+            out["frame"] = frame_view(saved.match.frame);
+            match_ = std::move(saved.match);
+            maximum_state_ = std::move(saved.maximum_state);
+            maximum_frame_ = std::move(saved.maximum_frame);
+            maximum_armed_ = saved.maximum_armed;
+            maximum_player_ = saved.maximum_player;
+            maximum_level_ = std::move(saved.maximum_level);
+            maximum_shot_ = std::move(saved.maximum_shot);
+            last_error_ = String();
+            return out;
+        },
+        [&](const std::string &message) { return thrown("restore_frame", message); });
+}
+
+std::string OfsMatch::thinking_now() const {
+    if (job_) {
+        return "level " + job_->level.id +
+               " is thinking about a stroke or its answer waits: opponent_take or opponent_cancel first";
+    }
+    if (reader_job_) {
+        return "the reader is thinking about a stroke or its answer waits: reader_take or reader_cancel first";
+    }
+    return {};
 }
 
 std::string OfsMatch::not_in_progress() const {
@@ -755,7 +812,8 @@ Dictionary OfsMatch::start(const Dictionary &config, const String &match_id) {
             std::string why;
             std::string level;
             const opponent::Exhibition *exhibition = nullptr;
-            if (!read_start(config, c, level, exhibition, why)) return refuse(why);
+            const opponent::Exhibition *layout = nullptr;
+            if (!read_start(config, c, level, exhibition, layout, why)) return refuse(why);
             int64_t person = -1;
             const bool has_person =
                 config.has("person") && whole(config["person"], person) && (person == 0 || person == 1);
@@ -771,6 +829,16 @@ Dictionary OfsMatch::start(const Dictionary &config, const String &match_id) {
                 next.breaker = striker;
                 next.frame = opponent::exhibition_frame(*exhibition, striker, next.frame.seed);
                 next.frame.concede_any_time = c.concede_any_time;
+            }
+            if (c.solo) {
+                // Lots drawn from the seed may have given the break to player 1, who isn't there.
+                next.breaker = 0;
+                if (layout != nullptr) {
+                    next.frame = opponent::exhibition_frame(*layout, 0, next.frame.seed);
+                    next.frame.concede_any_time = c.concede_any_time;
+                }
+                next.frame.striker = 0;
+                next.frame.solo = true;
             }
             Dictionary out = answer();
             out["match"] = match_view(next);
@@ -802,6 +870,7 @@ Dictionary OfsMatch::start(const Dictionary &config, const String &match_id) {
             maximum_state_.clear();
             maximum_frame_.clear();
             maximum_armed_ = false;
+            saved_.clear();
             match_id_ = match_id;
             started_ = true;
             last_error_ = String();
@@ -811,12 +880,52 @@ Dictionary OfsMatch::start(const Dictionary &config, const String &match_id) {
 }
 
 bool OfsMatch::read_start(const Dictionary &config, rules::MatchConfig &c, std::string &level,
-                          const opponent::Exhibition *&exhibition, std::string &why) const {
+                          const opponent::Exhibition *&exhibition, const opponent::Exhibition *&layout,
+                          std::string &why) const {
     if (!ready_) {
         why = "the match engine is not configured";
         return false;
     }
-    if (!read_config(config, c, why) || !rules::valid_config(c, why)) return false;
+    if (!read_config(config, c, why)) return false;
+    // Ahead of the rest, so a refusal names what a solo frame can't have.
+    if (c.solo) {
+        if (c.best_of != 1) {
+            why = "config: a solo frame is one frame, not best of " + std::to_string(c.best_of);
+            return false;
+        }
+        if (config.has("level") && !variant_text(config["level"]).empty()) {
+            why = "config: a solo frame has no opponent, but \"level\" is " + variant_text(config["level"]);
+            return false;
+        }
+        if (config.has("exhibition")) {
+            why = "config: a solo frame is not an exhibition, but \"exhibition\" is " +
+                  variant_text(config["exhibition"]);
+            return false;
+        }
+    }
+    if (!rules::valid_config(c, why)) return false;
+    if (config.has("layout")) {
+        const Variant v = config["layout"];
+        const std::string name = variant_text(v);
+        if (v.get_type() != Variant::STRING && v.get_type() != Variant::STRING_NAME) {
+            why = "config: \"layout\" is not an open table's name or \"\" (" + name + ")";
+            return false;
+        }
+        if (!name.empty()) {
+            if (!c.solo) {
+                why = "config: \"layout\" " + name + " is for a solo frame, and \"solo\" is not true";
+                return false;
+            }
+            const auto found = std::find_if(exhibitions_.begin(), exhibitions_.end(),
+                                            [&name](const opponent::Exhibition &e) { return e.name == name; });
+            if (found == exhibitions_.end()) {
+                why = "config: \"layout\" " + name + " is not one of the " + std::to_string(exhibitions_.size()) +
+                      " open tables configure_opponent loaded";
+                return false;
+            }
+            layout = &*found;
+        }
+    }
     if (config.has("level")) {
         const Variant v = config["level"];
         if (v.get_type() != Variant::STRING && v.get_type() != Variant::STRING_NAME) {
@@ -851,8 +960,9 @@ String OfsMatch::start_refusal(const Dictionary &config) const {
             rules::MatchConfig c;
             std::string level;
             const opponent::Exhibition *exhibition = nullptr;
+            const opponent::Exhibition *layout = nullptr;
             std::string why;
-            return read_start(config, c, level, exhibition, why) ? String() : from_std(why);
+            return read_start(config, c, level, exhibition, layout, why) ? String() : from_std(why);
         },
         [&](const std::string &message) { return from_std("start_refusal threw: " + message); });
 }
@@ -886,6 +996,7 @@ void OfsMatch::abandon() {
                 return false;
             });
     }
+    saved_.clear();
     if (!in_progress()) return;
     guarded(
         [&] {
