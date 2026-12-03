@@ -1,0 +1,25 @@
+{
+  "note": "A break for the filmed shots' tests, made of three of the nine filmed positions (res://data/positions). Not a real break: its balls are not in break order.",
+  "title": "Sample break",
+  "player": "A. Player",
+  "opponent": "B. Opponent",
+  "event": "Test event",
+  "year": 2026,
+  "shots": [
+    {
+      "position": "film_osullivan_baulk_cushion",
+      "ball": "brown",
+      "hint": "Follow off the baulk cushion to the pink."
+    },
+    {
+      "position": "film_osullivan_stun_back",
+      "ball": "black",
+      "hint": "Off the top cushion and back to the red."
+    },
+    {
+      "position": "selby_blue",
+      "ball": "blue",
+      "hint": "Three cushions round to the reds."
+    }
+  ]
+}
