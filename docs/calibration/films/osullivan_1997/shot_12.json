@@ -1,0 +1,953 @@
+{
+ "n": 12,
+ "player": "Ronnie O'Sullivan",
+ "opponent": "Mick Price",
+ "event": "World Championship 1997, first round",
+ "ball": "black",
+ "seen": "all",
+ "named": {
+  "n": 12,
+  "ball": "black",
+  "height": "centre",
+  "side": "centre",
+  "pace": 0.44,
+  "edit_time_s": 99.4,
+  "note": "Read at 99.40 s and again at 100.90 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.7 (33.7 px in). Dot level with the centre, on the centre line (R the picture's radius, 30.5 px)."
+ },
+ "video_times": {
+  "strike": 101.159,
+  "strike_frame": 101.16,
+  "stop": 103.8,
+  "all_at_rest": 103.92,
+  "framing": 1,
+  "cutaways": [],
+  "note": "Seconds into broadcast.mp4, 25 frames a second. strike is when the cue ball set off; strike_frame the first frame that shows it moved."
+ },
+ "balls": [
+  {
+   "ball": "cue",
+   "r": [
+    1.2814,
+    -0.5084
+   ]
+  },
+  {
+   "ball": "black",
+   "r": [
+    1.4582,
+    0.002
+   ]
+  },
+  {
+   "ball": "pink",
+   "r": [
+    0.8798,
+    0.0016
+   ]
+  },
+  {
+   "ball": "blue",
+   "r": [
+    -0.0006,
+    -0.0043
+   ]
+  },
+  {
+   "ball": "brown",
+   "r": [
+    -1.0518,
+    -0.0087
+   ]
+  },
+  {
+   "ball": "green",
+   "r": [
+    -1.0494,
+    0.2894
+   ]
+  },
+  {
+   "ball": "yellow",
+   "r": [
+    -1.0504,
+    -0.2934
+   ]
+  },
+  {
+   "ball": "red",
+   "r": [
+    0.9359,
+    -0.0196
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    0.9692,
+    -0.069
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    0.9863,
+    0.027
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.0012,
+    0.076
+   ]
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.0401,
+    0.0038
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.0414,
+    -0.0535
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.0871,
+    -0.0271
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.0879,
+    0.0267
+   ],
+   "how": "glint"
+  },
+  {
+   "ball": "red",
+   "r": [
+    1.6647,
+    -0.2293
+   ]
+  }
+ ],
+ "balls_note": "Found in 21 frames between 96.44 and 101.08 s; 9 reds. Within 12 mm of their spots: yellow 3 mm, brown 10 mm, green 3 mm, blue 4 mm, black 3 mm. 7 balls marked `glint` have their outlines hidden by other balls and are placed by the lamp's reflection on them (about 3 mm).",
+ "object_ball": {
+  "ball": "black",
+  "r": [
+   1.4582,
+   0.002
+  ],
+  "cue_ball_at_contact": [
+   1.437,
+   -0.0461
+  ],
+  "cut_deg": 5.2,
+  "aim_heading_deg": 71.39,
+  "potted": true,
+  "pocket": [
+   1.8244,
+   0.9289
+  ],
+  "pocket_name": "top left corner seen from baulk",
+  "heading_out_deg": 72.9,
+  "line_of_centres_deg": 66.2,
+  "object_ball_speed": 0.21,
+  "note": "The pocket is the one its line points at (4.5 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 62 frames, to (1.53, 0.22); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+ },
+ "cue_path": [
+  {
+   "t": 0.0,
+   "r": [
+    1.2815,
+    -0.5085
+   ]
+  },
+  {
+   "t": 0.041,
+   "r": [
+    1.3132,
+    -0.4025
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.081,
+   "r": [
+    1.3495,
+    -0.3006
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.121,
+   "r": [
+    1.3822,
+    -0.2021
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.161,
+   "r": [
+    1.4161,
+    -0.1063
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.201,
+   "r": [
+    1.4374,
+    -0.0475
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.241,
+   "r": [
+    1.4407,
+    -0.0419
+   ]
+  },
+  {
+   "t": 0.281,
+   "r": [
+    1.4449,
+    -0.0343
+   ]
+  },
+  {
+   "t": 0.321,
+   "r": [
+    1.4495,
+    -0.0283
+   ]
+  },
+  {
+   "t": 0.361,
+   "r": [
+    1.4522,
+    -0.0212
+   ]
+  },
+  {
+   "t": 0.401,
+   "r": [
+    1.4517,
+    -0.0102
+   ]
+  },
+  {
+   "t": 0.441,
+   "r": [
+    1.4541,
+    -0.0029
+   ]
+  },
+  {
+   "t": 0.481,
+   "r": [
+    1.4578,
+    0.0046
+   ]
+  },
+  {
+   "t": 0.521,
+   "r": [
+    1.4595,
+    0.0112
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.561,
+   "r": [
+    1.4617,
+    0.0183
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.601,
+   "r": [
+    1.4635,
+    0.0253
+   ],
+   "how": "streak"
+  },
+  {
+   "t": 0.641,
+   "r": [
+    1.4659,
+    0.032
+   ]
+  },
+  {
+   "t": 0.681,
+   "r": [
+    1.468,
+    0.0394
+   ]
+  },
+  {
+   "t": 0.721,
+   "r": [
+    1.4733,
+    0.0472
+   ]
+  },
+  {
+   "t": 0.761,
+   "r": [
+    1.4752,
+    0.0532
+   ]
+  },
+  {
+   "t": 0.801,
+   "r": [
+    1.477,
+    0.0597
+   ]
+  },
+  {
+   "t": 0.841,
+   "r": [
+    1.4782,
+    0.0661
+   ]
+  },
+  {
+   "t": 0.881,
+   "r": [
+    1.4803,
+    0.0722
+   ]
+  },
+  {
+   "t": 0.921,
+   "r": [
+    1.4821,
+    0.0782
+   ]
+  },
+  {
+   "t": 0.961,
+   "r": [
+    1.4862,
+    0.0838
+   ]
+  },
+  {
+   "t": 1.001,
+   "r": [
+    1.4886,
+    0.0895
+   ]
+  },
+  {
+   "t": 1.041,
+   "r": [
+    1.4904,
+    0.095
+   ]
+  },
+  {
+   "t": 1.081,
+   "r": [
+    1.4915,
+    0.1007
+   ]
+  },
+  {
+   "t": 1.121,
+   "r": [
+    1.4934,
+    0.106
+   ]
+  },
+  {
+   "t": 1.161,
+   "r": [
+    1.4953,
+    0.1113
+   ]
+  },
+  {
+   "t": 1.201,
+   "r": [
+    1.4972,
+    0.1164
+   ]
+  },
+  {
+   "t": 1.241,
+   "r": [
+    1.5007,
+    0.1213
+   ]
+  },
+  {
+   "t": 1.281,
+   "r": [
+    1.5025,
+    0.1263
+   ]
+  },
+  {
+   "t": 1.321,
+   "r": [
+    1.5037,
+    0.131
+   ]
+  },
+  {
+   "t": 1.361,
+   "r": [
+    1.5048,
+    0.1356
+   ]
+  },
+  {
+   "t": 1.401,
+   "r": [
+    1.5061,
+    0.1402
+   ]
+  },
+  {
+   "t": 1.441,
+   "r": [
+    1.5079,
+    0.1445
+   ]
+  },
+  {
+   "t": 1.481,
+   "r": [
+    1.5102,
+    0.149
+   ]
+  },
+  {
+   "t": 1.521,
+   "r": [
+    1.5124,
+    0.1531
+   ]
+  },
+  {
+   "t": 1.561,
+   "r": [
+    1.5141,
+    0.157
+   ]
+  },
+  {
+   "t": 1.601,
+   "r": [
+    1.5152,
+    0.1609
+   ]
+  },
+  {
+   "t": 1.641,
+   "r": [
+    1.5161,
+    0.1647
+   ]
+  },
+  {
+   "t": 1.681,
+   "r": [
+    1.5178,
+    0.1683
+   ]
+  },
+  {
+   "t": 1.721,
+   "r": [
+    1.5187,
+    0.1717
+   ]
+  },
+  {
+   "t": 1.761,
+   "r": [
+    1.52,
+    0.1752
+   ]
+  },
+  {
+   "t": 1.801,
+   "r": [
+    1.5216,
+    0.1785
+   ]
+  },
+  {
+   "t": 1.841,
+   "r": [
+    1.5227,
+    0.1818
+   ]
+  },
+  {
+   "t": 1.881,
+   "r": [
+    1.5241,
+    0.1847
+   ]
+  },
+  {
+   "t": 1.921,
+   "r": [
+    1.5258,
+    0.1878
+   ]
+  },
+  {
+   "t": 1.961,
+   "r": [
+    1.527,
+    0.1905
+   ]
+  },
+  {
+   "t": 2.001,
+   "r": [
+    1.5272,
+    0.1931
+   ]
+  },
+  {
+   "t": 2.041,
+   "r": [
+    1.528,
+    0.1955
+   ]
+  },
+  {
+   "t": 2.081,
+   "r": [
+    1.5297,
+    0.1981
+   ]
+  },
+  {
+   "t": 2.121,
+   "r": [
+    1.5307,
+    0.2004
+   ]
+  },
+  {
+   "t": 2.161,
+   "r": [
+    1.5311,
+    0.2024
+   ]
+  },
+  {
+   "t": 2.201,
+   "r": [
+    1.5324,
+    0.2045
+   ]
+  },
+  {
+   "t": 2.241,
+   "r": [
+    1.5335,
+    0.2065
+   ]
+  },
+  {
+   "t": 2.281,
+   "r": [
+    1.5338,
+    0.2081
+   ]
+  },
+  {
+   "t": 2.321,
+   "r": [
+    1.5341,
+    0.21
+   ]
+  },
+  {
+   "t": 2.361,
+   "r": [
+    1.5352,
+    0.2115
+   ]
+  },
+  {
+   "t": 2.401,
+   "r": [
+    1.5357,
+    0.213
+   ]
+  },
+  {
+   "t": 2.441,
+   "r": [
+    1.5364,
+    0.2142
+   ]
+  },
+  {
+   "t": 2.481,
+   "r": [
+    1.5368,
+    0.2153
+   ]
+  },
+  {
+   "t": 2.521,
+   "r": [
+    1.5371,
+    0.2164
+   ]
+  },
+  {
+   "t": 2.561,
+   "r": [
+    1.5375,
+    0.2172
+   ]
+  },
+  {
+   "t": 2.601,
+   "r": [
+    1.5374,
+    0.2181
+   ]
+  },
+  {
+   "t": 2.641,
+   "r": [
+    1.5385,
+    0.2188
+   ]
+  },
+  {
+   "t": 2.681,
+   "r": [
+    1.5389,
+    0.2194
+   ]
+  },
+  {
+   "t": 2.721,
+   "r": [
+    1.5386,
+    0.22
+   ]
+  },
+  {
+   "t": 2.761,
+   "r": [
+    1.5391,
+    0.2204
+   ]
+  },
+  {
+   "t": 2.801,
+   "r": [
+    1.539,
+    0.2207
+   ]
+  },
+  {
+   "t": 2.841,
+   "r": [
+    1.5387,
+    0.2209
+   ]
+  },
+  {
+   "t": 2.881,
+   "r": [
+    1.5388,
+    0.2209
+   ]
+  },
+  {
+   "t": 2.921,
+   "r": [
+    1.5395,
+    0.2209
+   ]
+  },
+  {
+   "t": 2.961,
+   "r": [
+    1.5396,
+    0.2209
+   ]
+  }
+ ],
+ "cue_path_note": "t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). The points from t 0.04 to 0.60 marked `streak` are a blurred ball: the lit streak's centre, moved by as much as the lit centre of the ball at rest stands off its outline's centre (1 to 2 cm along the path). Every other point is the centre of the ball's fitted outline.",
+ "events": [
+  {
+   "kind": "ball",
+   "t": 0.185,
+   "r": [
+    1.437,
+    -0.0461
+   ],
+   "with": "black",
+   "ball_at": [
+    1.4582,
+    0.002
+   ],
+   "heading_in_deg": 71.4,
+   "speed_in": 2.6
+  },
+  {
+   "kind": "stop",
+   "t": 2.641,
+   "r": [
+    1.539,
+    0.2209
+   ]
+  },
+  {
+   "kind": "pot",
+   "t": 4.92,
+   "r": [
+    1.8244,
+    0.9289
+   ],
+   "with": "top left corner seen from baulk",
+   "ball": "black",
+   "note": "from the ball's first speed over the distance to the pocket: early, since it slows"
+  }
+ ],
+ "cue_speed_before": {
+  "speed": 2.6,
+  "err": 0.08,
+  "off_the_cue": 2.6,
+  "frames": 4,
+  "note": "speed: over the last frames before the first ball; off_the_cue: over the first frames after the strike"
+ },
+ "after_contact": {
+  "speed": 0.15,
+  "heading_deg": 56.2,
+  "over_s": 0.095,
+  "note": "from the place of contact to the last point within 0.12 s of it"
+ },
+ "moved": [],
+ "measuring_error_m": 0.01,
+ "calibration": {
+  "reference": "the framing's camera in index.json: the four cushion noses, the baulk line, the D and the colours on their spots, from the median of frames across the framing",
+  "model": "pinhole camera with one radial term; balls at 26.25 mm, cushion noses at 37 mm, the side cushions' dark lines at 18.5 mm, the baulk line and the D on the bed",
+  "lines_rms_m": {
+   "right": 0.0006,
+   "left": 0.0007,
+   "baulk": 0.0009,
+   "top": 0.0014,
+   "baulk line": 0.0009,
+   "D": 0.0022
+  },
+  "spot_residuals_m": {
+   "yellow": [
+    -0.0031,
+    -0.0014
+   ],
+   "green": [
+    -0.001,
+    -0.0024
+   ],
+   "brown": [
+    -0.0044,
+    -0.0086
+   ],
+   "blue": [
+    0.0004,
+    -0.0043
+   ],
+   "black": [
+    -0.0018,
+    0.0018
+   ]
+  },
+  "cushion_contact_check": [],
+  "at_rest": {
+   "cue_ball_before": {
+    "frames": 6,
+    "sd_m": [
+     5e-05,
+     2e-05
+    ],
+    "worst_m": [
+     9e-05,
+     5e-05
+    ]
+   },
+   "cue_ball_after": {
+    "frames": 9,
+    "sd_m": [
+     0.00036,
+     0.00073
+    ],
+    "worst_m": [
+     0.00066,
+     0.0019
+    ]
+   },
+   "other_balls_sd_m": [
+    0.00035,
+    7e-05
+   ],
+   "other_balls_worst_m": [
+    0.00159,
+    0.00108
+   ],
+   "note": "How far a ball at rest wanders from frame to frame, along the table and across it: the cue ball over the frames before the strike and after the stop, the other balls over the layout's frames (outline fits only)."
+  }
+ },
+ "confidence": {
+  "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline sits on its ball's lit edge; nine reds, the six colours and the cue ball (the cue ball within 1 mm of shot 11's stop). The shot: the cue ball from the right side of the table at 2.6 m/s onto the black on its spot, nearly full, the black into the top left corner; the cue ball stuns through and drifts 0.29 m on to rest beside the black's spot. No cushion, no other ball; nothing else moved. The cue ball at rest repeats to under 1 mm before the strike and after.",
+  "rough": "The tracker followed the cue ball, not the black, for the black's own track: heading_out_deg (72.9), object_ball_speed (0.21 m/s) and the pot's time (4.92 s) are the cue ball's drift and wrong. The black's own blurred run, read by hand with `point` at eight frames from 101.40 to 101.68 s ((1.504, 0.122), (1.531, 0.198), (1.570, 0.278), (1.591, 0.353), (1.624, 0.427), (1.634, 0.497), (1.649, 0.564), (1.670, 0.630), each the middle of a grey streak, about 1 cm), heads 71.4 degrees from the black's spot (71.9 over the points alone), 3 degrees on the left cushion's side of the pocket's middle, at about 1.9 m/s falling to 1.7; it reaches the pocket about 0.55 s after the contact (t about 0.75). The line of centres (66.2 degrees) is from a streak contact and 5 degrees off it. The tracker has no place for these by hand. Seven reds in the pack are placed by the lamp's reflection."
+ },
+ "next_start": {
+  "balls": [
+   {
+    "ball": "yellow",
+    "r": [
+     -1.0505,
+     -0.2934
+    ]
+   },
+   {
+    "ball": "brown",
+    "r": [
+     -1.0526,
+     -0.0094
+    ]
+   },
+   {
+    "ball": "green",
+    "r": [
+     -1.0477,
+     0.2893
+    ]
+   },
+   {
+    "ball": "blue",
+    "r": [
+     0.0004,
+     -0.0044
+    ]
+   },
+   {
+    "ball": "pink",
+    "r": [
+     0.8801,
+     0.0016
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     0.9683,
+     -0.0703
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     0.9999,
+     0.0767
+    ]
+   },
+   {
+    "ball": "cue",
+    "r": [
+     1.5389,
+     0.2201
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     1.6647,
+     -0.2291
+    ]
+   },
+   {
+    "ball": "black",
+    "r": [
+     1.4581,
+     0.0014
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     0.9361,
+     -0.0195
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     0.9861,
+     0.0269
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     1.0411,
+     -0.0534
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     1.0401,
+     0.0038
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     1.0873,
+     -0.0271
+    ]
+   },
+   {
+    "ball": "red",
+    "r": [
+     1.0883,
+     0.0268
+    ]
+   }
+  ],
+  "note": "The black put back by the referee at (1.4581, 0.0014), 3 mm from its spot; as found in the two seconds before the next strike."
+ },
+ "hand": {
+  "confidence": {
+   "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline sits on its ball's lit edge; nine reds, the six colours and the cue ball (the cue ball within 1 mm of shot 11's stop). The shot: the cue ball from the right side of the table at 2.6 m/s onto the black on its spot, nearly full, the black into the top left corner; the cue ball stuns through and drifts 0.29 m on to rest beside the black's spot. No cushion, no other ball; nothing else moved. The cue ball at rest repeats to under 1 mm before the strike and after.",
+   "rough": "The tracker followed the cue ball, not the black, for the black's own track: heading_out_deg (72.9), object_ball_speed (0.21 m/s) and the pot's time (4.92 s) are the cue ball's drift and wrong. The black's own blurred run, read by hand with `point` at eight frames from 101.40 to 101.68 s ((1.504, 0.122), (1.531, 0.198), (1.570, 0.278), (1.591, 0.353), (1.624, 0.427), (1.634, 0.497), (1.649, 0.564), (1.670, 0.630), each the middle of a grey streak, about 1 cm), heads 71.4 degrees from the black's spot (71.9 over the points alone), 3 degrees on the left cushion's side of the pocket's middle, at about 1.9 m/s falling to 1.7; it reaches the pocket about 0.55 s after the contact (t about 0.75). The line of centres (66.2 degrees) is from a streak contact and 5 degrees off it. The tracker has no place for these by hand. Seven reds in the pack are placed by the lamp's reflection."
+  }
+ }
+}
