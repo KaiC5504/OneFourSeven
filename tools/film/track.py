@@ -94,7 +94,6 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
 """
 import json
 import math
-import os
 import sys
 import warnings
 from pathlib import Path
@@ -807,8 +806,6 @@ def fit_glint(balls):
             "balls": int(keep.sum()), "rms_radii": round(float(np.sqrt(np.mean(err ** 2))), 4)}
 
 
-# ---------------------------------------------------------------- the index: framings, cutaways, shots
-
 def signature(frame):
     """Where the cloth's left, right and far edges fall on a comb of rows and columns: the camera's
     pose in numbers that a player leaning over one rail leaves mostly alone. Returns the three
@@ -1227,8 +1224,6 @@ def cmd_index(args, log):
     out_path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     log(f"{len(out_shots)} shots, {len(framings)} framing(s), {len(cutaways)} cutaway(s) written to {out_path}")
 
-
-# ---------------------------------------------------------------- one shot
 
 def rest_layout(video, fnd, frames):
     """The balls at rest over some frames: what the finder sees in the same place in at least a
@@ -1712,8 +1707,6 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         run = follow_ball(video, fnd, strike_f - 2, f_hit, min(stop_f + 4, f_hit + int(2.5 * fps)), obj, before)
         run_xy = cam.to_table(np.array([p["px"] for p in run]), R) if run else np.zeros((0, 2))
         keep = straight_run(run_xy, obj["xy"])
-        if os.environ.get("TRACK_DEBUG"):
-            log(f"object ball from frame {f_hit}: kept {keep} of " + " ".join(f"{p['frame']}:({a:.3f},{b:.3f})" for p, (a, b) in zip(run, run_xy)))
         run, run_xy = run[:keep], run_xy[:keep]
         heading, speed, seen_to = line, None, None
         if len(run) >= 2:
@@ -1809,8 +1802,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
 
     after_c = None
     if hit:
-        # not the frame the two met in (its streak is part before, part after), nor past the next event
-        then = min([e["t"] for e in events if e["t"] is not None and e["t"] > hit["t"] and e["kind"] != "pot"], default=1e9)
+        # not the frame the two met in (its streak is part before, part after), nor past the next ball or cushion
+        then = min([e["t"] for e in events if e["t"] is not None and e["t"] > hit["t"] and e["kind"] in ("ball", "cushion")], default=1e9)
         w = (t > hit["t"] + 0.5 / fps) & (t <= hit["t"] + 0.125) & (t < then)
         if w.sum() >= 2:
             pts = np.vstack([hit["r"], xy[w]])
@@ -1920,8 +1913,6 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         draw_shot(video, cam, fnd, pictures, n, strike_f, stop_f, next_strike, before, after, seen_pts, xy, out, cuts)
     return out
 
-
-# ---------------------------------------------------------------- pictures
 
 PAINT = {"cue": (255, 255, 255), "red": (60, 60, 255), "yellow": (0, 255, 255), "green": (0, 200, 0), "brown": (40, 110, 200),
          "blue": (255, 120, 0), "pink": (200, 160, 255), "black": (40, 40, 40)}
@@ -2157,8 +2148,6 @@ def cmd_fit(args, log):
     log(f"{name_colour(f['colour'])}: centre pixel ({f['px'][0]:.2f}, {f['px'][1]:.2f}), table ({xy[0]:.4f}, {xy[1]:.4f}); "
         f"{f['rays']} rays over {f['span']:.0f} degrees agree to {f['rms']:.3f} of a radius, outline {f['scale']:.2f} of the camera's")
 
-
-# ---------------------------------------------------------------- command line
 
 def main(argv=None):
     import argparse

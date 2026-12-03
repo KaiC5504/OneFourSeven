@@ -803,7 +803,12 @@
   }
  ],
  "cue_speed_before": null,
- "after_contact": null,
+ "after_contact": {
+  "speed": 0.28,
+  "heading_deg": 33.5,
+  "over_s": 0.125,
+  "note": "from the place of contact to the last point within 0.12 s of it"
+ },
  "moved": [],
  "measuring_error_m": 0.01,
  "calibration": {
