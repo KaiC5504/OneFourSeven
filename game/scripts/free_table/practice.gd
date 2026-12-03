@@ -1,9 +1,9 @@
 class_name Practice
 extends RefCounted
-## The free table's practice shots (spec 12.1): positions measured from broadcasts, each with the
-## strike that plays it as filmed on this table (core/tests/fixtures/positions, which the
-## calibration suite holds to the film). data/practice.json lists them in menu order with the
-## words the player sees.
+## The pro shots (practice design 6.4): positions measured from broadcasts, each with the strike
+## that plays it as filmed on this table (core/tests/fixtures/positions, which the calibration
+## suite holds to the film). data/practice.json lists them in menu order with the words the
+## player sees. FilmBreak reads a break's shots through the same loader.
 
 const HarnessScript := preload("res://scripts/autoload/harness.gd")
 const INDEX_PATH := "res://data/practice.json"
@@ -29,13 +29,6 @@ static func load_all(index_path: String = INDEX_PATH, positions_dir: String = PO
 		else:
 			shots.append(shot)
 	return shots
-
-
-## The filmed cue in the controls' own words, such as "top 0.17 · right 0.15 · power 98%".
-static func cue_text(strike: Dictionary, max_speed_m_s: float, miscue_limit: float) -> String:
-	var spin := SpinWidget.describe(Vector2(float(strike["tip_x"]), float(strike["tip_y"])), miscue_limit)
-	var power := PullControl.power_for_speed(float(strike["speed_m_s"]), max_speed_m_s)
-	return "%s · power %d%%" % [spin, roundi(power * 100.0)]
 
 
 ## The aim the player sets to play the strike as filmed: the one the cue action's allowance for

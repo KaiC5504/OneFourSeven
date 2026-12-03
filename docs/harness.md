@@ -95,15 +95,20 @@ with Harness(resolution="1912x880", extra_args=["--no-link"]) as game:
 | `overlay` | `visible` (true or false) | `{"visible"}`: the debug overlay, as F3 or a three-finger tap toggles it |
 | `input` | `events`, `frames_between` (default 1) | `{"sent": n}` after the last event has reached the scene |
 | `start_match` | `best_of` (1, 3, 5, 7, 9 or 11; default 3), `first_breaker` (`random`, `you`, `computer`; default `random`), `level` (a level id of `OfsMatch.levels()`: `beginner`, `club`, `amateur`, `pro`, `world` or `maximum`; absent or `""` is the stand-in), `seed` (optional), `autoplay`, `fast` (default false) | `{"match_id"}`; an error saying why when the config is refused (an unknown level, breaker or exhibition, a `best_of` the engine would not take: `MatchController.refusal()`, also in `app.error`). A refused start changes nothing: a match on goes on, on its screen. Autoplay plays the person's side with the stand-in whatever the level |
-| `start_exhibition` | `layout` (an index into `core/data/exhibitions.json`'s tables; default 0), `seed` (optional), `fast` (default false) | `{"match_id", "layout"}` (`layout`: the table's name): Watch a 147 as Home starts it, the 147 at that table and the person only watching. It ends at the summary (`match_wait`'s `exhibition_summary`) |
-| `watch` | `view`: `cue`, `above` or `round` | `{"view"}`: the view of the opponent's turn, as the view button steps through them (`camera.watch` logs `how` `harness`). `above` and `round` only while the button shows: the opponent at the table in a match, or an exhibition |
+| `start_exhibition` | `layout` (an index into `core/data/exhibitions.json`'s tables; default 0), `seed` (optional), `fast` (default false) | `{"match_id", "layout"}` (`layout`: the table's name): Watch a 147 as the Practice menu starts it, the 147 at that table and the person only watching. It ends at the summary (`match_wait`'s `exhibition_summary`), which is left for the Practice menu |
+| `watch` | `view`: `cue`, `above` or `round` | `{"view"}`: the view of the opponent's turn, as the view button steps through them (`camera.watch` logs `how` `harness`). `above` and `round` only while the button shows: the opponent at the table in a match, an exhibition, or a filmed strike being watched |
 | `match_state` | | `MatchController.harness_state()`: `active`, `match_id`, `frame` (the frame view), `match`, `nominated`, `placing`, `blocked`, `autoplay`, `waiting` (as `match_wait`'s: what the screen shows), `level` (the opponent's level id, `""` for the stand-in), `exhibition` (Watch a 147 is on), `thinking` (a level is choosing its stroke), `watch` (the view of the opponent's turn: `cue`, `above` or `round`) |
 | `match_shot` | a strike as `play_shot`'s, `nominated` (a colour, optional), `cue` `[x, y]` (optional, when the cue ball is in hand) | `{"shot_id"}`: the person's stroke exactly as given. The in-hand cue ball is put at `cue`, or left where it is, and confirmed; without `nominated` the aim line declares as it does for a player. A place the engine refuses is an error with its `last_error()` |
 | `match_choose` | `kind` (a decision name offered: `play`, `play_again`, `replace`, ...) | `{"kind"}`; an error with what is offered and why it was refused: not offered, closed (`match.refused`'s why, such as a stroke in play), or the engine's refusal with its `last_error()` |
 | `match_wait` | `timeout_s` (default 30) | `{"waiting", "waited_s"}` once the match waits for the person: `shot`, `choice`, `frame_summary`, `match_summary` or `exhibition_summary`, as the screen shows it, or `stalled` when the stand-in could not play (the pause menu is up; resuming asks it once more) (after the last frame, `frame_summary` until `match_continue` brings the match's; a conceded match goes straight to `match_summary`); an error at the timeout or with no match on the table |
 | `match_autoplay` | `on`, `fast` (default false) | `{"on", "fast"}`: the stand-in plays the person's strokes and choices too; `fast` skips each stroke's playback and every wait |
 | `match_pause` | `on` | `{"on", "can_concede", "can_concede_match", "can_claim"}`: opens the pause menu as the scoreboard's button does, or resumes from it. While it is up the opponent waits; `match_choose` with `concede_frame`, `concede_match` or `claim_frame` takes it from there when the engine offers it. In an exhibition all three are false and a concession or claim is refused. An error unless the match's own screen (to open) or the menu (to resume) is showing |
-| `match_continue` | | `{"screen"}`: from a frame summary to the next frame (after the last, to the match summary), from the match summary or the exhibition summary to Home. When the engine refuses the next frame the match is left and the answer is `{"error": "next frame refused: <last_error()>"}` |
+| `match_continue` | | `{"screen"}`: from a frame summary to the next frame (after the last, to the match summary), from the match summary to Home, from the exhibition summary or a break's to the Practice menu. When the engine refuses the next frame the match is left and the answer is `{"error": "next frame refused: <last_error()>"}` |
+| `open_practice` | | `{"screen", "rows"}`: the Practice menu, as Home's Practice opens it, once the camera has landed; `rows` is `{row: {name, line, enabled}}` for `pro_shots`, `break`, `watch_147` and `solo` (`line` is the note of a row that can't be chosen). A match on the table is left for it |
+| `practice_row` | `row` (`pro_shots`, `break`, `watch_147` or `solo`), `shot` (with `pro_shots`: a pro shot's index, from 0) | `{"screen", "film"}` (`film` as `film_state`): the row chosen as a tap chooses it, the menu opened first when it is not up. `pro_shots` opens the list, and with `shot` that shot as the player's; `break` opens the break, watched from its first shot; `watch_147` starts Watch a 147. An error for a row that is off (with its note) or that did not open |
+| `film_state` | | the filmed shots' screen: `FilmedShots.state()` (`open`, `set`, `mode` (`closed`, `watching`, `paused`, `yours`, `show_me`), `phase` (`ready`, `moving`, `done`, `after`), `n`, `of`, `position`, `controls`, `break_points`, `result`, `reveal`, `wait_s`, `why`) and what shows: `strip` (`title`, `line`, `tip_dot`, `tip` `[x, y]`, `pace`, `break`, `controls`; `{}` while hidden), `dots` and `potted_dots` (how many dots mark the white's path and the potted ball's), `ring` (`[x, y]` in core metres, or null), `view` (the view button shows), `controls_shown` (the player's spin ball and power bar show), `cued`, `playing`, `summary` (a break's summary's lines, `[]` while none shows) |
+| `film_press` | `control`: one of the strip's (`back`, `pause`, `resume`, `forward`, `your_shot`, `watch`, `again`, `show_me`, `next`, `close`), or under a break's summary `again` or `back` | the state after it, as `film_state`; an error for a control not on offer now |
+| `film_shot` | a strike as `play_shot`'s | `{"shot_id"}`: the player's own shot on the filmed shots' screen, exactly as given; an error unless the shot is his to play (`mode` `yours`, nothing playing) |
 | `quit` | | `"quitting"`, then the game exits |
 
 `load_position` with `balls` takes the game's ball list, `[{"ball": "red", "index": 3, "x":
@@ -114,8 +119,8 @@ or the fixtures' form with `"r": [x, y]`; `cue_ball` is the cue ball's position 
 `perf` (the last second's fps, frame times, dropped frames, thermal state, memory footprint and
 idle) and `balls` (`name`, `ball`, `index`, `position` [x, y, height] in core metres), overlaid
 by the game's own state (`harness_state()` in `main.gd`: screen, mode, ball list, shot setup,
-settings, last shot, camera, break, `practice`, the practice shot's position name or "", and
-`match`, what `match_state` answers).
+settings, last shot, camera, break, `film`, which is `FilmedShots.state()` as `film_state` has
+it, and `match`, what `match_state` answers).
 
 | Field | What |
 | --- | --- |
@@ -123,11 +128,38 @@ settings, last shot, camera, break, `practice`, the practice shot's position nam
 | `camera.pitch_deg`, `camera.zoom_scale` | the aiming camera's tilt and zoom (spec 8.5) |
 | `camera.view` | `aim` (behind the cue ball, including the swoop back to it), `shot` (a shot holds the camera: still behind the cue ball for the stroke, then cut to the full-table view), `pocket` (the shot cycle's camera behind the pocket of the first object ball to drop) or `overview` |
 | `break` | the running break as the counter shows it: the shot's pots count up as they drop, and it is 0 after a shot that pots nothing or the cue ball, a retake, undo, redo, setup, edit mode or `load_position`. In a match, the frame's break as the scoreboard shows it |
-| `screen` | `home`, `match_setup`, `table`, `match`, `pause`, `frame_summary`, `match_summary` or `exhibition_summary`, as `screen.changed` logged it |
-| `mode` | `home`, `free_table` or `match`: whose balls are on the table (`balls`, `cue_ball`) |
+| `screen` | `home`, `practice` (the Practice menu), `pro_shots` (their list), `film` (the filmed shots), `break_summary`, `match_setup`, `table`, `match`, `pause`, `frame_summary`, `match_summary` or `exhibition_summary`, as `screen.changed` logged it |
+| `mode` | `home`, `free_table`, `match` or `film`: whose balls are on the table (`balls`, `cue_ball`). The Practice menu and the pro shots' list stand over Home's table |
 
 `wait_idle` returns once the shot has settled, as the camera starts swooping back behind the cue
-ball; the swoop takes about 1.1 s more (`CameraRig.RETURN_S`).
+ball; the swoop takes about 1.1 s more (`CameraRig.RETURN_S`). On the filmed shots' screen it
+also waits while a filmed strike's cue is on its line and through the pause before the next
+watched shot, so it returns when a watched break is paused, at its summary, or handed to the
+player.
+
+### Practice and the filmed shots
+
+Home's Practice opens a menu of four rows; the pro shots and a real break play on the filmed
+shots' screen, which `film_state` reads and `film_press` and `film_shot` drive. A pro shot
+taken, shown and left:
+
+```
+{"cmd": "practice_row", "args": {"row": "pro_shots", "shot": 1}}
+{"cmd": "film_shot", "args": {"aim_rad": 0.4, "tip_x": 0.0, "tip_y": -0.2, "elevation_rad": 0.0, "speed_m_s": 3.0}}
+{"cmd": "wait_idle"}
+{"cmd": "film_state"}
+{"cmd": "film_press", "args": {"control": "show_me"}}
+{"cmd": "wait_idle"}
+{"cmd": "film_press", "args": {"control": "next"}}
+{"cmd": "film_press", "args": {"control": "close"}}
+```
+
+After `film_shot`, `film_state`'s `result` is the line the strip shows (`Potted · 12 cm from his
+white`, `Potted`, `Missed`). `close` is the strip's Back: to the list from a pro shot, to the
+menu from a break. `open_screen` leaves the filmed shots for Home, the free table or the match
+setup. Watch a 147 started by `practice_row` or `start_exhibition` is watched with `match_wait`
+as before; each of its strokes is on the strip, which `film_state`'s `strip` and `dots` read
+there too.
 
 ### A match
 

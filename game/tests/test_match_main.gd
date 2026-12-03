@@ -94,7 +94,7 @@ func test_home_leads_through_the_setup_to_a_match_and_quit_leads_back() -> void:
 	check_eq(scoreboard.texts()["best_of"], 3, "and the match")
 	_check_nodes_match(main, _engine.ball_list, "the match's balls are on the table")
 	check_eq(main.harness_state()["balls"], m.balls, "and are the state's balls")
-	for hidden: String in ["FreeTableBar", "EditPalette", "BreakPill", "PracticeStrip"]:
+	for hidden: String in ["FreeTableBar", "EditPalette", "BreakPill", "ShotStrip"]:
 		check(not (hud.get_node(hidden) as Control).visible, "the free table's %s is off" % hidden)
 	check(not rig.is_held() and rig.is_easing(), "the camera comes down behind the cue ball")
 	_check_controls(main, true, true, "the person's turn")

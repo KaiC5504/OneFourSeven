@@ -9,7 +9,7 @@ extends RefCounted
 ## there to the full-table view; otherwise straight to the full-table view. A ball played at a
 ## pocket that stays out (attempt()) gets the same pocket camera, timed from when it is nearest the
 ## pocket, so the cut doesn't give away whether the pot goes in (KaiC). A shot whose cue ball is
-## the thing to watch keeps to the full table instead (journey(), and every practice shot): the
+## the thing to watch keeps to the full table instead (journey()): the
 ## pocket camera would hide the cannon it was played for; so does one that leaves an excellent
 ## position (excellent()), which the position is worth watching for. The full-table view holds, still,
 ## until the balls stop and at least MIN_TV_HOLD_S; main.gd then turns the aim and releases the
@@ -104,8 +104,8 @@ func _init(rig: CameraRig = null) -> void:
 ## from, core metres), "track" (where it is from the cut to then, latest first), "drop_centre",
 ## "middle".
 ## watch_table, when not empty, is why a shot at a pocket is watched from the full table whatever
-## the cue ball does: "practice", or "watching" (the person watches the opponent's turn from above
-## or walking round, CameraRig.watch()).
+## the cue ball does: "watching" (the person watches the opponent's turn or a filmed strike from
+## above or walking round, CameraRig.watch()).
 ## reading, when valid, is what a position is worth to the player at it: (balls, cue_ball, on: the
 ## rules' form) -> float, negative when it can't be read. With it a shot at a pocket that leaves an
 ## excellent position (excellent()) is watched from the full table, reason POSITION_REASON. rules

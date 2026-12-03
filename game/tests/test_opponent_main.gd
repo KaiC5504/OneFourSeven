@@ -2,7 +2,7 @@ extends TestCase
 ## The computer opponent on the real table scene (spec 10.5, 10.6, 11) with a scripted engine: the
 ## level chosen at the setup, its name on every surface, its cue standing, feathering and striking
 ## on OpponentShow's clock, its strike on the dimmed controls, the views to watch it from, Watch a
-## 147 from Home to its summary, the overlay's line and the harness's commands for all of it.
+## 147 from the Practice menu to its summary, the overlay's line and the harness's commands for all of it.
 
 const MainScript := preload("res://scripts/main.gd")
 const HarnessScript := preload("res://scripts/autoload/harness.gd")
@@ -317,15 +317,17 @@ func test_the_person_can_idle_after_the_opponents_visit() -> void:
 	await _finish(main)
 
 
-func test_watch_a_147_from_home_to_its_summary_again_and_home() -> void:
+func test_watch_a_147_from_the_practice_menu_to_its_summary_again_and_back() -> void:
 	var main: MainScript = await _spawn(_frame(1))
 	_engine.exhibition_names = ["open 1", "open 2"] as Array[String]
 	var hud := main.get_node("Hud")
 	var home: HomeScreen = hud.get_node("HomeScreen")
+	var menu: PracticeMenu = hud.get_node("PracticeMenu")
 	var m: MatchController = main.get_node("Match")
 	_engine.opponent_shots.append(_level_shot(THEIRS, "maximum"))
 	_mark_log()
-	home.button("watch").pressed.emit()
+	home.button("practice").pressed.emit()
+	menu.control("watch_147").pressed.emit()
 	check(m.is_active() and m.is_exhibition(), "Watch a 147 starts an exhibition")
 	var asked: Dictionary = _last_call("start")[1]
 	check_eq([asked.get("level"), asked.get("best_of"), asked.get("first_breaker")], ["maximum", 1, 1], "the 147, at the table")
@@ -373,21 +375,23 @@ func test_watch_a_147_from_home_to_its_summary_again_and_home() -> void:
 	(hud.get_node("Scoreboard") as Scoreboard).pause_button().pressed.emit()
 	_mark_log()
 	pause.button("quit").pressed.emit()
-	check(home.visible and not summary.visible and not m.is_active(), "Quit goes Home at once, with no summary")
+	check(menu.visible and not home.visible and not summary.visible and not m.is_active(),
+			"Quit goes back to the Practice menu at once, with no summary")
 	ended = _logged("exhibition.ended")
 	check(ended.size() == 1 and ended[0]["why"] == "left", "logged as left: %s" % [ended])
 
 	_engine.frame_view = _frame(1)
 	_engine.opponent_shots.append(_level_shot(THEIRS, "maximum"))
-	home.button("watch").pressed.emit()
+	menu.control("watch_147").pressed.emit()
 	m.pace = 0.2
 	await _until(main.is_playing, "the 147's stroke")
 	_engine.judgements.append(_judged(_frame(0)))
 	main.skip_shot()
 	await _until_idle(main)
 	check(summary.visible, "the summary again")
-	summary.control("home").pressed.emit()
-	check(home.visible and not summary.visible and main.harness_state()["mode"] == "home", "Home goes home")
+	summary.control("back").pressed.emit()
+	check(menu.visible and not home.visible and not summary.visible and main.harness_state()["mode"] == "home",
+			"Back goes back to the Practice menu")
 	check_eq(_errors().size(), 0, "with no app.error: %s" % [_errors()])
 	await _finish(main)
 
@@ -455,14 +459,14 @@ func test_the_harness_drives_levels_exhibitions_and_the_views() -> void:
 	r = await harness.run_command("match_wait", {"timeout_s": 5})
 	check(r["ok"] and r["result"]["waiting"] == "exhibition_summary", "match_wait returns at its summary: %s" % r)
 	r = await harness.run_command("match_continue", {})
-	check(r["ok"] and r["result"] == {"screen": "home"}, "match_continue goes home: %s" % r)
+	check(r["ok"] and r["result"] == {"screen": "practice"}, "match_continue goes back to the Practice menu: %s" % r)
 
 	var shown: Dictionary = await harness._show_demo_screen("exhibition_summary")
 	var summary: ExhibitionSummary = main.get_node("Hud/ExhibitionSummary")
 	check(shown["ok"] and summary.visible and summary.texts()[0] == "147", "the demo screen: %s %s" % [shown, summary.texts()])
 	check_eq(main.harness_state()["screen"], "exhibition_summary", "its screen")
-	summary.control("home").pressed.emit()
-	check(not summary.visible and main.harness_state()["screen"] == "home", "its Home closes it")
+	summary.control("back").pressed.emit()
+	check(not summary.visible and main.harness_state()["screen"] == "practice", "its Back closes it, the menu behind it")
 	check(HarnessScript.parse_args(PackedStringArray(["--demo-screen=exhibition_summary"]), PackedStringArray())["invalid"].is_empty(),
 			"--demo-screen takes it")
 	harness.free()

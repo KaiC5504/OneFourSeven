@@ -8,7 +8,8 @@ extends Node
 ## --harness-port=<port>. iOS launch arguments: -DemoScreen <name>, -DemoPosition <name>.
 ## Relative paths land under user://. A flag given twice keeps its last value. Every command
 ## logs harness.command. The scene's part is its harness_* hooks (main.gd): the screens, the free
-## table's positions and shots, a match's start, strokes, choices and summaries.
+## table's positions and shots, a match's start, strokes, choices and summaries, the Practice menu
+## and the filmed shots.
 ##
 ## The channel (Windows only) listens on 127.0.0.1: newline-delimited JSON requests
 ## {"id", "cmd", "args"}, each answered {"id", "ok", "result" | "error"} in order, one at a time
@@ -54,7 +55,8 @@ const KEY_MODIFIERS: Array[String] = ["ctrl", "shift", "alt", "meta"]
 const STRIKE_KEYS: Array[String] = ["aim_rad", "tip_x", "tip_y", "elevation_rad", "speed_m_s"]
 const COMMANDS: Array[String] = ["ping", "load_position", "play_shot", "wait_idle", "set_setting", "dump_state",
 		"screenshot", "overlay", "input", "open_screen", "start_match", "start_exhibition", "watch", "match_state",
-		"match_shot", "match_choose", "match_wait", "match_autoplay", "match_pause", "match_continue", "quit"]
+		"match_shot", "match_choose", "match_wait", "match_autoplay", "match_pause", "match_continue", "open_practice",
+		"practice_row", "film_state", "film_press", "film_shot", "quit"]
 const OVERLAY_PATH := "Hud/Overlay"
 
 ## The scene commands act on; tests swap in a fake one.
@@ -659,6 +661,21 @@ func run_command(cmd: String, args: Dictionary) -> Dictionary:
 				outcome = _fail("on must be true or false")
 		"match_continue":
 			outcome = _ask_scene("harness_match_continue", [])
+		"open_practice":
+			outcome = _ask_scene("harness_open_practice", [])
+			await _settled(_scene())
+		"practice_row":
+			outcome = _practice_row(args)
+			await _settled(_scene())
+		"film_state":
+			outcome = _ask_scene("harness_film_state", [])
+		"film_press":
+			if args.get("control") is String:
+				outcome = _ask_scene("harness_film_press", [args["control"]])
+			else:
+				outcome = _fail("control must be the name of one of the strip's controls, got %s" % JSON.stringify(args.get("control")))
+		"film_shot":
+			outcome = _film_shot(args)
 		"quit":
 			_quitting = true
 			outcome = _ok("quitting")
@@ -674,6 +691,12 @@ func run_command(cmd: String, args: Dictionary) -> Dictionary:
 		# The whole frame and match would make every poll an enormous line.
 		var state: Dictionary = outcome["result"]
 		logged = {"active": state.get("active"), "waiting": state.get("waiting"), "blocked": state.get("blocked")}
+	elif (cmd == "film_state" or cmd == "film_press" or cmd == "practice_row") and outcome["ok"]:
+		# The strip's words and the dots would make every poll a long line.
+		var film: Dictionary = outcome["result"].get("film", outcome["result"])
+		logged = {"mode": film.get("mode"), "phase": film.get("phase"), "n": film.get("n"), "playing": film.get("playing")}
+		if cmd == "practice_row":
+			logged["screen"] = outcome["result"].get("screen")
 	_report(cmd, [_logged_args(cmd, args)], outcome["ok"], logged)
 	return outcome
 
@@ -906,6 +929,27 @@ func _start_exhibition(args: Dictionary) -> Dictionary:
 	if not args.get("fast", false) is bool:
 		return _fail("fast must be true or false, got %s" % JSON.stringify(args["fast"]))
 	return _ask_scene("harness_start_exhibition", [layout, args.get("fast", false), match_seed])
+
+
+## A row of the Practice menu ("pro_shots", "break", "watch_147", "solo"), and with `shot` that pro
+## shot (an index) from its list.
+func _practice_row(args: Dictionary) -> Dictionary:
+	if not args.get("row") is String:
+		return _fail("row must be one of the Practice menu's rows, got %s" % JSON.stringify(args.get("row")))
+	var shot: Variant = _integer(args.get("shot", -1))
+	if shot == null or (args.has("shot") and shot < 0):
+		return _fail("shot must be a pro shot's index, 0 or more, got %s" % JSON.stringify(args.get("shot")))
+	return _ask_scene("harness_practice_row", [args["row"], shot])
+
+
+func _film_shot(args: Dictionary) -> Dictionary:
+	var strike := {}
+	for key: String in STRIKE_KEYS:
+		var value: Variant = _finite(args.get(key))
+		if value == null:
+			return _fail("%s must be a finite number, got %s" % [key, JSON.stringify(args.get(key))])
+		strike[key] = value
+	return _ask_scene("harness_film_shot", [strike])
 
 
 func _match_shot(args: Dictionary) -> Dictionary:

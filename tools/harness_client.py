@@ -20,6 +20,10 @@ In Python:
         shot = game.call("play_shot", aim_rad=0.0, tip_x=0.0, tip_y=0.0, elevation_rad=0.0, speed_m_s=2.0)
         game.call("wait_idle", timeout_s=30)
         game.call("screenshot", path="C:/tmp/after.png")
+        game.call("practice_row", row="pro_shots", shot=1)
+        game.call("film_press", control="show_me")
+        game.call("wait_idle", timeout_s=30)
+        shown = game.call("film_state")
 """
 
 from __future__ import annotations
