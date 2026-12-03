@@ -26,7 +26,7 @@
     130.8
    ]
   ],
-  "note": "Seconds into broadcast.mp4, 25 frames a second. The strike was not seen: strike is the earliest it can have been (the frame after the cue ball was last seen at rest), and the cue ball is first seen on its way at 130.8 s. Every time in this file counts from that earliest strike, so each is late by as long as the strike was after it."
+  "note": "Seconds into broadcast.mp4, 25 frames a second. The strike was not seen from above: strike is the time given by hand (hand.strike_s), read from the pictures of the cutaway it falls in, and the cue ball is first seen on its way at 130.8 s. Every time in this file counts from it."
  },
  "balls": [
   {
@@ -469,7 +469,7 @@
    ]
   }
  ],
- "cue_path_note": "The strike was not seen: t = 0 is the earliest it can have been (video_times), and the first point after the one at rest is where the cue ball is first seen on its way. Every other point is the centre of the ball's fitted outline. Not seen in 8 frames (0 of them in a cutaway): no point is given there.",
+ "cue_path_note": "The strike was not seen from above: t = 0 is the time given by hand (video_times), and the first point is where the cue ball is first seen on its way. Every other point is the centre of the ball's fitted outline. Not seen in 8 frames (0 of them in a cutaway): no point is given there.",
  "events": [
   {
    "kind": "pot",
