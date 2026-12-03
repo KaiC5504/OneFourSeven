@@ -9,9 +9,13 @@ files go to build/film-fit.
 
 A break's shot (docs/calibration/films/osullivan_1997/README.md: it has `seen` and `named`) is
 fitted to the practice design's 7.2 instead: the pot, the cue ball's balls and its staying on the
-table are required; its cushions, stopping place, heading off the first ball and times are scored;
-the edit's labels and the least spin decide what the film leaves open. When no strike meets the
-required points, the ball in the way is moved within the measuring error.
+table are required; its cushions, stopping place, heading off the first ball, the track between and
+times are scored; the edit's labels and the least spin decide what the film leaves open. The object
+ball is sent into the range of directions that drop on our table (found on the simulator), at its
+filmed run where that was tracked, and where in that range is part of the fit. Cushions are read as
+C15 reads them (core/tests/calibration/test_c15_filmed_break.cpp): one wherever the cue ball's
+heading turns by 5 degrees or more. When no strike meets the required points, the ball in the way
+is moved within the measuring error.
 
 usage: uv run tools/film/fitshot.py docs/calibration/films/shot_7.json [--params=FILE] [--max=6.5]
            [--tip-x=lo,hi] [--tip-y=lo,hi]
@@ -34,6 +38,7 @@ CUSHIONS = {"right": (1, -(HALF_W - R)), "left": (1, HALF_W - R), "baulk": (0, -
 # A break's loss, in the units the film's errors and the standard suggest. Times are weak: the 1997
 # cloth was slower than ours, so places win over times.
 PLACE_M, HEADING_DEG, TIME_S = 0.05, 5.0, 0.3
+HEADING_PLACE_M = 0.007  # how well the two places that give the heading off the first ball are known
 ORDER_COST = 60.0
 REQUIRED_COST = 1000.0
 # The edit's labels are a hint, never a measurement: the next band costs about what 4 cm of stop does.
@@ -43,6 +48,27 @@ LEAST_SPIN = 0.5
 PACE_EXPONENT = 1.5  # game/scripts/input/pull_control.gd, POWER_EXPONENT
 MEASURING_ERROR_M = 0.015
 STOP_STANDARD_M = 0.15
+CUSHION_TURN_DEG = 5.0  # C15's kCushionTurnDeg
+LYING_AGAINST_M = 0.12  # centres this near a struck ball count as that ball
+# The track between the events: the mean of the film's points' distances from ours, weighed as this
+# many places.
+PATH_WEIGHT = 3.0
+# The cue ball's measured speed into the first ball: weak, since a slower cloth would want more
+# pace for the same shot. This far off, as a fraction, costs one place.
+SPEED_SLACK = 0.15
+# Where in the range of directions that drop the object ball is sent: a tracked run is good to about
+# this; untracked, the edge of the range costs one place.
+OBJECT_HEADING_DEG = 2.0
+WINDOW_SPEEDS = [0.2 * 1.3 ** k for k in range(14)]
+# A ball last seen still rolling is taken to reach a cushion it would reach on any cloth this slow or faster.
+SLOWEST_CLOTH = 0.02
+STILL_MOVING_M_S = 0.05
+LAST_SEEN_M_S = 0.1
+MIN_SPEED = 0.2
+KISS_SPAN_DEG = 6.0
+# A part of the strike is the film's when moving it this far (of the miscue limit, or of the pace),
+# the pace fitted again, costs the film's terms this much: about 5 cm of stop.
+DECIDED_STEP, DECIDED_PACE, DECIDED_COST = 0.2, 0.15, 1.0
 SEEN = ("all", "start and finish", "start, finish and part of the run")
 # Fractions of the miscue limit: height is tip_y (top positive), side tip_x (right positive).
 INF = float("inf")
@@ -59,6 +85,33 @@ def table_pockets():
 
 
 POCKETS = table_pockets()
+SHAPE = json.loads((REPO / "core/data/table_shape.json").read_text(encoding="utf-8"))
+
+
+def nose_of_arc(arc):
+    """The cushion a jaw belongs to, as C15 names it: its centre lies beyond that nose's line."""
+    c = arc["centre"]
+    if abs(c[0]) > SHAPE["dimensions"]["playing_length_m"] / 2.0:
+        return "top" if c[0] > 0.0 else "baulk"
+    return "left" if c[1] > 0.0 else "right"
+
+
+def nose_of_line(line):
+    """(cushion, jaw) of a line of the outline, as C15 names it: a pocket's facing belongs to the jaw it runs on from."""
+    n = line["normal"]
+    if abs(n[0]) > 0.999 or abs(n[1]) > 0.999:
+        if abs(n[0]) >= abs(n[1]):
+            return ("top" if n[0] < 0.0 else "baulk"), False
+        return ("left" if n[1] < 0.0 else "right"), False
+    for arc in SHAPE["arcs"]:
+        for p in (line["p1"], line["p2"]):
+            if abs(math.hypot(p[0] - arc["centre"][0], p[1] - arc["centre"][1]) - arc["radius"]) < 1e-4:
+                return nose_of_arc(arc), True
+    return "facing", True
+
+
+def wrap_deg(a):
+    return (a + 180.0) % 360.0 - 180.0
 
 
 def table_values(params=None):
@@ -125,6 +178,31 @@ def position(rec, ball, t, values):
     n = math.hypot(u[0], u[1])
     ux, uy = (u[0] / n, u[1] / n) if n > 1e-12 else (0.0, 0.0)
     return [r[0] + v[0] * dt - 0.5 * a * ux * dt * dt, r[1] + v[1] * dt - 0.5 * a * uy * dt * dt]
+
+
+def velocity(rec, ball, t, values, before=False):
+    """`ball`'s velocity at time `t`, as position() places it; `before` reads the segment that ends at t."""
+    segs = rec["segments"][ball]
+    seg = segs[0]
+    for s in segs:
+        if s["t0"] <= (t - 1e-9 if before else t + 1e-12):
+            seg = s
+    st, dt = seg["start"], max(t - seg["t0"], 0.0)
+    v = st["v"]
+    if st["motion"] == "sliding":
+        w = st["w"]
+        u = (v[0] - R * w[1], v[1] + R * w[0])
+        a = values["slide_friction"] * values["gravity_m_s2"]
+    elif st["motion"] == "rolling":
+        u = v
+        a = values["roll_friction"] * values["gravity_m_s2"]
+        sp = math.hypot(v[0], v[1])
+        dt = min(dt, sp / a) if a > 0 else dt
+    else:
+        return [0.0, 0.0]
+    n = math.hypot(u[0], u[1])
+    ux, uy = (u[0] / n, u[1] / n) if n > 1e-12 else (0.0, 0.0)
+    return [v[0] - a * ux * dt, v[1] - a * uy * dt]
 
 
 def align(ours, film, exact):
@@ -218,7 +296,7 @@ class Shot:
         self.stop = (stops[-1]["r"], stops[-1]["t"]) if stops else None
         self.seen = self.d.get("seen")
         self.break_shot = "seen" in self.d or "named" in self.d
-        self.values = None
+        self.values, self.starts = None, 4
         if self.break_shot:
             self.read_break(ev, balls_hit, turns)
 
@@ -233,15 +311,64 @@ class Shot:
         self.first_seen = bool(balls_hit)
         self.cue_speed_before = number(self.d.get("cue_speed_before"), ("speed", "speed_m_s", "v", "value"))
         self.after_heading = number(self.d.get("after_contact"), ("heading_deg", "heading_out_deg", "heading"))
+        # a heading read over a centimetre or two of travel is only as good as the two places it joins
+        self.after_heading_err = HEADING_DEG
+        after = self.d.get("after_contact")
+        if isinstance(after, dict) and isinstance(after.get("speed"), (int, float)):
+            run = after["speed"] * (after.get("over_s") if isinstance(after.get("over_s"), (int, float)) else 0.12)
+            self.after_heading_err = max(HEADING_DEG, math.degrees(math.atan2(HEADING_PLACE_M, max(run, 1e-6))))
         self.moved = self.d.get("moved") or []
         self.pocket_i = min(range(len(POCKETS)), key=lambda i: math.hypot(POCKETS[i][1][0] - self.pocket[0],
                                                                          POCKETS[i][1][1] - self.pocket[1]))
         self.pocket_name = POCKETS[self.pocket_i][0]
-        # every cushion after the first ball, as C8 counts them, not only those before the cannon
-        self.film_cushions = [(e["with"], e["r"], e["t"]) for e in ev
-                              if e["kind"] == "cushion" and e["t"] > self.t_first and turns(e)]
-        self.film_balls = [(self.index_of(e["with"], None, near=e["r"]), e["r"], e["t"]) for e in balls_hit[1:]]
-        self.touchable = {self.object} | {i for i in self.allowed if i is not None} | self.pack
+        drop = POCKETS[self.pocket_i][1]
+        self.centre_heading = math.degrees(math.atan2(drop[1] - self.object_r[1], drop[0] - self.object_r[0]))
+
+        def ball_of(e):
+            # where the ball lay, not where the cue ball met it: in a pack the nearest red to the contact can be another
+            return self.index_of(e["with"], None, near=e.get("ball_at") or e["r"])
+
+        # a strike inside a cutaway: the first ball event on film is not the first ball met, and the
+        # times count from the earliest the strike can have been
+        if self.seen != "all" and self.d["object_ball"].get("aim_heading_deg") is None:
+            self.first_seen, self.t_first = False, 0.0
+        # the first ball met is the object ball unless the film shows a kiss on the way to it
+        self.first_i = (ball_of(balls_hit[0]) if self.first_seen else None) or self.object
+        later = [(ball_of(e), e) for e in (balls_hit[1:] if self.first_seen else balls_hit)]
+        later = [(i, e) for k, (i, e) in enumerate(later) if i is not None and i not in [j for j, _ in later[:k]]]
+        self.film_balls = [(i, e["r"], e["t"]) for i, e in later]
+        cannons = [(i, e) for i, e in later if i not in (self.object, self.first_i)]
+        self.cannon = cannons[-1][1] if cannons else None
+        self.cannon_i = cannons[-1][0] if cannons else None
+        self.pack = self.lying_against(self.cannon_i) if cannons else set()
+        self.allowed = {i for i, _ in cannons}
+        # every ball the film's cue ball met after the first, each with the balls lying against it
+        self.film_groups = [(i, {i} if i == self.object else self.lying_against(i)) for i, _ in later]
+        self.touchable = {self.object, self.first_i} | self.pack
+        for i, group in self.film_groups:
+            self.touchable |= group
+        t_cannon = min((e["t"] for i, e in later if i in self.pack), default=INF)
+        turning = [(e["with"], e["r"], e["t"]) for e in ev if e["kind"] == "cushion" and turns(e)]
+        # every cushion after the first ball is scored; C15 holds those before the cannon
+        self.film_cushions = [c for c in turning if c[2] > self.t_first]
+        self.film_held = [c for c in turning if c[2] < t_cannon]
+        # a cushion with no time is one the overhead camera did not measure; this says how it is known
+        self.unmeasured_how = None
+        self.cushions_known = self.seen == "all"
+        self.read_stop()
+        by_hand = self.d.get("hand_cushions")
+        if by_hand is not None:
+            # every cushion the film shows on any camera, in order: those measured keep their place and time
+            merged, left = [], list(self.film_cushions)
+            for name in by_hand:
+                merged.append(left.pop(0) if left and left[0][0] == name else (name, None, None))
+            if left:
+                raise ValueError("%s: the cushions given by hand (%s) leave out the measured %s" % (
+                    self.tag, ", ".join(by_hand) or "none", ", ".join(c[0] for c in left)))
+            self.film_cushions = merged
+            self.film_held = [c for c in merged if c[2] is None or c[2] < t_cannon]
+            self.cushions_known = True
+            self.unmeasured_how = self.d.get("hand_cushions_how") or "seen on another camera, not measured"
         if self.seen != "all":
             # an unseen run may have touched any ball that moved, never one that stayed put
             for mv in self.moved:
@@ -253,6 +380,43 @@ class Shot:
         if err is None and isinstance(self.d.get("calibration"), dict):
             err = self.d["calibration"].get("error_m")
         self.error_m = float(err) if isinstance(err, (int, float)) else MEASURING_ERROR_M
+        self._windows, self._launch, self._aim_delta, self._object_pace, self._film_path = {}, None, 0.0, None, None
+
+    def lying_against(self, i):
+        c = self.start[i]["r"]
+        return {j for j, b in enumerate(self.start)
+                if j > 0 and math.hypot(b["r"][0] - c[0], b["r"][1] - c[1]) < LYING_AGAINST_M}
+
+    def read_stop(self):
+        """A `stop` at which the track is still moving is only the last sight of the cue ball: neither
+        it nor anything after it is scored as a stop. The cushion the ball was then about to meet,
+        on any cloth, is taken as met."""
+        self.stop_unseen, self.last_seen = False, None
+        path = [p for p in self.d.get("cue_path") or [] if p.get("r") and p.get("t") is not None]
+        if len(path) < 4 or path[-1]["t"] > self.stop[1] + 0.05:
+            return
+        a, b = path[-4], path[-1]
+        dt = b["t"] - a["t"]
+        if dt <= 0.0:
+            return
+        v = [(b["r"][0] - a["r"][0]) / dt, (b["r"][1] - a["r"][1]) / dt]
+        speed = math.hypot(v[0], v[1])
+        if speed <= STILL_MOVING_M_S:
+            return
+        self.stop_unseen, self.last_seen = True, (list(b["r"]), b["t"], v)
+        reach = speed * speed / (2.0 * SLOWEST_CLOTH * 9.81)
+        best = None
+        for name, (axis, val) in CUSHIONS.items():
+            u = v[axis] / speed
+            d = (val - b["r"][axis]) / u if abs(u) > 1e-9 else -1.0
+            if 0.0 < d < reach and (best is None or d < best[0]):
+                best = (d, name, [b["r"][0] + v[0] / speed * d, b["r"][1] + v[1] / speed * d])
+        if best and all(c[2] is not None and c[2] <= b["t"] for c in self.film_cushions):
+            unseen = (best[1], [round(c, 4) for c in best[2]], None)
+            self.film_cushions.append(unseen)
+            self.unmeasured_how = "not on film: the cushion the cue ball was about to meet when the film ends"
+            if not self.cannon:
+                self.film_held.append(unseen)
 
     def error_of(self, i):
         e = self.balls[i].get("err_m")
@@ -271,8 +435,11 @@ class Shot:
         return best
 
     def sim(self, aim, tip_x, tip_y, speed, params=None):
-        pos = {"cue_ball": 0, "start": {"balls": self.start},
-               "strike": {"aim_rad": aim, "tip_x": tip_x, "tip_y": tip_y, "elevation_rad": 0.0, "speed_m_s": speed}}
+        return self.run({"cue_ball": 0, "start": {"balls": self.start},
+                         "strike": {"aim_rad": aim, "tip_x": tip_x, "tip_y": tip_y, "elevation_rad": 0.0,
+                                    "speed_m_s": speed}}, params)
+
+    def run(self, pos, params=None):
         pf, rf = HERE / f"pos_{self.tag}.json", HERE / f"rec_{self.tag}.json"
         pf.write_text(json.dumps(pos))
         cmd = [str(CLI), "simulate", str(pf), "--out", str(rf)]
@@ -290,8 +457,10 @@ class Shot:
         v = seg["start"]["v"]
         return math.degrees(math.atan2(v[1], v[0]))
 
-    def shoot(self, params, speed, tip_x, tip_y):
+    def shoot(self, params, speed, tip_x, tip_y, q=None):
         """Aim so the object ball leaves on its measured line (to the pocket when potted)."""
+        if self.break_shot:
+            return self.shoot_break(params, speed, tip_x, tip_y, q)
         aim_heading = self.d["object_ball"].get("aim_heading_deg")
         if self.potted and self.pocket and aim_heading is not None and math.hypot(
                 self.pocket[0] - self.object_r[0], self.pocket[1] - self.object_r[1]) < 0.15:
@@ -329,6 +498,156 @@ class Shot:
                 return None
         rec["aim"] = a1
         return rec
+
+    # A break's aim: the object ball into the range of directions that drop on our table.
+
+    def object_leaving(self, rec):
+        """(heading in degrees, speed) with which the object ball first moves in a record, or None."""
+        seg = next((s for s in rec["segments"][self.object] if s["start"]["motion"] != "stationary"), None)
+        if seg is None:
+            return None
+        v = seg["start"]["v"]
+        return math.degrees(math.atan2(v[1], v[0])), math.hypot(v[0], v[1])
+
+    def object_alone(self, heading_deg, speed, params=None):
+        """Whether the object ball, sent off at `speed` on `heading_deg` with every other ball where it
+        lies, drops in the filmed pocket. A centre strike starts it sliding without spin, as a struck
+        object ball starts."""
+        if self._launch is None:
+            rec = self.run({"cue_ball": 0, "start": {"balls": [{"ball": "cue", "index": 0, "r": [0.0, 0.0]}]},
+                            "strike": {"aim_rad": 0.0, "tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0, "speed_m_s": 1.0}},
+                           params)
+            v = rec["segments"][0][0]["start"]["v"]
+            self._launch = math.hypot(v[0], v[1])
+        rec = self.run({"cue_ball": self.object, "start": {"balls": self.start},
+                        "strike": {"aim_rad": math.radians(heading_deg), "tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0,
+                                   "speed_m_s": speed / self._launch}}, params)
+        return rec is not None and rec["final"]["balls"][self.object]["pocket"] == self.pocket_i
+
+    def window_at(self, k, params=None):
+        """The directions (degrees, about the line to the drop centre) on which the object ball drops
+        at WINDOW_SPEEDS[k]: the run of them nearest its filmed run, its edges found to 0.02 degrees.
+        None when it drops on none."""
+        key = (k, params)
+        if key in self._windows:
+            return self._windows[key]
+        speed, centre = WINDOW_SPEEDS[k], self.centre_heading
+        dist = math.hypot(self.pocket[0] - self.object_r[0], self.pocket[1] - self.object_r[1])
+        span = min(45.0, max(5.0, math.degrees(math.atan2(0.16, dist))))
+        ref = centre + wrap_deg(self.object_heading - centre) if self.object_heading is not None else centre
+        found = None
+        for n in (40, 120):
+            hs = [centre - span + 2.0 * span * i / n for i in range(n + 1)]
+            ok = [self.object_alone(h, speed, params) for h in hs]
+            runs, i = [], 0
+            while i <= n:
+                if ok[i]:
+                    j = i
+                    while j < n and ok[j + 1]:
+                        j += 1
+                    runs.append((i, j))
+                    i = j + 1
+                else:
+                    i += 1
+            if runs:
+                a, b = min(runs, key=lambda r: (max(hs[r[0]] - ref, ref - hs[r[1]], 0.0), r[0] - r[1]))
+
+                def edge(inside, outside):
+                    for _ in range(6):
+                        mid = (inside + outside) / 2.0
+                        if self.object_alone(mid, speed, params):
+                            inside = mid
+                        else:
+                            outside = mid
+                    return inside
+
+                found = (edge(hs[a], hs[a - 1]) if a > 0 else hs[a], edge(hs[b], hs[b + 1]) if b < n else hs[b])
+                break
+        self._windows[key] = found
+        return found
+
+    def pot_window(self, speed, params=None):
+        """The directions that drop for an object ball leaving at `speed`, between the speeds tried."""
+        x = math.log(max(speed, WINDOW_SPEEDS[0]) / WINDOW_SPEEDS[0]) / math.log(WINDOW_SPEEDS[1] / WINDOW_SPEEDS[0])
+        k = min(int(x), len(WINDOW_SPEEDS) - 2)
+        f = min(x - k, 1.0)
+        lo, hi = self.window_at(k, params), self.window_at(k + 1, params)
+        if lo is None or hi is None:
+            return lo or hi
+        return lo[0] + (hi[0] - lo[0]) * f, lo[1] + (hi[1] - lo[1]) * f
+
+    def target(self, window, q):
+        """The direction to send the object ball and what choosing it costs: its filmed run where that
+        was tracked (kept inside the range that drops), else the middle of the range; q moves it
+        across the range, 0.5 leaving it there."""
+        if window is None:
+            return self.centre_heading, 0.0
+        lo, hi = window
+        margin = min(0.3, 0.2 * (hi - lo))
+        lo, hi = lo + margin, hi - margin
+        tracked = self.object_heading is not None
+        base = (lo + hi) / 2.0
+        if tracked:
+            base = min(max(self.centre_heading + wrap_deg(self.object_heading - self.centre_heading), lo), hi)
+        want = min(max(base + (q - 0.5) * (hi - lo), lo), hi)
+        cost = ((want - base) / OBJECT_HEADING_DEG) ** 2 if tracked else ((q - 0.5) / 0.5) ** 2
+        return want, cost
+
+    def shoot_break(self, params, speed, tip_x, tip_y, q=None):
+        """The strike played with the object ball sent where target() says; rec["aim"] is the aim found."""
+        q = 0.5 if q is None else min(max(float(q), 0.0), 1.0)
+        if self.first_i != self.object:
+            # a kiss on the way: there is no one line to solve for, so q is the aim itself, about the filmed one
+            filmed = self.d["object_ball"].get("aim_heading_deg")
+            first = self.start[self.first_i]["r"]
+            base = math.radians(filmed) if filmed is not None else math.atan2(first[1] - self.cue[1], first[0] - self.cue[0])
+            aim = base + math.radians((q - 0.5) * KISS_SPAN_DEG)
+            rec = self.sim(aim, tip_x, tip_y, speed, params)
+            if rec is not None:
+                rec["aim"], rec["aim_cost"] = aim, ((q - 0.5) / 0.5) ** 2
+            return rec
+
+        def ghost(heading):
+            gx = self.object_r[0] - 2 * R * math.cos(math.radians(heading))
+            gy = self.object_r[1] - 2 * R * math.sin(math.radians(heading))
+            return math.atan2(gy - self.cue[1], gx - self.cue[0])
+
+        guess = self.centre_heading
+        if self._object_pace is not None:
+            guess = self.target(self.pot_window(self._object_pace * speed, params), q)[0]
+        a = ghost(guess) + self._aim_delta
+        tried, best = [], None
+        for _ in range(10):
+            rec = self.sim(a, tip_x, tip_y, speed, params)
+            leaving = self.object_leaving(rec) if rec else None
+            if leaving is None:
+                break
+            self._object_pace = leaving[1] / speed
+            window = self.pot_window(leaving[1], params)
+            want, cost = self.target(window, q)
+            f = wrap_deg(leaving[0] - want)
+            rec["aim"], rec["aim_cost"], rec["want"], rec["window"] = a, cost, want, window
+            if best is None or abs(f) < best[0]:
+                best = (abs(f), rec, a, want)
+            if abs(f) < 0.03:
+                break
+            tried.append((a, leaving[0]))
+            step = None
+            if len(tried) >= 2:
+                (a0, h0), (a1, h1) = tried[-2], tried[-1]
+                dh = wrap_deg(h1 - h0)
+                if abs(dh) > 1e-6 and abs(a1 - a0) > 1e-12:
+                    step = -f * (a1 - a0) / dh
+            if step is None or abs(step) > math.radians(3.0):
+                # the ghost ball's geometry: exact but for the throw, which changes little over a step
+                step = ghost(want) - ghost(leaving[0])
+            a += step
+        if best is None:
+            if rec is not None:
+                rec["aim"] = a
+            return rec
+        self._aim_delta = wrap_deg(math.degrees(best[2] - ghost(best[3]))) * math.pi / 180.0
+        return best[1]
 
     def measure(self, rec):
         segs = rec["segments"][0]
@@ -489,29 +808,59 @@ class Shot:
         return PRIOR_WEIGHT * sum(t * t for t in terms), LEAST_SPIN * ((tx / lim) ** 2 + (ty / lim) ** 2)
 
     def follow(self, rec):
-        """The cue ball in a simulated record: the balls it touches, its cushions after the first ball
-        (running along a cushion is one touch of it), where it and the object ball end."""
+        """The cue ball in a simulated record: the balls it touches, its cushions as C15 reads them
+        (one wherever its heading turns by 5 degrees or more; `cushions` those after the first ball,
+        `held` those before the cannon, `glancing` the touches that turn it less), where it and the
+        object ball end."""
         v = self.table()
         cue_ev = [e for e in rec["events"] if 0 in (e.get("a"), e.get("b"))]
         contacts = [(e["t"], e["b"] if e["a"] == 0 else e["a"]) for e in cue_ev if e["kind"] == "ball_ball"]
         t0 = contacts[0][0] if contacts else 0.0
-        cushions = []
+        t_cannon = min((t for t, b in contacts if b in self.pack), default=INF)
+        counted, glancing = [], []
         for e in cue_ev:
-            if not contacts or e["kind"] not in ("ball_line", "ball_arc") or e["t"] <= t0 + 1e-9:
+            if e["kind"] not in ("ball_line", "ball_arc") or e.get("a") != 0:
                 continue
             r = position(rec, 0, e["t"], v)
-            name = rail_of(r)
-            if cushions and cushions[-1]["cushion"] == name and self.along(rec, cushions[-1]["t_abs"], e["t"], name):
-                continue
-            cushions.append({"cushion": name, "r": r, "t": e["t"] - t0, "t_abs": e["t"]})
+            name, jaw = self.cushion_of(e, r)
+            v_in = velocity(rec, 0, e["t"], v, before=True)
+            v_out = next((s["start"]["v"] for s in rec["segments"][0] if abs(s["t0"] - e["t"]) < 1e-9), None)
+            v_out = v_out if v_out is not None else velocity(rec, 0, e["t"], v)
+            turn = 180.0
+            if math.hypot(v_in[0], v_in[1]) > 1e-9 and math.hypot(v_out[0], v_out[1]) > 1e-9:
+                turn = abs(wrap_deg(math.degrees(math.atan2(v_out[1], v_out[0]) - math.atan2(v_in[1], v_in[0]))))
+            touch = {"cushion": name, "jaw": jaw, "r": r, "t": e["t"] - t0, "t_abs": e["t"], "turn": turn}
+            (counted if turn >= CUSHION_TURN_DEG else glancing).append(touch)
         final = rec["final"]["balls"]
-        return {"t0": t0, "first": contacts[0][1] if contacts else None, "contacts": contacts, "cushions": cushions,
+        return {"t0": t0, "first": contacts[0][1] if contacts else None, "contacts": contacts,
+                "cushions": [c for c in counted if contacts and c["t_abs"] > t0 + 1e-9],
+                "held": [c for c in counted if c["t_abs"] < t_cannon], "glancing": glancing,
                 "cue_potted": final[0]["pocket"] >= 0, "end": list(final[0]["r"][:2]),
                 "object_pocket": final[self.object]["pocket"], "object_end": list(final[self.object]["r"][:2])}
 
-    def along(self, rec, t_a, t_b, name):
-        axis, val = CUSHIONS[name]
-        return all(abs(position(rec, 0, t_a + (t_b - t_a) * k / 5, self.table())[axis] - val) < 0.02 for k in range(1, 5))
+    def cushion_of(self, e, r):
+        """(cushion, jaw) of a cushion event, named from the outline as C15 names it; a record that
+        does not say which part of the outline was met is named by the nearest cushion."""
+        body = e.get("body")
+        parts = SHAPE["lines"] if e["kind"] == "ball_line" else SHAPE["arcs"]
+        if not isinstance(body, int) or not 0 <= body < len(parts):
+            return rail_of(r), False
+        return nose_of_line(parts[body]) if e["kind"] == "ball_line" else (nose_of_arc(parts[body]), True)
+
+    def film_path(self):
+        """The film's cue-ball points after the first ball, thinned to one every 3 cm."""
+        if self._film_path is None:
+            pts = []
+            for p in self.d.get("cue_path") or []:
+                r = p.get("r")
+                if not r or p.get("t") is None or p["t"] <= self.t_first + 0.04:
+                    continue
+                if math.hypot(r[0] - self.cue[0], r[1] - self.cue[1]) < 0.01:
+                    continue
+                if not pts or math.hypot(r[0] - pts[-1][0], r[1] - pts[-1][1]) >= 0.03:
+                    pts.append([float(r[0]), float(r[1])])
+            self._film_path = np.array(pts) if pts else np.zeros((0, 2))
+        return self._film_path
 
     def heading_after(self, rec, t0):
         """The cue ball's heading over the 0.12 s after the first ball, as the film measures it."""
@@ -543,7 +892,7 @@ class Shot:
     def score_break(self, rec, x):
         """REQUIRED_COST for each required point missed, with how far it was missed, then the film's
         terms, the edit's labels and the least spin. info["required"] says what was missed."""
-        speed, tx, ty = (float(c) for c in x)
+        speed, tx, ty = (float(c) for c in x[:3])
         named, spin = self.prior(speed, tx, ty)
         info = {"required": [], "terms": {}, "stop_off": None, "ok": False}
         if rec is None:
@@ -553,7 +902,7 @@ class Shot:
         m = self.follow(rec)
         info["m"] = m
         req, extra = info["required"], 0.0
-        if m["first"] != self.object:
+        if m["first"] != self.first_i:
             req.append("the cue ball's first ball is %s" % self.ball_name(m["first"]))
         if m["object_pocket"] != self.pocket_i:
             p = m["object_pocket"]
@@ -566,44 +915,82 @@ class Shot:
         wrong = [b for _, b in m["contacts"] if b not in self.touchable]
         if wrong:
             req.append("the cue ball touches %s" % self.ball_name(wrong[0]))
-        if self.cannon and not any(b in self.pack for _, b in m["contacts"]):
-            gap = self.closest(rec, m["t0"], self.pack)[0] if self.pack else 1.0
-            req.append("the cue ball passes %.1f cm from %s" % (gap * 100, self.ball_name(self.cannon_i)))
-            extra += min(max(gap, 0.0) / PLACE_M, 10.0) ** 2
+        touched = {b for _, b in m["contacts"]}
+        for i, group in self.film_groups:
+            if not touched & group:
+                gap = self.closest(rec, m["t0"], group)[0]
+                req.append("the cue ball passes %.1f cm from %s" % (gap * 100, self.ball_name(i)))
+                extra += min(max(gap, 0.0) / PLACE_M, 10.0) ** 2
         terms = info["terms"]
-        info["stop_off"] = math.hypot(m["end"][0] - self.stop[0][0], m["end"][1] - self.stop[0][1])
-        terms["stop"] = (info["stop_off"] / PLACE_M) ** 2
+        if self.stop_unseen:
+            # the film ends with the ball rolling: it should pass that place at about that pace
+            r, _, v_seen = self.last_seen
+            track = self.track(rec, m["t0"])
+            off = [math.hypot(p[0] - r[0], p[1] - r[1]) for p in track]
+            # the first time it is there: it may come back the same way off a cushion
+            k = next(k for k, d in enumerate(off) if d <= min(off) + 0.005)
+            v_ours = velocity(rec, 0, m["t0"] + (rec["t_end"] - m["t0"]) * k / max(len(track) - 1, 1), v)
+            terms["last_seen"] = (math.hypot(track[k][0] - r[0], track[k][1] - r[1]) / PLACE_M) ** 2 + (
+                (math.hypot(v_ours[0], v_ours[1]) - math.hypot(v_seen[0], v_seen[1])) / LAST_SEEN_M_S) ** 2
+        else:
+            info["stop_off"] = math.hypot(m["end"][0] - self.stop[0][0], m["end"][1] - self.stop[0][1])
+            terms["stop"] = (info["stop_off"] / PLACE_M) ** 2
         if self.seen != "start and finish":
             ours = [c["cushion"] for c in m["cushions"]]
-            pairs, cost = align(ours, [c[0] for c in self.film_cushions], self.seen == "all")
+            pairs, cost = align(ours, [c[0] for c in self.film_cushions], self.cushions_known)
             terms["order"] = ORDER_COST * cost
             # a slope towards a cushion missed: how near the cue ball comes to where the film's touched it
             matched = {k for _, k in pairs}
             for k, (name, r, t) in enumerate(self.film_cushions):
                 if k not in matched:
-                    near = min(math.hypot(p[0] - r[0], p[1] - r[1]) for p in self.track(rec, m["t0"]))
+                    axis, val = CUSHIONS[name]
+                    near = min((math.hypot(p[0] - r[0], p[1] - r[1]) if r else abs(p[axis] - val))
+                               for p in self.track(rec, m["t0"]))
                     terms["order"] += min(near / PLACE_M, 10.0) ** 2
             place = time = 0.0
+            # a strike inside a cutaway leaves the film's times counting from an unknown moment
+            timed = self.first_seen
             for i, k in pairs:
                 c, (name, r, t) = m["cushions"][i], self.film_cushions[k]
+                if r is None:
+                    continue
                 axis = CUSHIONS[name][0]
                 place += ((c["r"][1 - axis] - r[1 - axis]) / PLACE_M) ** 2
-                time += ((c["t"] - (t - self.t_first)) / TIME_S) ** 2
+                if timed and t is not None:
+                    time += ((c["t"] - (t - self.t_first)) / TIME_S) ** 2
             for i, r, t in self.film_balls:
                 group = self.pack if i in self.pack else {i}
                 hit = next((tc for tc, b in m["contacts"][1:] if b in group), None)
-                if i is not None and hit is not None:
+                if hit is not None:
                     p = position(rec, 0, hit, v)
                     place += (math.hypot(p[0] - r[0], p[1] - r[1]) / PLACE_M) ** 2
-                    time += ((hit - m["t0"] - (t - self.t_first)) / TIME_S) ** 2
+                    if timed:
+                        time += ((hit - m["t0"] - (t - self.t_first)) / TIME_S) ** 2
             terms["places"], terms["times"] = place, time
+            film = self.film_path()
+            if len(film):
+                ours = np.array(self.track(rec, m["t0"]))
+                d2 = ((film[:, None, :] - ours[None, :, :]) ** 2).sum(axis=2).min(axis=1)
+                terms["path"] = PATH_WEIGHT * float(d2.mean()) / PLACE_M ** 2
             if self.after_heading is not None:
                 h = self.heading_after(rec, m["t0"])
                 if h is not None:
-                    terms["heading"] = (((h - self.after_heading + 180.0) % 360.0 - 180.0) / HEADING_DEG) ** 2
+                    terms["heading"] = (((h - self.after_heading + 180.0) % 360.0 - 180.0) / self.after_heading_err) ** 2
+            if self.cue_speed_before and self.first_seen:
+                # the film's own speed into the first ball settles pace against screw before the edit's bar does
+                v_in = velocity(rec, 0, m["t0"], v, before=True)
+                terms["speed"] = ((math.hypot(v_in[0], v_in[1]) - self.cue_speed_before)
+                                  / (SPEED_SLACK * self.cue_speed_before)) ** 2
+        if "aim_cost" in rec:
+            terms["aim"] = rec["aim_cost"]
         terms["named"], terms["spin"] = named, spin
         info["ok"] = not req
         return REQUIRED_COST * len(req) + extra + sum(terms.values()), info
+
+    def film_loss(self, info):
+        """What a strike costs against the film alone: the required points and every term the film measured."""
+        return REQUIRED_COST * len(info["required"]) + sum(
+            t for k, t in info["terms"].items() if k not in ("named", "spin", "aim", "times"))
 
     def seeds(self, max_speed):
         """Cue speeds to search from: about the edit's pace and the speed the film shows before the first ball."""
@@ -612,11 +999,14 @@ class Shot:
         if isinstance(pace, (int, float)) and pace > 0:
             out |= {max_speed * pace ** PACE_EXPONENT * k for k in (0.7, 0.85, 1.0, 1.2, 1.45)}
         if self.cue_speed_before:
-            # the ball leaves at about 1.25 times the cue's speed and slows on its way to the first ball
-            out |= {self.cue_speed_before / 1.25 * k for k in (0.95, 1.15, 1.35)}
+            # the ball leaves at about 1.39 times the cue's speed and slows on its way to the first
+            # ball; our cloth runs further than the 1997 one, so the same shot may want less
+            out |= {self.cue_speed_before / 1.39 * k for k in (0.7, 0.85, 1.0, 1.15, 1.35)}
         if not out:
             out = {1.5, 2.2, 3.0, 4.0, 5.0, 6.0}
-        return sorted({round(min(max(s, 0.5), max_speed), 3) for s in out})
+        out = sorted({round(min(max(s, MIN_SPEED + 0.05), max_speed), 3) for s in out})
+        # seeds a few per cent apart search the same ground
+        return [s for k, s in enumerate(out) if k == 0 or s > 1.07 * out[k - 1]] if len(out) > 1 else out
 
     def named_tips(self):
         """Tip offsets about the middle of the edit's bands, to search from beside the even grid."""
@@ -633,26 +1023,153 @@ class Shot:
         tx, ty = middle(side) if side else 0.0, middle(height) if height else 0.0
         return [(tx, ty), (tx - 0.08, ty), (tx + 0.08, ty), (tx, ty - 0.08), (tx, ty + 0.08)]
 
+    def objective_break(self, params):
+        """The loss of a strike (cue speed, tip_x, tip_y, q): q is where in the range of directions
+        that drop the object ball is sent (target())."""
+        max_speed = self.table()["max_cue_speed_m_s"]
+
+        def f(x):
+            speed, tx, ty, q = (float(c) for c in x)
+            if not (MIN_SPEED <= speed <= max_speed) or math.hypot(tx, ty) > 0.53 or max(abs(tx), abs(ty)) > 0.45:
+                return 1e4
+            if not 0.0 <= q <= 1.0:
+                return 1e4
+            return self.score_break(self.shoot_break(params, speed, tx, ty, q), x)[0]
+        return f
+
+    def search(self, f, x0, steps, maxfev):
+        x0 = [float(c) for c in x0]
+        simplex = [x0] + [[c + (steps[k] if k == i else 0.0) for k, c in enumerate(x0)] for i in range(len(x0))]
+        simplex[1][0] = x0[0] * (1.0 - steps[0])
+        simplex[4][3] = x0[3] + (steps[3] if x0[3] <= 0.5 else -steps[3])
+        return minimize(f, x0, method="Nelder-Mead",
+                        options={"xatol": 0.003, "fatol": 0.01, "maxfev": maxfev, "initial_simplex": simplex})
+
     def fit_break(self, params=None):
         self.values = table_values(params)
-        v = self.values
-        return self.fit(params, v["roll_friction"], v["max_cue_speed_m_s"], (-0.45, 0.45), (-0.45, 0.45),
-                        self.seeds(v["max_cue_speed_m_s"]), self.named_tips())
+        f = self.objective_break(params)
+        grid = []
+        tips = [(float(tx), float(ty)) for tx in np.linspace(-0.42, 0.42, 7) for ty in np.linspace(-0.42, 0.42, 7)
+                if math.hypot(tx, ty) <= 0.53]
+        seeds = self.seeds(self.values["max_cue_speed_m_s"])
+        if len(seeds) > 1:
+            # a screw shot's finish can turn on a few per cent of pace: ten paces across what the seeds span
+            seeds = [float(s) for s in np.geomspace(seeds[0], seeds[-1], 10)]
+        for sp in seeds:
+            for tx, ty in tips + list(self.named_tips()):
+                x = (sp, tx, ty, 0.5)
+                grid.append((f(x), x))
+        grid.sort()
+        best = (INF, None)
+        chosen = []
+        for loss, x in grid:
+            # starts apart from each other, so one basin is not searched three times
+            if all(abs(x[0] - c[0]) > 0.12 * c[0] or math.hypot(x[1] - c[1], x[2] - c[2]) > 0.15 for c in chosen):
+                chosen.append(x)
+            if len(chosen) == self.starts:
+                break
+        for x0 in chosen:
+            res = self.search(f, x0, (0.1, 0.05, 0.05, 0.2), 220)
+            if res.fun < best[0]:
+                best = (res.fun, res.x)
+        res = self.search(f, best[1], (0.03, 0.02, 0.02, 0.1), 120)
+        if res.fun < best[0]:
+            best = (res.fun, res.x)
+        x = [float(c) for c in best[1]]
+        rec = self.shoot_break(params, *x)
+        s, info = self.score_break(rec, x)
+        return s, x, info, rec
 
     def refit(self, params, x0):
         """A short search from x0, for a layout a hair from the one x0 was fitted on."""
         self.values = self.values or table_values(params)
-        v = self.values
-        f = self.objective(params, v["roll_friction"], v["max_cue_speed_m_s"], (-0.45, 0.45), (-0.45, 0.45))
-        x0 = [float(c) for c in x0]
-        res = minimize(f, x0, method="Nelder-Mead",
-                       options={"xatol": 0.004, "fatol": 0.02, "maxfev": 60,
-                                "initial_simplex": [x0, (x0[0] * 0.95, x0[1], x0[2]), (x0[0], x0[1] + 0.03, x0[2]),
-                                                    (x0[0], x0[1], x0[2] + 0.03)]})
-        x = res.x if res.fun < f(x0) else x0
-        rec = self.shoot(params, *x)
+        f = self.objective_break(params)
+        x0 = [float(c) for c in x0] + ([0.5] if len(x0) == 3 else [])
+        res = self.search(f, x0, (0.05, 0.03, 0.03, 0.1), 80)
+        x = [float(c) for c in res.x] if res.fun < f(x0) else x0
+        rec = self.shoot_break(params, *x)
         s, info = self.score_break(rec, x)
         return s, x, info, rec
+
+    def clear_of_edges(self, t, edges):
+        """A tip offset moved PRIOR_MARGIN clear of TipWords' band edges, staying in the band it is in."""
+        lim = self.table()["miscue_limit"]
+        f = t / lim
+        for e in (edges[0], edges[1], -edges[0], -edges[1]):
+            if abs(f - e) < PRIOR_MARGIN:
+                return (e + (PRIOR_MARGIN if f >= e else -PRIOR_MARGIN)) * lim
+        return t
+
+    def finish(self, params, result):
+        """The strike as a fixture holds it: the tip clear of the strip's band edges and rounded as
+        written, the pace and the object ball's line fitted again around it. A tip that cannot be
+        moved without losing a required point stays where it was fitted."""
+        s, x, info, rec = result
+        if rec is None:
+            return result
+        f = self.objective_break(params)
+        x = [float(c) for c in x] + ([0.5] if len(x) == 3 else [])
+        best = None
+        for tx, ty in ((self.clear_of_edges(x[1], (0.08, 0.35)), self.clear_of_edges(x[2], (0.10, 0.45))), (x[1], x[2])):
+            tx, ty = round(tx, 4), round(ty, 4)
+            res = minimize(lambda y: f((y[0], tx, ty, y[1])), [x[0], x[3]], method="Nelder-Mead",
+                           options={"xatol": 0.002, "fatol": 0.01, "maxfev": 60, "initial_simplex": [
+                               [x[0], x[3]], [x[0] * 0.97, x[3]], [x[0], x[3] + (0.1 if x[3] <= 0.5 else -0.1)]]})
+            q = round(min(max(float(res.x[1]), 0.0), 1.0), 3)
+            for d in (0.0, 0.001, -0.001, 0.002, -0.002):
+                # the aim found is kept with the record it gave: solving it again can land a hair away
+                cand = [round(float(res.x[0]) + d, 3), tx, ty, q]
+                cand_rec = self.shoot_break(params, *cand)
+                val, cand_info = self.score_break(cand_rec, cand)
+                if best is None or val < best[0]:
+                    best = (val, cand, cand_info, cand_rec)
+                if val <= res.fun + 0.05:
+                    break
+            if best[0] < REQUIRED_COST or s >= REQUIRED_COST:
+                break
+        return best
+
+    def decided(self, params, x, info):
+        """What fixed each part of a fitted strike. `film`: moving that part a band's worth, the pace
+        fitted again, costs the film's terms more than DECIDED_COST either way (or the film pulled it
+        out of the band the edit names). `edit`: the film leaves it open and the fit sits in the
+        edit's band. `least spin`: the film leaves it open and the edit names nothing for it."""
+        v = self.table()
+        lim, max_speed = v["miscue_limit"], v["max_cue_speed_m_s"]
+        speed, tx, ty, q = (float(c) for c in x)
+        base = self.film_loss(info)
+
+        def loss(s, a, b, at=q):
+            if not (MIN_SPEED <= s <= max_speed) or math.hypot(a, b) > 0.53 or not 0.0 <= at <= 1.0:
+                return 1e4
+            return self.film_loss(self.score_break(self.shoot_break(params, s, a, b, at), (s, a, b, at))[1])
+
+        def open_to(a, b):
+            # the film leaves the tip here open if some pace and some line of the object ball play it as well
+            best = min(loss(speed * k, a, b) for k in (0.8, 1.0, 1.25))
+            if best - base <= DECIDED_COST:
+                return True
+            res = minimize(lambda y: loss(y[0], a, b, y[1]), [speed, q], method="Nelder-Mead",
+                           options={"xatol": 0.01, "fatol": 0.05, "maxfev": 40, "initial_simplex": [
+                               [speed, q], [speed * 0.9, q], [speed, q + (0.2 if q <= 0.5 else -0.2)]]})
+            return res.fun - base <= DECIDED_COST
+
+        step = DECIDED_STEP * lim
+        named = self.named or {}
+        out = {}
+        for part, moves, word, bands in (("height", [(tx, ty - step), (tx, ty + step)], height_of(ty / lim), HEIGHTS),
+                                         ("side", [(tx - step, ty), (tx + step, ty)], side_of(tx / lim), SIDES)):
+            moves = [(a, b) for a, b in moves if max(abs(a), abs(b)) <= 0.45 and math.hypot(a, b) <= 0.53]
+            said = label(named.get(part))
+            if moves and not any(open_to(a, b) for a, b in moves):
+                out[part] = "film"
+            elif said in bands:
+                out[part] = "edit" if said == word else "film"
+            else:
+                out[part] = "least spin"
+        pace_open = any(loss(speed * k, tx, ty) - base <= DECIDED_COST for k in (1.0 - DECIDED_PACE, 1.0 + DECIDED_PACE))
+        out["pace"] = "film" if not pace_open else "edit" if isinstance(named.get("pace"), (int, float)) else "least spin"
+        return out
 
     def with_ball_at(self, i, to):
         """This shot with ball i at `to`; None when that is off the bed or against another ball."""
@@ -664,7 +1181,7 @@ class Shot:
         k = next(k for k, b in enumerate(self.d["balls"]) if b is self.balls[i])
         d["balls"][k]["r"] = [round(to[0], 4), round(to[1], 4)]
         shot = type(self)(self.path, self.tag, data=d)
-        shot.values = self.values
+        shot.values, shot.starts = self.values, self.starts
         return shot
 
     def in_the_way(self, rec, m):
@@ -764,20 +1281,21 @@ class Shot:
         """The design's standard for a fitted shot: the required points, the cushions in order, the
         stop within 15 cm. `loose` is what the fixture records when the last two are not met."""
         m = info.get("m") or {}
-        ours = [c["cushion"] for c in m.get("cushions", [])]
-        film = [c[0] for c in self.film_cushions]
+        ours = [c["cushion"] for c in m.get("held", [])]
+        film = [c[0] for c in self.film_held]
         stop_off = info.get("stop_off")
         whys = []
         # a run not seen whole cannot be shown to take the film's cushions unless ours are exactly the ones seen
-        if ours != film and self.seen == "all":
+        if ours != film and self.cushions_known:
             whys.append("the cue ball takes %s where the film's takes %s" % (", ".join(ours) or "no cushion",
                                                                              ", ".join(film) or "none"))
         elif ours != film:
             whys.append("the run was not seen whole: the cue ball takes %s, the film saw %s" % (
                 ", ".join(ours) or "no cushion", ", ".join(film) or "no cushion"))
-        if stop_off is None or stop_off > STOP_STANDARD_M:
+        if not self.stop_unseen and (stop_off is None or stop_off > STOP_STANDARD_M):
             whys.append("it stops %s from the film's" % ("?" if stop_off is None else "%.0f cm" % (stop_off * 100)))
-        loose = {"why": "; ".join(whys), "stop_off_m": round(stop_off, 3) if stop_off is not None else None} if whys else None
+        # C15 wants a number even where the film shows no stop to be off from
+        loose = {"why": "; ".join(whys), "stop_off_m": round(stop_off, 3) if stop_off is not None else 0.0} if whys else None
         return {"ok": bool(info.get("ok")), "required": list(info.get("required", [])), "cushions_ok": ours == film,
                 "ours": ours, "film": film, "stop_off": stop_off, "loose": loose}
 

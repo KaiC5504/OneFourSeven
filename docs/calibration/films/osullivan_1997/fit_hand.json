@@ -1,0 +1,16 @@
+{
+  "note": "What the fit is told by hand (tools/film/write_break.py reads it), each from that shot's `confidence` or from the log in docs/practice-progress.md. `object_heading_deg`: the potted ball's run where the tracker could not follow it and the measurer read it off the frames. `cushions`: every cushion the film shows the cue ball take, in order, where a cutaway's own camera shows what the overhead one missed; with it the run counts as seen whole for its cushions, and a cushion the overhead camera never measured is known as `cushions_how` says. `remark` goes into the fixture's note and the fit report.",
+  "shots": {
+    "4": {"object_heading_deg": -70.6},
+    "13": {"cushions": []},
+    "14": {"object_heading_deg": 70.0},
+    "15": {"cushions": []},
+    "18": {"cushions": ["top"], "cushions_how": "seen from the cutaway's side camera about half a second after the strike, not measured"},
+    "20": {"object_heading_deg": -70.1},
+    "23": {"cushions": ["left"]},
+    "27": {"cushions": []},
+    "28": {"object_heading_deg": -70.5},
+    "32": {"object_heading_deg": 141.0},
+    "33": {"cushions": ["left"]}
+  }
+}
