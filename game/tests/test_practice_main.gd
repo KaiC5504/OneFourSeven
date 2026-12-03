@@ -550,6 +550,8 @@ func test_watch_a_147_starts_from_the_menu_shows_each_stroke_and_returns_to_it()
 	check(not strip.covered_rect().intersects(board.covered_rect()) and not strip.covered_rect().intersects(watch.get_global_rect())
 			and not board.covered_rect().intersects(watch.get_global_rect()),
 			"side by side: strip %s, scoreboard %s, view %s" % [strip.covered_rect(), board.covered_rect(), watch.get_global_rect()])
+	check_eq([strip.covered_rect().position.y, strip.covered_rect().end.y], [board.covered_rect().position.y,
+			board.covered_rect().end.y], "the strip and the scoreboard one even row")
 	await _wait_for(main.is_playing, 5.0, "its strike")
 	check((dots.shown()["dots"] as PackedVector2Array).size() > 0, "the dots stay while it plays")
 	main.skip_shot()

@@ -17,8 +17,10 @@ const WORDS := {"your_shot": "Your shot", "watch": "Watch", "again": "Again", "s
 const TOOLTIPS := {"back": "Back one shot", "pause": "Pause", "resume": "Resume", "forward": "Forward one shot"}
 const TOUCH := SettingsPanel.TOUCH
 const MARGIN := 8.0
-## The strip's height whatever it shows, so what sits under it never moves.
+## The strip's height with buttons whatever else it shows, so what sits under it never moves.
 const HEIGHT := TOUCH + 2.0 * MARGIN
+## With no buttons (Watch a 147), as tall as the scoreboard beside it.
+const BARE_HEIGHT := Scoreboard.HEIGHT
 const GROUP_GAP := 24
 const BUTTON_GAP := 8
 const BALL_SIZE := 80.0
@@ -46,6 +48,10 @@ var _pace_bar := PaceBar.new()
 var _break_box := VBoxContainer.new()
 var _break_value := Label.new()
 var _controls := HBoxContainer.new()
+var _row := HBoxContainer.new()
+var _style := Kit.panel_style()
+var _bare_style: StyleBoxFlat
+var _bare := false
 var _buttons := {}
 var _shown_controls := PackedStringArray()
 var _line_muted := false
@@ -194,22 +200,22 @@ func _init() -> void:
 	theme = SettingsPanel.make_theme()
 	mouse_filter = MOUSE_FILTER_IGNORE
 	visible = false
-	var style := Kit.panel_style()
-	style.set_content_margin_all(MARGIN)
-	style.content_margin_left = MARGIN + 4.0
-	add_theme_stylebox_override("panel", style)
-	var row := HBoxContainer.new()
-	row.name = "Row"
-	row.custom_minimum_size.y = TOUCH
-	row.add_theme_constant_override("separation", GROUP_GAP)
-	row.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(row)
+	_style.set_content_margin_all(MARGIN)
+	_style.content_margin_left = MARGIN + 4.0
+	_bare_style = _style.duplicate()
+	_bare_style.content_margin_top = (BARE_HEIGHT - BALL_SIZE) / 2.0
+	_bare_style.content_margin_bottom = _bare_style.content_margin_top
+	add_theme_stylebox_override("panel", _style)
+	_row.name = "Row"
+	_row.add_theme_constant_override("separation", GROUP_GAP)
+	_row.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_row)
 
 	_ball.name = "Ball"
 	_ball.custom_minimum_size = Vector2(BALL_SIZE, BALL_SIZE)
 	_ball.size_flags_vertical = SIZE_SHRINK_CENTER
 	_ball.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(_ball)
+	_row.add_child(_ball)
 
 	_text.name = "Text"
 	_text.custom_minimum_size.x = MIN_TEXT_WIDTH
@@ -217,7 +223,7 @@ func _init() -> void:
 	_text.alignment = BoxContainer.ALIGNMENT_CENTER
 	_text.add_theme_constant_override("separation", 0)
 	_text.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(_text)
+	_row.add_child(_text)
 	_text.add_child(_label(_title, "Title", TITLE_FONT_SIZE, SettingsPanel.TEXT))
 	_text.add_child(_label(_line, "Line", LINE_FONT_SIZES[0], SettingsPanel.TEXT))
 	# Trimmed, a label has no width of its own: the column's minimum is MIN_TEXT_WIDTH.
@@ -226,7 +232,7 @@ func _init() -> void:
 	_line.resized.connect(_fit_line)
 
 	_pace_box.name = "Pace"
-	_column(row, _pace_box)
+	_column(_row, _pace_box)
 	var pace_top := HBoxContainer.new()
 	pace_top.mouse_filter = MOUSE_FILTER_IGNORE
 	_pace_box.add_child(pace_top)
@@ -242,7 +248,7 @@ func _init() -> void:
 	_pace_box.add_child(_pace_bar)
 
 	_break_box.name = "Break"
-	_column(row, _break_box)
+	_column(_row, _break_box)
 	_break_box.add_child(_label(Label.new(), "Caption", CAPTION_FONT_SIZE, SettingsPanel.MUTED, "BREAK"))
 	_break_box.add_child(_label(_break_value, "Value", VALUE_FONT_SIZE, SettingsPanel.TEXT))
 	for label: Label in _break_box.get_children():
@@ -251,11 +257,12 @@ func _init() -> void:
 	_controls.name = "Controls"
 	_controls.add_theme_constant_override("separation", BUTTON_GAP)
 	_controls.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(_controls)
+	_row.add_child(_controls)
 	for control in CONTROLS:
 		_controls.add_child(_button(control))
 	_show(_pace_box, false)
 	_show(_break_box, false)
+	_set_bare(true)
 
 
 ## info: number and of (the shot's place in its set; of 0 or missing leaves "of" out), ball (its
@@ -311,6 +318,7 @@ func set_controls(names: PackedStringArray, dimmed: PackedStringArray = PackedSt
 		if b.disabled != off:
 			b.disabled = off
 	_shown_controls = wanted
+	_set_bare(wanted.is_empty())
 
 
 ## The buttons showing, in order.
@@ -405,6 +413,15 @@ func _label(label: Label, label_name: String, font_size: int, colour: Color, wor
 ## The line's font size now.
 func line_font_size() -> int:
 	return _line.get_theme_font_size("font_size")
+
+
+# With no buttons the row need hold only the ball, so the strip is as tall as the scoreboard.
+func _set_bare(bare: bool) -> void:
+	if bare == _bare:
+		return
+	_bare = bare
+	_row.custom_minimum_size.y = BALL_SIZE if bare else TOUCH
+	add_theme_stylebox_override("panel", _bare_style if bare else _style)
 
 
 # A long hint steps down a size or two rather than lose its end.

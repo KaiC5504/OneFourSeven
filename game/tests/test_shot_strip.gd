@@ -247,10 +247,40 @@ func test_fits_the_phone_left_of_the_power_cue() -> void:
 		check_eq(strip.size, Vector2(area.size.x, ShotStrip.HEIGHT), "%s: as wide as the area" % [controls])
 		check_eq(strip.position, area.position, "%s: at the area's top-left" % [controls])
 		check_eq(strip.covered_rect(), Rect2(area.position, strip.size), "covered")
-	strip.set_controls(PackedStringArray())
 	strip.show_shot({})
 	await tree.process_frame
-	check_eq(strip.get_combined_minimum_size().y, ShotStrip.HEIGHT, "one height whatever it shows")
+	check_eq(strip.get_combined_minimum_size().y, ShotStrip.HEIGHT, "one height with buttons whatever it shows")
+	host.queue_free()
+	await tree.process_frame
+
+
+func test_with_no_buttons_as_tall_as_the_scoreboard() -> void:
+	var host := Control.new()
+	host.size = CANVAS
+	tree.root.add_child(host)
+	var strip := ShotStrip.new()
+	host.add_child(strip)
+	check_eq(ShotStrip.BARE_HEIGHT, Scoreboard.HEIGHT, "the scoreboard's height")
+	# Watch a 147's stroke: the most it shows with no buttons.
+	strip.show_shot({"number": 36, "ball": "yellow", "reveal": true, "tip": Vector2(0.3, 0.3), "pace": 1.0})
+	strip.set_controls(PackedStringArray())
+	strip.place_in(Rect2(140.0, 16.0, 660.0, 0.0))
+	await tree.process_frame
+	await tree.process_frame
+	check_eq([strip.get_combined_minimum_size().y, strip.size.y], [ShotStrip.BARE_HEIGHT, ShotStrip.BARE_HEIGHT],
+			"no buttons: the scoreboard's height")
+	var ball := strip.get_node("Row/Ball") as Control
+	for part: Control in [ball, strip.get_node("Row/Text") as Control, strip.get_node("Row/Pace") as Control]:
+		var inside := Rect2(part.global_position, part.size)
+		check(inside.position.y >= strip.global_position.y and inside.end.y <= strip.global_position.y + strip.size.y,
+				"%s inside the strip: %s in %s" % [part.name, inside, strip.covered_rect()])
+	check_eq(ball.global_position.y + ball.size.y / 2.0, strip.global_position.y + strip.size.y / 2.0, "the ball centred")
+	strip.set_controls(PackedStringArray(["back", "forward", "close"]))
+	strip.place_in(Rect2(140.0, 16.0, 1374.0, 0.0))
+	check_eq(strip.size.y, ShotStrip.HEIGHT, "buttons back: a finger's height again")
+	strip.set_controls(PackedStringArray())
+	strip.place_in(Rect2(140.0, 16.0, 660.0, 0.0))
+	check_eq(strip.size.y, ShotStrip.BARE_HEIGHT, "and none again")
 	host.queue_free()
 	await tree.process_frame
 
