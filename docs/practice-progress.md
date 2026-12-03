@@ -257,3 +257,10 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   the filmed shots. Settled on the way: a cushion in `measured.cushions` needs a 5 degree turn
   (the trump screw's third, glancing touch stays out); Selby's blue has no filmed stop, so it
   shows no ring; a player's own pot does not add to the break count, only the filmed strike does.
+- 2026-12-03, wave 1 but the tracker: the solo rules with their independent tests, the strip and
+  dots, the fitting tools. Two of the 52 solo tests disagreed with the engine: a foul now clears
+  a carried `last_miss` (the engine's), and a placed cue ball stays in hand until the stroke, as
+  in a match (the test's). The gate plays solo frames with rewinds (5 quick, 100 a seed full) and
+  has the referee judge their log. Eight of the nine pro shots carry `measured.stop`. For the
+  fit: the tools count a cushion once while the white stays within 2 cm of it; the C15 test asks
+  for a 5 degree turn. Where they differ on a shot, the test's reading stands.
