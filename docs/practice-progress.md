@@ -322,3 +322,8 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   Shot 20's black: -70.1 by hand is better than the tracker's -68.7. Streak points before the
   first ball sat 2 to 6 mm to one side in 16, 19 and 20 and were moved onto the straight line
   by hand. Strikes read from the cutaways: 13 at 109.44 s, 15 at 129.44, 18 at 157.20.
+- 2026-12-04, the first phone build of this work: `python scripts/mac.py phone` on dev 9adac84
+  put build 2612040055 on KaiC's iPhone (the first run of the ported `mac.py` there: macOS
+  extension 292 s, iOS extension 543 s, export 17 s, the rest 28 s; 880 s in all, cold). It has
+  the Practice menu, Pro shots, Watch a 147 and the solo frame; O'Sullivan's 147 is a dimmed row
+  until the fit lands. Tracker worktree and branch removed.
