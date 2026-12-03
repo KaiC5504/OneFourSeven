@@ -19,6 +19,7 @@ struct MatchConfig {
     int first_breaker = -1;  // 0 or 1; -1 draws lots from the seed (S3.3)
     std::uint64_t seed = 0;  // racks, lots and the re-spotted black's toss all derive from it
     std::array<bool, 2> concede_any_time{};
+    bool solo = false;  // a frame played alone (FrameState::solo): one frame, player 0 only
 };
 
 struct FrameSummary {

@@ -23,6 +23,7 @@ SOURCE = ROOT / "core" / "data"
 TARGET = ROOT / "game" / "data"
 POSITIONS = ROOT / "core" / "tests" / "fixtures" / "positions"
 RULES = ROOT / "core" / "tests" / "fixtures" / "rules"
+BREAKS = SOURCE / "breaks"
 
 
 def project_version() -> str:
@@ -78,6 +79,13 @@ def main() -> int:
             stale.unlink()
     for path in rules:
         write(TARGET / "rules" / path.name, path.read_bytes())
+    breaks = sorted(BREAKS.glob("*.json"))
+    (TARGET / "breaks").mkdir(exist_ok=True)
+    for stale in (TARGET / "breaks").glob("*.json"):
+        if stale.name not in {path.name for path in breaks}:
+            stale.unlink()
+    for path in breaks:
+        write(TARGET / "breaks" / path.name, path.read_bytes())
     info = {
         "version": project_version(),
         "build_number": os.environ.get("OFS_BUILD_NUMBER") or "dev",

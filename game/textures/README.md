@@ -13,7 +13,7 @@ and net materials below.
 See them:
 
 ```
-"D:\Tools\Godot\Godot_v4.7.1-stable_win64_console.exe" --path game --resolution 2868x1320 res://scenes/dev/materials_preview.tscn -- --mute --no-link --screenshot=<abs path> --quit-after=5
+"D:\Apps\Dev\Godot\Godot_v4.7.1-stable_win64_console.exe" --path game --resolution 2868x1320 res://scenes/dev/materials_preview.tscn -- --mute --no-link --screenshot=<abs path> --quit-after=5
 ```
 
 Left: cue level behind the cue ball. Top right: the far corner from above. Bottom right: the cue's
@@ -196,7 +196,7 @@ into the gitignored `game/licensed/`. `table_view.gd` shows `table.gltf` (Table,
 `stage.gd` hangs `lamp.gltf`; both tune copies of the imported materials after loading. See it:
 
 ```
-python scripts/background.py "D:\Tools\Godot\Godot_v4.7.1-stable_win64_console.exe" --path game --resolution 1434x660 res://scenes/dev/table_preview.tscn -- --mute --no-link --out=<abs folder> --views=aim,corner,middle,above
+python scripts/background.py "D:\Apps\Dev\Godot\Godot_v4.7.1-stable_win64_console.exe" --path game --resolution 1434x660 res://scenes/dev/table_preview.tscn -- --mute --no-link --out=<abs folder> --views=aim,corner,middle,above
 ```
 
 (`OFS_TABLE=procedural` in the environment shows the procedural table instead; the script's header

@@ -737,8 +737,10 @@ from the break-off; its spin and power show on the controls as it plays.
 
 ### 11.1 Screens
 - **Home:** Play vs Computer · Training · Stats · Settings. As built in M3: Play · Free
-  table · Settings over the table; M4 adds Watch a 147; Stats and the routines join with
-  M5.
+  table · Settings over the table; M4 adds Watch a 147. Since 2026-12-03 (the Practice design,
+  `2026-12-03-practice-design.md`): Play · Practice · Free table · Settings, where Practice
+  opens Pro shots, O'Sullivan's 147, Watch a 147 and Solo frame. Stats and the routines join
+  with M5, the routines in the Practice menu.
 - **Match setup:**
   - opponent level (1–5) and the 147, from M4;
   - match length: best of 1, 3, 5, 7, 9 or 11 frames (default 3);
@@ -779,6 +781,9 @@ from the break-off; its spin and power show on the controls as it plays.
   (spin and power). **Show me** plays the shot exactly as fitted to the film; **Again** puts
   the position back; retake after Show me hands the player the filmed cue to play it
   themselves. Nothing is scored. Each further filmed shot joins the list.
+  Since 2026-12-03 they are reached from Home's Practice menu as Pro shots, on the filmed
+  shots screen (`2026-12-03-practice-design.md`, section 6), and the free table's menu no
+  longer lists them.
 
 ### 12.2 Routines (each has a best score saved). **Claude's call:** this set
 1. **The Line-up:** the 15 reds in a line up the centre of the table between the colour

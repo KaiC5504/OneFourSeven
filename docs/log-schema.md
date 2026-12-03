@@ -175,6 +175,24 @@ New subsystems: `input`, `ui`, `audio`, `settings`, `freetable`. A played shot l
 `match.started` also carries `level` (the opponent's level id) and, for Watch a 147, `exhibition`
 (the layout's name).
 
+## Added with the Practice menu (filmed shots and the solo frame)
+
+| Event | Level | When | Data |
+| --- | --- | --- | --- |
+| `practice.opened` | info | a row of the Practice menu was chosen | `row` (`pro_shots`, `break`, `watch_147`, `solo`) |
+| `film.opened` | info | a set of filmed shots opened: a break, or the pro shots | `set` (the break file's name, or `pro_shots`), `shots` (how many it holds), `at` (the shot it opens at, from 1) |
+| `film.closed` | info | the set was left | `set`, `at`, `why` (`back`, `summary`, `error`) |
+| `film.shot` | info | a filmed shot was set up | `set`, `n` (from 1), `position` (the fixture's name), `how` (`watch`, `show_me`, `yours`) |
+| `film.attempt` | info | the player's own shot at a filmed position finished | `set`, `n`, `position`, `shot_id`, `potted` (the filmed ball went in and the cue ball stayed on the table), `in_off`, `stop_m` (the cue ball's distance from the film's stopping place; absent when the film has none) |
+| `film.control` | info | a control of the filmed shots screen was used | `set`, `n`, `control` (`back`, `forward`, `pause`, `resume`, `your_shot`, `watch`, `again`, `show_me`, `next`) |
+| `film.error` | error | a filmed shot could not be loaded, or the simulator refused its strike | `set`, `n`, `position`, `why` |
+| `solo.started` | info | a solo frame began | `match_id`, `start` (`rack`, `open`), `table` (the open table's name in `exhibitions.json`) |
+| `solo.rewind` | info | retake, undo or redo in a solo frame put a saved frame back | `match_id`, `kind` (`retake`, `undo`, `redo`), `from_stroke`, `to_stroke` (strokes played in the frame before and after) |
+| `solo.ended` | info | the solo frame ended | `match_id`, `points`, `highest_break`, `strokes`, `why` (`cleared`, `restart`, `quit`) |
+
+`match.started` and `rules.configured` also carry `solo` (true in a solo frame). A filmed strike
+logs as any stroke does, with `strike_mode` `demo`.
+
 A level's decision is made again from its line: `seed` and `think.steps` with the frame it was
 made from (`ofs_sim_cli opponent <log.jsonl>`). `why` for a level's stroke
 (`core/include/ofs/opponent/opponent.hpp`, in full in `docs/opponent/README.md`): `level`, `kind`

@@ -116,6 +116,10 @@ struct FrameState : Position {
     int winner = -1;
     EndReason end_reason = EndReason::none;
     bool restart = false;  // S3.17(b): scores nullified; the match racks again with the same breaker
+
+    // Not the rulebook's: a frame played alone (docs/rules/README.md, the solo frame). The striker
+    // never changes and nothing is left pending after a foul.
+    bool solo = false;
 };
 
 enum class DecisionKind : std::uint8_t {

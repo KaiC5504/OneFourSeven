@@ -28,7 +28,7 @@ TOOLS = ROOT / "build" / "tools" / "godot"
 VERSION = "4.7.1"
 RELEASE = f"https://github.com/godotengine/godot/releases/download/{VERSION}-stable/"
 TEMPLATES_VERSION = f"{VERSION}.stable"
-LOCAL_EDITOR = Path("D:/Tools/Godot/Godot_v4.7.1-stable_win64_console.exe")
+LOCAL_EDITOR = Path("D:/Apps/Dev/Godot/Godot_v4.7.1-stable_win64_console.exe")
 
 SHA512 = {
     "Godot_v4.7.1-stable_win64.exe.zip":

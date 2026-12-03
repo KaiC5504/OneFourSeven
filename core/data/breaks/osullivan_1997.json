@@ -1,0 +1,9 @@
+{
+  "note": "A real break, shot by shot (docs/superpowers/specs/2026-12-03-practice-design.md, 7.3). Each shot names a position in core/tests/fixtures/positions that carries the strike fitted to the film, the ball it pots, and the hint the player sees when the shot is theirs. The shots are filled in once the broadcast is measured (docs/calibration/films/osullivan_1997).",
+  "title": "O'Sullivan's 147",
+  "player": "Ronnie O'Sullivan",
+  "opponent": "Mick Price",
+  "event": "World Championship, first round",
+  "year": 1997,
+  "shots": []
+}

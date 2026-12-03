@@ -1396,6 +1396,10 @@
         "exhibitions": {
           "type": "array",
           "required": false
+        },
+        "solo": {
+          "type": "boolean",
+          "required": false
         }
       }
     },
@@ -1602,6 +1606,10 @@
         },
         "exhibition": {
           "type": "string",
+          "required": false
+        },
+        "solo": {
+          "type": "boolean",
           "required": false
         }
       }
@@ -2128,6 +2136,234 @@
         "match_id": {
           "type": "string",
           "required": false
+        }
+      }
+    },
+    "practice.opened": {
+      "subsystem": "ui",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "row": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "film.opened": {
+      "subsystem": "freetable",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "shots": {
+          "type": "integer",
+          "required": true
+        },
+        "at": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "film.closed": {
+      "subsystem": "freetable",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "at": {
+          "type": "integer",
+          "required": true
+        },
+        "why": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "film.shot": {
+      "subsystem": "freetable",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "n": {
+          "type": "integer",
+          "required": true
+        },
+        "position": {
+          "type": "string",
+          "required": true
+        },
+        "how": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "film.attempt": {
+      "subsystem": "freetable",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "n": {
+          "type": "integer",
+          "required": true
+        },
+        "position": {
+          "type": "string",
+          "required": true
+        },
+        "shot_id": {
+          "type": "string",
+          "required": true
+        },
+        "potted": {
+          "type": "boolean",
+          "required": true
+        },
+        "in_off": {
+          "type": "boolean",
+          "required": true
+        },
+        "stop_m": {
+          "type": "number",
+          "required": false
+        }
+      }
+    },
+    "film.control": {
+      "subsystem": "ui",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "n": {
+          "type": "integer",
+          "required": true
+        },
+        "control": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "film.error": {
+      "subsystem": "freetable",
+      "levels": [
+        "error"
+      ],
+      "fields": {
+        "set": {
+          "type": "string",
+          "required": true
+        },
+        "n": {
+          "type": "integer",
+          "required": false
+        },
+        "position": {
+          "type": "string",
+          "required": false
+        },
+        "why": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "solo.started": {
+      "subsystem": "match",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "match_id": {
+          "type": "string",
+          "required": true
+        },
+        "start": {
+          "type": "string",
+          "required": true
+        },
+        "table": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "solo.rewind": {
+      "subsystem": "match",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "match_id": {
+          "type": "string",
+          "required": true
+        },
+        "kind": {
+          "type": "string",
+          "required": true
+        },
+        "from_stroke": {
+          "type": "integer",
+          "required": true
+        },
+        "to_stroke": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    "solo.ended": {
+      "subsystem": "match",
+      "levels": [
+        "info"
+      ],
+      "fields": {
+        "match_id": {
+          "type": "string",
+          "required": true
+        },
+        "points": {
+          "type": "integer",
+          "required": true
+        },
+        "highest_break": {
+          "type": "integer",
+          "required": true
+        },
+        "strokes": {
+          "type": "integer",
+          "required": true
+        },
+        "why": {
+          "type": "string",
+          "required": true
         }
       }
     }

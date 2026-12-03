@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build on the Mac mini over SSH (the `mac` host in ~/.ssh/config) and install on KaiC's iPhone.
+"""Build on the Mac over SSH (the `mac` host in ~/.ssh/config) and install on KaiC's iPhone.
 
     python scripts/mac.py phone [--debug] [--launch]   # build HEAD, install on the iPhone over Wi-Fi
     python scripts/mac.py build [--debug]              # the same build, stopping before the install
@@ -7,9 +7,13 @@
 Everything runs headless in the Mac's hidden ~/.mac-dev: nothing opens on its screen. HEAD is pushed
 to the Mac's own repo (the `mac` remote), never through GitHub, so uncommitted changes are left out.
 
-The phone build is development-signed with the shared signing in ~/.mac-dev/signing (an App Store
-Connect API key, a keychain of its own, no Apple ID) and One Four Seven's development profile. It
-replaces the TestFlight install. Release by default, as TestFlight ships; --debug for the debug
+The scripts below hold only One Four Seven's own steps. They run through the Mac's own
+~/.mac-dev/bin/mac-run, which every project shares: it sets up that Mac's tools and signing values,
+refuses a build the Mac should not run, and keeps it awake for the run. Signing goes through its
+mac-sign. What a given Mac has and how it is set up: the global mac-mini skill.
+
+The phone build is development-signed with the Mac's shared signing (no Apple ID) and One Four
+Seven's development profile. It replaces the TestFlight install. Release by default, as TestFlight ships; --debug for the debug
 export. Its build number is the clock (yymmddHHMM), and the phone's report of what it has installed
 is printed, so a new build landing is checked, not assumed. The phone must be on the Mac's Wi-Fi.
 
@@ -37,6 +41,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import licensed_imports  # noqa: E402
 
 BUNDLE_ID = "com.kaichuan.onefourseven"
+MAC_RUN = "~/.mac-dev/bin/mac-run"
 LICENSED = ROOT / "game" / "licensed"
 STAMP = ".stamp"
 
@@ -66,7 +71,12 @@ rm -rf "$game/licensed" && mv "$game/licensed.new" "$game/licensed"
 """
 
 PREPARE = MUTED + r"""
-export LANG=en_US.UTF-8 PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+# cmake and uv, where the Mac keeps its own copies under ~/.mac-dev/tools instead of on PATH.
+if [ -d "$TOOLS/cmake/bin" ]; then PATH="$TOOLS/cmake/bin:$PATH"; fi
+if [ -d "$TOOLS/uv" ]; then
+  export PATH="$TOOLS/uv:$PATH" UV_PYTHON_INSTALL_DIR="$TOOLS/uv/python" UV_CACHE_DIR="$TOOLS/uv/cache"
+fi
+export PATH="$HOME/.local/bin:$PATH"
 APP_DIR="$HOME/.mac-dev/onefourseven"
 LOGS="$APP_DIR/logs"
 mkdir -p "$LOGS"
@@ -118,14 +128,14 @@ nice -n 10 xcodebuild -project build/ios/OneFourSeven.xcodeproj -scheme "$scheme
     grep -E "error:" "$LOGS/xcodebuild.log" | head -20 || true; fail xcodebuild; }}
 step "built $build_number"
 
-set -a; . "$HOME/.mac-dev/signing/signing.env"; set +a
-security unlock-keychain -p "$(cat "$HOME/.mac-dev/signing/keychain.pw")" "$KEYCHAIN"
 app=$(ls -d build/xcode/Build/Products/$config-iphoneos/*.app | head -1)
 profile=$(ls "$APP_DIR"/profiles/*.mobileprovision | head -1)
 cp "$profile" "$app/embedded.mobileprovision"
 security cms -D -i "$profile" > build/profile.plist
 plutil -extract Entitlements xml1 -o build/entitlements.plist build/profile.plist
-sign() {{ codesign --force --timestamp=none --keychain "$KEYCHAIN" --sign "$SIGN_SHA1" "$@" >> "$LOGS/sign.log" 2>&1; }}
+# The decoded profile lists the registered devices.
+rm -f build/profile.plist
+sign() {{ mac-sign "$@" >> "$LOGS/sign.log" 2>&1; }}
 : > "$LOGS/sign.log"
 for item in "$app"/Frameworks/*; do
   [ -e "$item" ] && {{ sign "$item" || fail sign; }}
@@ -190,7 +200,7 @@ def send_licensed() -> int:
         print("note: no game/licensed here; the Mac builds with whatever table it already has", file=sys.stderr)
         return 0
     stamp = licensed_stamp(files)
-    there = subprocess.run(["ssh", "-o", "BatchMode=yes", "mac", "bash", "-s"], input=HAS_STAMP.encode(),
+    there = subprocess.run(["ssh", "-o", "BatchMode=yes", "mac", MAC_RUN, "plain"], input=HAS_STAMP.encode(),
                            capture_output=True)
     if there.returncode != 0:
         sys.stdout.write(there.stdout.decode(errors="replace"))
@@ -200,12 +210,13 @@ def send_licensed() -> int:
         return 0
     archive = licensed_archive(files, stamp)
     print(f"sending the bought table to the Mac ({len(files)} files, {len(archive) / 1e6:.0f} MB)", flush=True)
+    # Not through mac-run: its stdin is the script, and here stdin is the archive.
     return subprocess.run(["ssh", "-o", "BatchMode=yes", "mac", UNPACK], input=archive).returncode
 
 
-def on_mac(script: str) -> int:
+def on_mac(script: str, kind: str = "build") -> int:
     # Bytes, not text: on Windows a text pipe sends \r\n, and bash then reads `set -e\r`.
-    return subprocess.run(["ssh", "-o", "BatchMode=yes", "mac", "bash", "-s"], input=script.encode()).returncode
+    return subprocess.run(["ssh", "-o", "BatchMode=yes", "mac", MAC_RUN, kind], input=script.encode()).returncode
 
 
 def main() -> int:

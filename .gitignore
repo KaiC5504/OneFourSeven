@@ -18,6 +18,7 @@ __pycache__/
 game/data/*.json
 game/data/positions/
 game/data/rules/
+game/data/breaks/
 build-*.log
 .claude/worktrees/
 

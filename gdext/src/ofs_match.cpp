@@ -576,6 +576,8 @@ void OfsMatch::_bind_methods() {
     ClassDB::bind_method(D_METHOD("start_refusal", "config"), &OfsMatch::start_refusal);
     ClassDB::bind_method(D_METHOD("in_progress"), &OfsMatch::in_progress);
     ClassDB::bind_method(D_METHOD("abandon"), &OfsMatch::abandon);
+    ClassDB::bind_method(D_METHOD("save_frame"), &OfsMatch::save_frame);
+    ClassDB::bind_method(D_METHOD("restore_frame", "id"), &OfsMatch::restore_frame);
     ClassDB::bind_method(D_METHOD("match_state"), &OfsMatch::match_state);
     ClassDB::bind_method(D_METHOD("frame"), &OfsMatch::frame);
     ClassDB::bind_method(D_METHOD("balls"), &OfsMatch::balls);
@@ -605,6 +607,15 @@ void OfsMatch::_bind_methods() {
     ClassDB::bind_method(D_METHOD("reader_cancel"), &OfsMatch::reader_cancel);
     ClassDB::bind_method(D_METHOD("judge_preview", "record", "input"), &OfsMatch::judge_preview);
     ClassDB::bind_method(D_METHOD("last_error"), &OfsMatch::last_error);
+}
+
+int64_t OfsMatch::save_frame() {
+    refusal("save_frame", "frames cannot be saved yet", nlohmann::json::object());
+    return -1;
+}
+
+godot::Dictionary OfsMatch::restore_frame(int64_t id) {
+    return refused("restore_frame", "frames cannot be saved yet", {{"id", id}});
 }
 
 std::string OfsMatch::not_in_progress() const {

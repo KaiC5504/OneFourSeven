@@ -69,6 +69,14 @@ public:
     // without one.
     void abandon();
 
+    // Keeps the frame in play as it stands, for restore_frame: its id, counted from 1 in a match,
+    // or -1 with the refusal logged when there is no stroke to play. start() and abandon() forget
+    // every saved frame.
+    int64_t save_frame();
+    // Puts a saved frame back (balls, scores, break, ball on) and logs it: {"ok": true, "frame":
+    // frame()}, or a refusal. Later saves are kept, so a restore can itself be undone.
+    godot::Dictionary restore_frame(int64_t id);
+
     // match_json with "frame" as frame(); empty before start.
     godot::Dictionary match_state() const;
     // frame_view_json of the frame in play; empty before start.

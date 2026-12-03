@@ -1,0 +1,229 @@
+# Practice build: the menu, O'Sullivan's 147 and the solo frame
+
+Design: `docs/superpowers/specs/2026-12-03-practice-design.md` ("the design"), approved by KaiC
+on 2026-12-03. Run through `running-a-milestone`. This file is the plan and, once it runs, the
+record.
+
+## Done
+
+**The gate** (`python scripts/gate.py`, full, on the committed tree), which gains:
+- a calibration test over the 36 `os97_*` fixtures: every one pots the filmed ball in the filmed
+  pocket and touches only the balls the film's white touched; every one not marked `loose`
+  takes the same cushions in the same order and stops the white within 15 cm of the film;
+- the break file: 36 shots, 147 points, red, colour, red, colour, then the six in order;
+- solo unit tests for each difference in the design's section 8, with every existing rules
+  suite and `ofs_sim_cli match` self-play unchanged;
+- `ofs_sim_cli referee` judging a solo session log again, rewinds included;
+- `python tools/play_practice.py`: through the harness it opens the menu and each row, watches
+  all 36 shots to the summary, takes three as the player, steps through the nine pro shots,
+  watches some of a computer 147, and plays a solo frame with a foul, an in-off, a nomination,
+  retake, undo and redo to the final black, then checks the session log both ways;
+- every screen in the design's section 12 screenshotted at 2868x1320 with safe areas.
+
+**KaiC's play checklist**
+1. Home shows Play, Practice, Free table, Settings. Practice shows four rows; Back from each
+   thing returns to the menu.
+2. O'Sullivan's 147: watch from shot 1 to the summary without touching. Does any shot look
+   unlike the film?
+3. Shot 4 (the black, screwed back towards the cushion): the strip says low, and the white
+   comes back.
+4. Shot 14 (the black, stunned into the reds): the reds open, and the cut to shot 15 is clean.
+5. Shot 30 (the black with screw and right side, two cushions): the white finishes in baulk
+   for the yellow.
+6. Pause in the middle, step back two shots, forward one, resume.
+7. Are the dots readable on the phone, and do they hide anything you need?
+8. Your shot at shot 1 (the long red): play it. The line says potted or missed and how far
+   your white is from his. Then Again, Show me, Next.
+9. Pro shots, Selby's blue: the ring, your attempt, Show me.
+10. Watch a 147: the strip and the dots on each stroke, no dimmed spin ball or power bar.
+11. Solo frame, Open table: pot a red, name a colour, pot it. It is re-spotted and the break
+    counts.
+12. Miss on purpose: the break goes to 0 and a red is on again.
+13. Go in-off: the foul is called and the white is yours to place in the D.
+14. Retake after that foul: score, break and ball on are as they were. Undo twice, redo once.
+15. Finish a frame (rewind as much as you like): the summary shows points and highest break.
+16. Solo frame, Full rack: break off.
+
+## Contracts (one commit on `dev`, before any agent)
+
+- The Godot path fix lying uncommitted (`D:\Tools` to `D:\Apps\Dev` in CLAUDE.md,
+  `game/textures/README.md`, `scripts/godot_tools.py`): worktrees need it to find Godot.
+- Spec 11.1 and 12.1 brought into line with the design; CLAUDE.md's layout rows for the new
+  folders.
+- **Core:** the solo setting on `MatchConfig` and `FrameState`, serialised, off by default,
+  doing nothing yet.
+- **Binding:** `OfsMatch` solo in `start`'s config, `save_frame()` and `restore_frame(id)`
+  declared and bound, refusing for now.
+- **Data shapes:** `core/data/breaks/<name>.json` (title, player, event, year, shots of
+  `position`, `ball`, `hint`); `measured.stop`, `measured.pocket` and `measured.loose` in a
+  position fixture; `docs/calibration/films/osullivan_1997/` with the shot file's shape,
+  `index.json` (strike times, framings, cutaways) and `named.json` (the edit's labels);
+  `scripts/sync_data.py` copying `breaks/`; a sample break made of three of the nine filmed
+  shots for the game's tests.
+- **Game skeletons** with fixed names, signals and node paths in `main.tscn`: `ShotStrip`,
+  `TipWords`, `PathDots` (dots and the stop ring), `FilmBreak` (loader), `FilmedShots` (the
+  watch and play sequence), `PracticeMenu`, the solo start choice and summary, the scoreboard's
+  solo form.
+- **Log events** in `core/data/log_schema.json` and `docs/log-schema.md` (below), and the
+  harness command names in `docs/harness.md`.
+
+## Names the pieces agree on
+
+**Core and binding**
+- `ofs::rules::MatchConfig::solo` and `FrameState::solo` (bool, false by default). JSON key `solo`,
+  written only when true, as `miss_streak` is written only above 0.
+- `OfsMatch.start(config, match_id)` reads `config.solo` (bool). A solo match is one frame, player 0
+  only; `config.layout` (a name from `exhibitions()`) starts it from that open table, absent from
+  the rack. `frame()` in solo carries `solo: true`, the points in `scores[0]`, `break_points`, and
+  `highest_break`.
+- `OfsMatch.save_frame() -> int` (an id from 1, -1 refused) and `restore_frame(id) -> Dictionary`
+  (`{"ok": true, "frame": ...}` or a refusal as every other call gives).
+
+**Data**
+- A break: `core/data/breaks/<name>.json`, synced to `res://data/breaks/`: `title`, `player`,
+  `opponent`, `event`, `year`, `shots` of `{"position", "ball", "hint"}`.
+- A filmed position fixture's `measured` may hold `stop` (`{"r": [x, y], "t_s": seconds from the
+  first ball contact}`: where the film's cue ball came to rest), `pocket` (the pocket's name) and
+  `loose` (`{"why": "...", "stop_off_m": 0.21}`: off the standard of the design's 7.2, kept).
+- The film's own files: `docs/calibration/films/osullivan_1997/README.md`.
+
+**Game** (GDScript classes; each is built by one agent and wired by `main.gd`'s owner)
+- `TipWords` (static): `height(tip_y, miscue_limit) -> String`, `side(tip_x, miscue_limit) ->
+  String`, `describe(tip: Vector2, miscue_limit) -> String` ("low · a touch of left"; "centre"
+  when both are centre).
+- `ShotStrip` (Control): `show_shot(info: Dictionary)` with keys `number`, `of`, `ball`, `hint`,
+  `tip` (Vector2, as a fraction of the miscue limit), `pace` (0 to 1), `reveal` (false hides the
+  tip dot, the words and the pace and shows the hint), `break_points` (-1 hides it), `result`
+  (the line after an attempt, "" for none); `set_controls(names: PackedStringArray)` choosing
+  which buttons show, from `back`, `pause`, `resume`, `forward`, `your_shot`, `watch`, `again`,
+  `show_me`, `next`, `close`; signal `pressed(control: String)`.
+- `PathDots` (Node3D): `show_path(points: PackedVector2Array, potted: PackedVector2Array)` in
+  core coordinates (the cue ball's path and the potted ball's), `show_ring(at: Vector2)`,
+  `clear()`.
+- `FilmBreak` (RefCounted): `static load_break(path) -> Dictionary` (`{"set", "title", "player",
+  "event", "year", "shots": [...]}` or `{"error"}`), `static from_practice(shots) -> Dictionary`
+  (the nine as a set named `pro_shots`), `static points(ball) -> int`.
+- `FilmedShots` (Node): the sequence, with no table of its own. `open(set, at, watching)`,
+  `press(control)`, `shot_finished(result: Dictionary)`, `state() -> Dictionary`; signals
+  `set_up(shot, how)` (put this position on the table), `play(shot)` (the cue show, then the
+  filmed strike), `strip_changed(info)`, `marks_changed(marks)`, `summary(info)`, `closed(why)`.
+- Screens: `PracticeMenu` (`chosen(row)`, `back`), `ProShotsList` (`chosen(index)`, `back`),
+  `SoloSetup` (`chosen(start)`, `back`), `SoloSummary` (`again`, `back`); `ExhibitionSummary`
+  serves a break's summary too.
+
+**Harness commands** (`docs/harness.md`): `open_practice`, `practice_row`, `film_state`,
+`film_press`, `film_shot` (the player's strike at the shot in hand), `start_solo`, `solo_shot`,
+`solo_rewind`, `solo_state`.
+
+## The solo frame, exactly
+
+What the engine does with `solo` true (the design's section 8). The builder and the tests' writer
+both work from this list; anything it does not name is as in a match.
+
+1. `valid_config`: solo needs `best_of` 1. `start_match` racks frame 1 with player 0 to break and
+   `frame.solo` true. The striker is 0 for the whole frame; `scores[1]` and `stats[1]` stay zero.
+2. A stroke that scores: as in a match (`scores[0]`, `break_points`, `stats[0]`, the ball on).
+3. A stroke that neither scores nor fouls: `break_points` 0, `stats[0].highest_break` kept, the
+   striker still 0, and the ball on what an incoming player's would be (a red while reds remain,
+   else the lowest colour).
+4. A foul: called and logged as in a match, with its penalty value in `last_penalty`, but no score
+   changes. `break_points` 0. Nothing is pending afterwards: no choice, no free ball, no FOUL AND A
+   MISS (`last_miss` false; `miss_run`, `miss_streak`, `miss_warned` stay 0), no `original`.
+   Colours are re-spotted and reds stay down as the rules say. After an in-off or the cue ball
+   leaving the bed it is in hand in the D, as in a match.
+5. The frame ends only when the black is potted legally with no other ball left: `over`, `winner`
+   0, `end_reason` `black`. A foul or a miss on the final black does not end it (the black is
+   re-spotted if it went down).
+6. Never: the re-spotted black, the stalemate offer (`quiet_strokes` is not counted), the three
+   miss warning or award.
+7. `decide`: every kind is refused in a solo frame (there is nothing pending, and a frame alone
+   is neither claimed nor conceded).
+8. JSON: `solo` is written only when true, in the config and the frame, and read when present, so
+   every existing fixture, hash and logged line is unchanged. `frame_view_json` in solo also
+   carries `highest_break` (`stats[0].highest_break`, counting the break in progress).
+9. Logs: `match.started`'s config carries `solo`; `rules.decision` lines are as in a match, so
+   `ofs_sim_cli referee` judges a solo session again. A session with rewinds repeats stroke
+   numbers; the referee tool takes each decision from the frame logged with it.
+
+## Stage builds for KaiC's phone
+
+Each through `python scripts/mac.py phone`, once the Mac has what the project needs:
+1. after wave 2: the Practice menu, Pro shots on the new screen, Watch a 147 with the strip and
+   dots (O'Sullivan's 147 and Solo frame not yet there);
+2. after wave 3: O'Sullivan's 147 and the solo frame;
+3. after the fix round: the build the checklist is for.
+
+## Waves
+
+No file appears in two rows of a wave. `main.gd` and `harness.gd` have one owner per wave.
+
+### Wave 1
+| Agent | Builds | Owns | Tests (source) |
+| --- | --- | --- | --- |
+| tracker | `tools/film/track.py`: camera fit per framing, ball finder, cue-ball track, overlay pictures; the break's `index.json`; shots 1 to 3 measured as the proof | `tools/film/track.py`, `tools/test_track.py`, `films/osullivan_1997/index.json`, `shot_01..03.json` | synthetic frames with known ball places; the three shots' cushion touches a radius off the nose |
+| labels | the edit's 36 strips read into `named.json` | `films/osullivan_1997/named.json` | 36 entries, balls in break order |
+| fit tools | `fitshot.py`: required pot, the stop scored, start-and-finish fits, the named labels, least spin; `write_break.py`; `stop` added to the nine fixtures with their strikes unchanged | `tools/film/fitshot.py`, `fit_tables.py`, `write_fixtures.py`, `write_break.py`, `tools/test_film_fit.py`, the nine `film_*` and `selby_blue` fixtures | the nine refit to the same strikes; a start-and-finish fit of Selby's blue lands within 15 cm |
+| break test | calibration test over `os97_*` and the break file's checks | `core/tests/calibration/test_c15_filmed_break.cpp`, `core/tests/test_break_file.cpp` | design 7.2, 7.3; written without sight of the fit tools |
+| solo rules | the solo setting in the engine, serialisation, rules log lines, `ofs_sim_cli referee`, and `ofs_sim_cli match --solo` (the stand-in alone, every stroke checked) | `core/include/ofs/rules/*`, `core/src/rules/*`, `tools/sim_cli/referee.cpp`, `tools/sim_cli/match.cpp`, `tools/test_sim_cli_match.py`, `docs/rules/README.md` | existing suites unchanged; 50 solo frames clean |
+| solo tests | unit tests of each solo difference | `core/tests/rules_unit/test_solo_*.cpp` | design section 8; written without sight of the engine change |
+| binding | solo through `OfsMatch`, frame save and restore | `gdext/src/ofs_match.*`, `game/tests/test_solo_binding.gd` | save, play, restore gives the same frame and balls |
+| strip and marks | `ShotStrip`, `TipWords`, `PathDots` with the ring, a preview scene | their new scripts, `game/scenes/dev/strip_preview.tscn`, `game/tests/test_shot_strip.gd`, `test_path_dots.gd` | words for known strikes; dots lie on the predicted path |
+| screens | `PracticeMenu`, the pro shots list, the solo start choice and summary, the break's summary, the pause menu and scoreboard in solo form (all added beside what is there, so `main.gd` still runs) | `exhibition_summary.gd`, `pause_menu.gd`, `scoreboard.gd`, the new screen scripts, `screens_preview.gd`, `test_practice_screens.gd`, `test_match_hud.gd` | each screen's buttons and signals |
+| filmed shots | `FilmBreak` and `FilmedShots`: load, watch sequence, pause and step, your shot, the result | their scripts, `game/tests/test_film_break.gd`, `test_filmed_shots.gd` | the sample break stepped through with a fake table |
+
+### Wave 2
+| Agent | Builds | Owns | Tests |
+| --- | --- | --- | --- |
+| measure 4-12, 13-20, 21-28, 29-36 (four agents) | each shot measured with the tracker and checked against overlay pictures | their `shot_<nn>.json` | cushion-touch check per shot; every overlay looked at |
+| solo flow | `MatchController` in solo: no opponent, a frame saved before each stroke, rewind, the end | `match_controller.gd`, `tests/support/fake_match_engine.gd`, `test_match_controller_solo.gd` | a frame with foul, in-off and rewinds on the real binding |
+| main, part 1 | Home's four entries, the menu, filmed shots (the cue show outside a match, strip, dots, ring, cameras), pro shots, Watch a 147's strip and dots, the free table's bar without Practice, their harness commands | `main.gd`, `main.tscn`, `harness.gd`, `home_screen.gd`, `free_table_bar.gd`, `shot_cycle.gd`, `docs/harness.md`, `tools/harness_client.py`, `test_screens.gd`, `test_free_table_bar.gd`, `test_practice.gd`, `test_practice_main.gd`, `practice_strip.gd` (removed) | the whole flows through the harness |
+
+### Wave 3
+| Agent | Builds | Owns | Tests |
+| --- | --- | --- | --- |
+| fit | all 36 fitted; the `os97_*` fixtures; the break file with our hints; the 1997 cloth and loose shots written up | `core/tests/fixtures/positions/os97_*.json`, `core/data/breaks/osullivan_1997.json`, `docs/calibration/targets.md` | the break test green |
+| main, part 2 | the solo frame on screen: start choice, play, rewind with the free table's history, summary, its harness commands; `tools/play_practice.py` | `main.gd`, `harness.gd`, `free_table.gd`, `docs/harness.md`, `tools/play_practice.py`, `test_solo_main.gd` | the gate's `play_practice.py` run |
+
+## Logging
+
+| Event | Fields | When |
+| --- | --- | --- |
+| `practice.opened` | `row` | a row of the Practice menu is chosen |
+| `film.opened` | `set`, `shots`, `at` | a break or the pro shots open |
+| `film.closed` | `set`, `at`, `why` | left by Back, the summary, or an error |
+| `film.shot` | `set`, `n`, `position`, `how` (watch, show_me, yours) | a shot is set up |
+| `film.attempt` | `set`, `n`, `position`, `shot_id`, `potted`, `in_off`, `stop_m` | the player's shot has finished |
+| `film.control` | `set`, `n`, `control` | back, forward, pause, resume, your_shot, watch, again |
+| `film.error` | `set`, `n`, `position`, `why` | a shot cannot be loaded, or the simulator refuses its strike |
+| `solo.started` | `match_id`, `start`, `table` | a solo frame begins |
+| `solo.rewind` | `match_id`, `kind`, `from_stroke`, `to_stroke` | retake, undo or redo |
+| `solo.ended` | `match_id`, `points`, `highest_break`, `strokes`, `why` | the black is potted, Restart or Quit |
+
+`match.started` and `rules.configured` gain `solo`. Filmed strikes log as strokes do, with
+`strike_mode` `demo`.
+
+## Rounds that differ
+
+- **Two places it may stop for KaiC.** After wave 1, if the tracker cannot place balls to
+  about 1 cm on its three proof shots. After wave 3, only if a shot cannot pot its ball or
+  must hit a ball the film's did not.
+- **Film checks in the check round:** an agent measures six shots by hand, without the
+  tracker, and compares; another watches all 36 replays beside the broadcast.
+- **Rules review** is of the solo frame against the design's section 8, and of two-player
+  judging being untouched (the rule suites, `ofs_sim_cli match`, the opponent lane).
+- No TestFlight build.
+
+## Only the phone can prove
+
+The dots and the strip at the phone's size and under its safe areas; the menu rows and the
+strip's buttons under a thumb; the tempo of watching; any hitch when a break loads or a shot
+is set up; rewind in a solo frame feeling instant.
+
+## Ship
+
+The Windows build, and the phone through the Mac (`python scripts/mac.py phone`; the Mac
+muted, the phone on its Wi-Fi). The link server running so his session's logs reach the PC.
+
+## Log
+
+- 2026-12-03: design approved; this plan written.
