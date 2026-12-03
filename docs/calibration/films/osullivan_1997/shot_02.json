@@ -5,7 +5,15 @@
  "event": "World Championship 1997, first round",
  "ball": "black",
  "seen": "all",
- "named": null,
+ "named": {
+  "n": 2,
+  "ball": "black",
+  "height": "mid-high",
+  "side": "touch right",
+  "pace": 0.46,
+  "edit_time_s": 8.67,
+  "note": "Read at 8.67 s and again at 10.17 s. Pace bar x 386 to 462 (76 px), knob centre at x 421.3 (35.3 px in). Dot 0.18 R above the centre, 0.05 R right (R the picture's radius, 30.5 px)."
+ },
  "video_times": {
   "strike": 10.468,
   "strike_frame": 10.48,
@@ -193,10 +201,10 @@
    0.9289
   ],
   "pocket_name": "top left corner seen from baulk",
-  "heading_out_deg": 77.1,
+  "heading_out_deg": null,
   "line_of_centres_deg": 77.1,
   "object_ball_speed": null,
-  "note": "The pocket is the one its line points at (4.2 degrees off the pocket's middle); heading_out_deg is the line of centres at contact, the ball itself not followed (the black cannot be told from the shadows of moving balls); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "note": "The pocket is given by hand; the ball itself was not followed (what left its place, at 83.6 degrees and 2.21 m/s, was not on its way into the pocket given, so is not taken for the ball), so heading_out_deg is null and its line is the line of centres; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -1394,6 +1402,9 @@
   "confidence": {
    "sure": "Checked against the overlay pictures and the frames side by side. The black, lying where shot 1 left it 37 mm off the top cushion, into the top left corner; the cue ball onto the top cushion 0.07 s after the black, bending off it, onto the left cushion and up the table to rest. The two cushion touches map 0.3 mm and 2.8 mm short of one ball radius off the nose. The cue ball at rest repeats to 0.2 mm before the strike and 0.1 mm after; its start agrees with shot 1's stop within 2 mm, its stop with shot 3's start within 1 mm. The black is back on its spot (2 mm from it) before shot 3.",
    "rough": "The black is not followed (it cannot be told from the shadows of moving balls), so the pot is not timed and its line is the line of centres, 4 degrees off the pocket's middle: the cue ball is a streak up to the contact and the black is at the near cushion, where the cushion hides the lower part of a ball. The top cushion touch is one frame after the black: its place is where the lines in and out meet, not a timed crossing. after_contact is null for the same reason. The cue ball comes to rest behind the referee's head: last seen rolling slowly 4.57 s after the strike, 1 cm short of where it lies when seen again at 5.81 s. Ten reds are placed by the lamp's reflection."
+  },
+  "object_ball": {
+   "pocket": "top left corner"
   }
  }
 }
