@@ -297,3 +297,11 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   (0.9114, -0.0389), runs 0.41 m to (0.522, -0.1726). Shots 23 and 27 are struck inside
   cutaways about 0.7 s and 1.56 s after their `strike_s`. The index calls 27's cutaway a low
   camera at the baulk end; it is behind the top cushion by the top right corner.
+- For the fit, from shots 4 to 12: the blacks off the spot (4, 6, 8, 10, 12) drop on our table
+  when they leave at 69.7 to 72.4 degrees; the film's ran at 70.6 (4, by hand), 71.3, 70.9,
+  70.5 and 71.4 (12, by hand): aim at the measured run. In 4 and 12 the file's own
+  `heading_out` is wrong (line of centres 6 degrees off; the white followed as the black) and
+  the hand values are in `confidence`. Shot 11: the white kisses the red at the pack's corner,
+  (1.0883, 0.0263), and is turned into the foot red, (1.1724, -0.0074), which is the one
+  potted; the file names the wrong red until the tracker honours `hand.object_ball.near` in a
+  shot seen whole. Shots 5 and 9 are struck about 0.94 s and 0.74 s after their `strike_s`.
