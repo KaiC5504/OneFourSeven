@@ -327,3 +327,18 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   extension 292 s, iOS extension 543 s, export 17 s, the rest 28 s; 880 s in all, cold). It has
   the Practice menu, Pro shots, Watch a 147 and the solo frame; O'Sullivan's 147 is a dimmed row
   until the fit lands. Tracker worktree and branch removed.
+- 2026-12-04, wave 3's fit merged (7ac7481): all 36 `os97_*` fixtures, the break file with our
+  own hints, `fit_report.md`. Every shot pots its ball in the film's pocket and meets exactly
+  the film's balls; 35 meet the cushions and stop within 4 cm (median 1.0 cm); shot 24 is
+  `loose` (15.8 cm: the film's white leaves a red 36 to 38 degrees off its line, ours at most
+  33). No ball moved, the table not refitted; the nine pro shots refitted byte-identical. The
+  fit takes the top cushion in shot 13 against the shot file's note (the check round decides).
+  Recorded, not applied: the 1997 cloth reads 0.0086 rolling resistance on 18 last legs
+  (ours 0.009); our white reaches the first ball at 0.99 of the film's speed at the median,
+  shot 4's screw back the exception at 1.49. Quick gate green after one missing numpy skip
+  (87cb955); `tools/play_practice.py` watched shots 1 to 36 to the 147 summary in the real
+  game, took 1, 18 and 36 as the player, and the referee agreed on 739 decisions.
+- Check round started on 87cb955: six shots by hand (2, 13, 14, 24, 32, 35), all 36 replays
+  beside the broadcast, the solo frame's rules and two-player judging against c636616, the
+  screens. For the fix round already: the film folder's README and the positions README do not
+  describe `fit.json`, `fit_hand.json` or the os97 fixtures; `targets.md` still titles C1-C14.
