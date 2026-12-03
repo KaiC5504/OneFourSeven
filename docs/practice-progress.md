@@ -135,6 +135,17 @@ record.
   `PracticeMenu.set_row_enabled(row, enabled, note)`, rows `pro_shots`, `break`, `watch_147`,
   `solo`.
 
+**The solo frame in `MatchController`, as built** (what wave 3's wiring uses)
+- `start({"solo": true, "start": "rack" | "open", "layout", "seed"})`; `is_solo()`,
+  `solo_state()`; `restart()` (the pause menu's Restart and the summary's Again: same start and
+  table; going through `main._start_match` would log a quit); `abandon()` logs the quit.
+- `retake()`, `undo()`, `redo()` return the `ShotSetup` snapshot of the stroke to play next, `{}`
+  when refused (`can_retake()`, `can_undo()`, `can_redo()`); `shot_started(shot_id, setup)` takes
+  `setup.snapshot()` as the free table's does. Signals `history_changed(can_undo, can_redo,
+  can_retake)` and `solo_ended(summary)` (`points`, `highest_break`, `pots`, `pot_attempts`,
+  `strokes`); `table_changed` gains the reasons `retake`, `undo`, `redo`. After a rewind a colour
+  is named again and a ball in hand is placed again.
+
 **Harness commands** (`docs/harness.md`): `open_practice`, `practice_row`, `film_state`,
 `film_press`, `film_shot` (the player's strike at the shot in hand), `start_solo`, `solo_shot`,
 `solo_rewind`, `solo_state`.

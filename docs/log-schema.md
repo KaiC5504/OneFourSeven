@@ -188,7 +188,7 @@ New subsystems: `input`, `ui`, `audio`, `settings`, `freetable`. A played shot l
 | `film.error` | error | a filmed shot could not be loaded, or the simulator refused its strike | `set`, `n`, `position`, `why` |
 | `solo.started` | info | a solo frame began | `match_id`, `start` (`rack`, `open`), `table` (the open table's name in `exhibitions.json`) |
 | `solo.rewind` | info | retake, undo or redo in a solo frame put a saved frame back | `match_id`, `kind` (`retake`, `undo`, `redo`), `from_stroke`, `to_stroke` (strokes played in the frame before and after) |
-| `solo.ended` | info | the solo frame ended | `match_id`, `points`, `highest_break`, `strokes`, `why` (`cleared`, `restart`, `quit`) |
+| `solo.ended` | info | the solo frame ended | `match_id`, `points`, `highest_break`, `strokes`, `why` (`black`, `restart`, `quit`) |
 
 `match.started` and `rules.configured` also carry `solo` (true in a solo frame). A filmed strike
 logs as any stroke does, with `strike_mode` `demo`.
