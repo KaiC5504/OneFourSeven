@@ -157,14 +157,14 @@
  "object_ball": {
   "ball": "red",
   "r": [
-   1.0883,
-   0.0263
+   1.1724,
+   -0.0074
   ],
   "cue_ball_at_contact": [
-   1.1387,
-   0.0444
+   1.1406,
+   0.0343
   ],
-  "cut_deg": 90.0,
+  "cut_deg": 31.7,
   "aim_heading_deg": -70.34,
   "potted": true,
   "pocket": [
@@ -172,10 +172,10 @@
    -0.9289
   ],
   "pocket_name": "top right corner seen from baulk",
-  "heading_out_deg": -53.2,
-  "line_of_centres_deg": -160.3,
-  "object_ball_speed": 0.67,
-  "note": "The pocket is the one its line points at (0.8 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 44 frames, to (1.75, -0.86); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "heading_out_deg": -55.7,
+  "line_of_centres_deg": -52.7,
+  "object_ball_speed": 0.78,
+  "note": "The object ball is given by hand (hand.object_ball); the cue ball met the red at (1.0883, 0.0263) first, and aim_heading_deg is its heading off the cue. The pocket is given by hand; heading_out_deg is from the ball's own blurred track over 44 frames, to (1.75, -0.86); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -897,17 +897,18 @@
   },
   {
    "kind": "ball",
-   "t": 0.57,
+   "t": 0.375,
    "r": [
-    1.1512,
-    -0.0128
+    1.1406,
+    0.0343
    ],
    "with": "red",
    "ball_at": [
     1.1724,
     -0.0074
    ],
-   "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"
+   "heading_in_deg": -84.4,
+   "note": "no change of direction seen: where the track first comes to touch the object ball (given by hand), good to a frame"
   },
   {
    "kind": "pot",
@@ -937,25 +938,8 @@
   "frames": 8,
   "note": "speed: over the last frames before the first ball; off_the_cue: over the first frames after the strike"
  },
- "after_contact": {
-  "speed": 0.25,
-  "heading_deg": -80.0,
-  "over_s": 0.094,
-  "note": "from the place of contact to the last point within 0.12 s of it"
- },
+ "after_contact": null,
  "moved": [
-  {
-   "ball": "red",
-   "from": [
-    1.1724,
-    -0.0074
-   ],
-   "to": [
-    1.088,
-    0.0267
-   ],
-   "by_m": 0.0911
-  },
   {
    "ball": "red",
    "from": [
@@ -1040,29 +1024,16 @@
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side, and close up at every frame of the contact. The layout: every outline sits on its ball's lit edge; ten reds, the six colours and the cue ball (the cue ball within 1 mm of shot 10's stop); the black given by hand. The shot: the cue ball runs 0.45 m from the pack's left into the gap between the red at the pack's lower corner on the left, (1.0883, 0.0263), and the red at the pack's foot, (1.1724, -0.0074). At 92.72 s it touches the corner red, at 92.76 s the foot red is already moving: the cue ball kisses the corner red (which stays where it was, within 0.4 mm) and is turned into the foot red, which runs into the top right corner (its own track over 44 frames heads -53.2 degrees, 0.8 degrees off the pocket's middle). The red POTTED IS THE FOOT RED (1.1724, -0.0074), not the corner red this file's object_ball names. The cue ball then rolls slowly 0.55 m towards the right cushion and stops 0.35 m short of it; no cushion. The cue ball at rest repeats to under 1 mm before the strike and after.",
-  "rough": "This file cannot say what happened: in a shot seen whole the tracker takes the first ball met as the object ball, and hand.object_ball's `near` (given here as the foot red) is read only when the strike is unseen. So object_ball (the corner red, a 90 degree cut, line of centres -160 degrees), its `potted` and the first `moved` entry (\"the foot red moved to the corner red's place\") are wrong; the second ball event (the foot red at t 0.57) is placed where the cue ball lies inside that red, and the true time is about t 0.37 to 0.41 (the red moving at 92.76 s). The corner red and the foot red are both placed by the lamp's reflection or a partial outline in the pack (about 3 mm), so the kiss itself is within that error; that a red deeper in the pack, (0.9958, -0.0261), moved 5 cm along the line from the corner red through (1.0415, -0.0004) says the kiss was real. The cue ball after the contact is a blur of white and red for 0.3 s (streak points, 1 to 2 cm). Near the stop the player's hand and body pass over the cue ball from 95.84 to 96.16 s while it creeps its last 1.5 cm: the tracker took his shirt for it at 95.92 s; that point is replaced by hand (the lit top edge and right side between his fingers, about 3 mm), the others have no point. Seven reds in the pack are placed by the lamp's reflection."
+  "sure": "Checked against the overlay pictures and the frames side by side, and close up at every frame of the contact. The layout: every outline sits on its ball's lit edge; ten reds, the six colours and the cue ball (the cue ball within 1 mm of shot 10's stop); the black given by hand. The shot: the cue ball runs 0.46 m from the pack's left into the gap between the red at the pack's lower corner on the left, (1.0883, 0.0263), and the red at the pack's foot, (1.1724, -0.0074). At 92.72 s it touches the corner red, at 92.76 s the foot red is already moving: the cue ball kisses the corner red (which stays where it was, within 0.4 mm) and is turned into the foot red, which runs into the top right corner (its own track over 44 frames heads -55.7 degrees). The foot red is named as the object ball by hand (hand.object_ball); the corner red stays the first ball event. The cue ball then rolls slowly 0.55 m towards the right cushion and stops 0.35 m short of it; no cushion. The cue ball at rest repeats to under 1 mm before the strike and after.",
+  "rough": "The two contacts are 0.02 s apart: the foot red's (t 0.375) is where the track first comes within touching of it, good to a frame, and the cut on it (31.7 degrees, line of centres -52.7) is from a streak. The corner red and the foot red are both placed by the lamp's reflection or a partial outline in the pack (about 3 mm), so the kiss itself is within that error; that a red deeper in the pack, (0.9958, -0.0261), moved 5 cm along the line from the corner red through (1.0415, -0.0004) says the kiss was real (the pink moved about 5 mm too, under the tracker's threshold). The cue ball after the contact is a blur of white and red for 0.3 s (streak points, 1 to 2 cm). Near the stop the player's hand and body pass over the cue ball from 95.84 to 96.16 s while it creeps its last 1.5 cm: the tracker took his shirt for it at 95.92 s; that point is replaced by hand (the lit top edge and right side between his fingers, about 3 mm), the others have no point. Seven reds in the pack are placed by the lamp's reflection."
  },
  "cannon": {
-  "reaches": "red at (1.1724, -0.0074), 0.57 s after the strike",
+  "reaches": "red at (1.1724, -0.0074), 0.375 s after the strike",
   "cue_ball_finish": [
    1.2812,
    -0.5093
   ],
-  "moved": [
-   {
-    "ball": "red",
-    "from": [
-     1.1724,
-     -0.0074
-    ],
-    "to": [
-     1.088,
-     0.0267
-    ],
-    "by_m": 0.0911
-   }
-  ]
+  "moved": []
  },
  "warnings": [
   "cue ball not seen in 8 frames of the run: 95.84 to 95.88, 95.96 to 96.16 s"
@@ -1095,8 +1066,8 @@
    "pocket": "top right corner"
   },
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side, and close up at every frame of the contact. The layout: every outline sits on its ball's lit edge; ten reds, the six colours and the cue ball (the cue ball within 1 mm of shot 10's stop); the black given by hand. The shot: the cue ball runs 0.45 m from the pack's left into the gap between the red at the pack's lower corner on the left, (1.0883, 0.0263), and the red at the pack's foot, (1.1724, -0.0074). At 92.72 s it touches the corner red, at 92.76 s the foot red is already moving: the cue ball kisses the corner red (which stays where it was, within 0.4 mm) and is turned into the foot red, which runs into the top right corner (its own track over 44 frames heads -53.2 degrees, 0.8 degrees off the pocket's middle). The red POTTED IS THE FOOT RED (1.1724, -0.0074), not the corner red this file's object_ball names. The cue ball then rolls slowly 0.55 m towards the right cushion and stops 0.35 m short of it; no cushion. The cue ball at rest repeats to under 1 mm before the strike and after.",
-   "rough": "This file cannot say what happened: in a shot seen whole the tracker takes the first ball met as the object ball, and hand.object_ball's `near` (given here as the foot red) is read only when the strike is unseen. So object_ball (the corner red, a 90 degree cut, line of centres -160 degrees), its `potted` and the first `moved` entry (\"the foot red moved to the corner red's place\") are wrong; the second ball event (the foot red at t 0.57) is placed where the cue ball lies inside that red, and the true time is about t 0.37 to 0.41 (the red moving at 92.76 s). The corner red and the foot red are both placed by the lamp's reflection or a partial outline in the pack (about 3 mm), so the kiss itself is within that error; that a red deeper in the pack, (0.9958, -0.0261), moved 5 cm along the line from the corner red through (1.0415, -0.0004) says the kiss was real. The cue ball after the contact is a blur of white and red for 0.3 s (streak points, 1 to 2 cm). Near the stop the player's hand and body pass over the cue ball from 95.84 to 96.16 s while it creeps its last 1.5 cm: the tracker took his shirt for it at 95.92 s; that point is replaced by hand (the lit top edge and right side between his fingers, about 3 mm), the others have no point. Seven reds in the pack are placed by the lamp's reflection."
+   "sure": "Checked against the overlay pictures and the frames side by side, and close up at every frame of the contact. The layout: every outline sits on its ball's lit edge; ten reds, the six colours and the cue ball (the cue ball within 1 mm of shot 10's stop); the black given by hand. The shot: the cue ball runs 0.46 m from the pack's left into the gap between the red at the pack's lower corner on the left, (1.0883, 0.0263), and the red at the pack's foot, (1.1724, -0.0074). At 92.72 s it touches the corner red, at 92.76 s the foot red is already moving: the cue ball kisses the corner red (which stays where it was, within 0.4 mm) and is turned into the foot red, which runs into the top right corner (its own track over 44 frames heads -55.7 degrees). The foot red is named as the object ball by hand (hand.object_ball); the corner red stays the first ball event. The cue ball then rolls slowly 0.55 m towards the right cushion and stops 0.35 m short of it; no cushion. The cue ball at rest repeats to under 1 mm before the strike and after.",
+   "rough": "The two contacts are 0.02 s apart: the foot red's (t 0.375) is where the track first comes within touching of it, good to a frame, and the cut on it (31.7 degrees, line of centres -52.7) is from a streak. The corner red and the foot red are both placed by the lamp's reflection or a partial outline in the pack (about 3 mm), so the kiss itself is within that error; that a red deeper in the pack, (0.9958, -0.0261), moved 5 cm along the line from the corner red through (1.0415, -0.0004) says the kiss was real (the pink moved about 5 mm too, under the tracker's threshold). The cue ball after the contact is a blur of white and red for 0.3 s (streak points, 1 to 2 cm). Near the stop the player's hand and body pass over the cue ball from 95.84 to 96.16 s while it creeps its last 1.5 cm: the tracker took his shirt for it at 95.92 s; that point is replaced by hand (the lit top edge and right side between his fingers, about 3 mm), the others have no point. Seven reds in the pack are placed by the lamp's reflection."
   }
  }
 }
