@@ -1,0 +1,696 @@
+{
+ "n": 27,
+ "player": "Ronnie O'Sullivan",
+ "opponent": "Mick Price",
+ "event": "World Championship 1997, first round",
+ "ball": "red",
+ "seen": "start, finish and part of the run",
+ "named": {
+  "n": 27,
+  "ball": "red",
+  "height": "mid-low",
+  "side": "touch left",
+  "pace": 0.43,
+  "edit_time_s": 232.2,
+  "note": "Read at 232.20 s and again at 233.70 s. Pace bar x 386 to 462 (76 px), knob centre at x 418.5 (32.5 px in). Dot 0.15 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it. At the first reading a broadcast caption box cross-fades behind the strip; the labels stay clear."
+ },
+ "video_times": {
+  "strike": 232.52,
+  "strike_frame": 232.52,
+  "stop": 237.24,
+  "all_at_rest": 237.4,
+  "framing": 1,
+  "cutaways": [
+   [
+    232.52,
+    235.0
+   ]
+  ],
+  "note": "Seconds into broadcast.mp4, 25 frames a second. The strike was not seen: strike is the earliest it can have been (the frame after the cue ball was last seen at rest), and the cue ball is first seen on its way at 235.0 s. Every time in this file counts from that earliest strike, so each is late by as long as the strike was after it."
+ },
+ "balls": [
+  {
+   "ball": "cue",
+   "r": [
+    0.3954,
+    0.3775
+   ]
+  },
+  {
+   "ball": "black",
+   "r": [
+    1.46,
+    0.0015
+   ]
+  },
+  {
+   "ball": "pink",
+   "r": [
+    0.7996,
+    -0.0082
+   ]
+  },
+  {
+   "ball": "blue",
+   "r": [
+    -0.0003,
+    -0.0044
+   ]
+  },
+  {
+   "ball": "brown",
+   "r": [
+    -1.0505,
+    -0.0089
+   ]
+  },
+  {
+   "ball": "green",
+   "r": [
+    -1.0484,
+    0.2895
+   ]
+  },
+  {
+   "ball": "yellow",
+   "r": [
+    -1.0503,
+    -0.293
+   ]
+  },
+  {
+   "ball": "red",
+   "r": [
+    0.5232,
+    -0.1725
+   ]
+  },
+  {
+   "ball": "red",
+   "r": [
+    0.9721,
+    -0.0728
+   ]
+  }
+ ],
+ "balls_note": "Found in 12 frames between 231.84 and 232.44 s; 2 reds. Within 12 mm of their spots: yellow 3 mm, brown 9 mm, green 3 mm, blue 4 mm, black 2 mm.",
+ "object_ball": {
+  "ball": "red",
+  "r": [
+   0.9721,
+   -0.0728
+  ],
+  "potted": true,
+  "pocket": [
+   1.8244,
+   -0.9289
+  ],
+  "pocket_name": "top right corner seen from baulk",
+  "note": "The cue ball's way to it was not seen from above: the object ball is the one ball gone from the table afterwards, its pocket given by hand."
+ },
+ "cue_path": [
+  {
+   "t": 0.0,
+   "r": [
+    0.3954,
+    0.3775
+   ]
+  },
+  {
+   "t": 2.48,
+   "r": [
+    1.066,
+    0.0921
+   ]
+  },
+  {
+   "t": 2.52,
+   "r": [
+    1.07,
+    0.0979
+   ]
+  },
+  {
+   "t": 2.56,
+   "r": [
+    1.0756,
+    0.1038
+   ]
+  },
+  {
+   "t": 2.6,
+   "r": [
+    1.083,
+    0.1094
+   ]
+  },
+  {
+   "t": 2.64,
+   "r": [
+    1.0854,
+    0.1148
+   ]
+  },
+  {
+   "t": 2.68,
+   "r": [
+    1.0917,
+    0.1202
+   ]
+  },
+  {
+   "t": 2.72,
+   "r": [
+    1.0981,
+    0.1257
+   ]
+  },
+  {
+   "t": 2.76,
+   "r": [
+    1.1006,
+    0.1307
+   ]
+  },
+  {
+   "t": 2.8,
+   "r": [
+    1.1063,
+    0.1357
+   ]
+  },
+  {
+   "t": 2.84,
+   "r": [
+    1.1126,
+    0.1409
+   ]
+  },
+  {
+   "t": 2.88,
+   "r": [
+    1.1158,
+    0.1458
+   ]
+  },
+  {
+   "t": 2.92,
+   "r": [
+    1.1228,
+    0.1508
+   ]
+  },
+  {
+   "t": 2.96,
+   "r": [
+    1.1278,
+    0.1555
+   ]
+  },
+  {
+   "t": 3.0,
+   "r": [
+    1.1311,
+    0.1602
+   ]
+  },
+  {
+   "t": 3.04,
+   "r": [
+    1.1351,
+    0.1645
+   ]
+  },
+  {
+   "t": 3.08,
+   "r": [
+    1.141,
+    0.169
+   ]
+  },
+  {
+   "t": 3.12,
+   "r": [
+    1.1444,
+    0.1736
+   ]
+  },
+  {
+   "t": 3.16,
+   "r": [
+    1.1499,
+    0.1778
+   ]
+  },
+  {
+   "t": 3.2,
+   "r": [
+    1.1551,
+    0.1818
+   ]
+  },
+  {
+   "t": 3.24,
+   "r": [
+    1.1577,
+    0.186
+   ]
+  },
+  {
+   "t": 3.28,
+   "r": [
+    1.1616,
+    0.1902
+   ]
+  },
+  {
+   "t": 3.32,
+   "r": [
+    1.1671,
+    0.194
+   ]
+  },
+  {
+   "t": 3.36,
+   "r": [
+    1.1705,
+    0.1981
+   ]
+  },
+  {
+   "t": 3.4,
+   "r": [
+    1.1728,
+    0.202
+   ]
+  },
+  {
+   "t": 3.44,
+   "r": [
+    1.177,
+    0.2058
+   ]
+  },
+  {
+   "t": 3.48,
+   "r": [
+    1.1822,
+    0.2093
+   ]
+  },
+  {
+   "t": 3.52,
+   "r": [
+    1.1854,
+    0.213
+   ]
+  },
+  {
+   "t": 3.56,
+   "r": [
+    1.1876,
+    0.2167
+   ]
+  },
+  {
+   "t": 3.6,
+   "r": [
+    1.1907,
+    0.22
+   ]
+  },
+  {
+   "t": 3.64,
+   "r": [
+    1.1951,
+    0.2232
+   ]
+  },
+  {
+   "t": 3.68,
+   "r": [
+    1.1985,
+    0.2265
+   ]
+  },
+  {
+   "t": 3.72,
+   "r": [
+    1.2008,
+    0.2294
+   ]
+  },
+  {
+   "t": 3.76,
+   "r": [
+    1.203,
+    0.2324
+   ]
+  },
+  {
+   "t": 3.8,
+   "r": [
+    1.207,
+    0.2353
+   ]
+  },
+  {
+   "t": 3.84,
+   "r": [
+    1.2115,
+    0.2381
+   ]
+  },
+  {
+   "t": 3.88,
+   "r": [
+    1.2129,
+    0.2407
+   ]
+  },
+  {
+   "t": 3.92,
+   "r": [
+    1.2148,
+    0.2431
+   ]
+  },
+  {
+   "t": 3.96,
+   "r": [
+    1.2175,
+    0.2457
+   ]
+  },
+  {
+   "t": 4.0,
+   "r": [
+    1.2204,
+    0.2481
+   ]
+  },
+  {
+   "t": 4.04,
+   "r": [
+    1.224,
+    0.2504
+   ]
+  },
+  {
+   "t": 4.08,
+   "r": [
+    1.2252,
+    0.2528
+   ]
+  },
+  {
+   "t": 4.12,
+   "r": [
+    1.2279,
+    0.2551
+   ]
+  },
+  {
+   "t": 4.16,
+   "r": [
+    1.2293,
+    0.2574
+   ]
+  },
+  {
+   "t": 4.2,
+   "r": [
+    1.2313,
+    0.2595
+   ]
+  },
+  {
+   "t": 4.24,
+   "r": [
+    1.2325,
+    0.2614
+   ]
+  },
+  {
+   "t": 4.28,
+   "r": [
+    1.2345,
+    0.2632
+   ]
+  },
+  {
+   "t": 4.32,
+   "r": [
+    1.2367,
+    0.265
+   ]
+  },
+  {
+   "t": 4.36,
+   "r": [
+    1.2378,
+    0.2668
+   ]
+  },
+  {
+   "t": 4.4,
+   "r": [
+    1.2388,
+    0.2685
+   ]
+  },
+  {
+   "t": 4.44,
+   "r": [
+    1.2402,
+    0.27
+   ]
+  },
+  {
+   "t": 4.48,
+   "r": [
+    1.2412,
+    0.2715
+   ]
+  },
+  {
+   "t": 4.52,
+   "r": [
+    1.2423,
+    0.2729
+   ]
+  },
+  {
+   "t": 4.56,
+   "r": [
+    1.2427,
+    0.2741
+   ]
+  },
+  {
+   "t": 4.6,
+   "r": [
+    1.2436,
+    0.2752
+   ]
+  },
+  {
+   "t": 4.64,
+   "r": [
+    1.2445,
+    0.2762
+   ]
+  },
+  {
+   "t": 4.68,
+   "r": [
+    1.2455,
+    0.277
+   ]
+  },
+  {
+   "t": 4.72,
+   "r": [
+    1.2459,
+    0.2779
+   ]
+  },
+  {
+   "t": 4.76,
+   "r": [
+    1.2464,
+    0.2788
+   ]
+  },
+  {
+   "t": 4.8,
+   "r": [
+    1.2463,
+    0.2792
+   ]
+  },
+  {
+   "t": 4.84,
+   "r": [
+    1.2466,
+    0.2796
+   ]
+  },
+  {
+   "t": 4.88,
+   "r": [
+    1.2467,
+    0.28
+   ]
+  },
+  {
+   "t": 4.92,
+   "r": [
+    1.2468,
+    0.2803
+   ]
+  },
+  {
+   "t": 4.96,
+   "r": [
+    1.2467,
+    0.2804
+   ]
+  },
+  {
+   "t": 5.0,
+   "r": [
+    1.2467,
+    0.2802
+   ]
+  },
+  {
+   "t": 5.04,
+   "r": [
+    1.2467,
+    0.2801
+   ]
+  },
+  {
+   "t": 5.08,
+   "r": [
+    1.2465,
+    0.2799
+   ]
+  },
+  {
+   "t": 5.12,
+   "r": [
+    1.2463,
+    0.2796
+   ]
+  }
+ ],
+ "cue_path_note": "The strike was not seen: t = 0 is the earliest it can have been (video_times), and the first point after the one at rest is where the cue ball is first seen on its way. Every other point is the centre of the ball's fitted outline.",
+ "events": [
+  {
+   "kind": "pot",
+   "t": null,
+   "r": [
+    1.8244,
+    -0.9289
+   ],
+   "with": "top right corner seen from baulk",
+   "ball": "red",
+   "note": "not seen from above"
+  },
+  {
+   "kind": "stop",
+   "t": 4.72,
+   "r": [
+    1.2467,
+    0.2801
+   ]
+  }
+ ],
+ "cue_speed_before": null,
+ "after_contact": null,
+ "moved": [],
+ "measuring_error_m": 0.01,
+ "calibration": {
+  "reference": "the framing's camera in index.json: the four cushion noses, the baulk line, the D and the colours on their spots, from the median of frames across the framing",
+  "model": "pinhole camera with one radial term; balls at 26.25 mm, cushion noses at 37 mm, the side cushions' dark lines at 18.5 mm, the baulk line and the D on the bed",
+  "lines_rms_m": {
+   "right": 0.0006,
+   "left": 0.0007,
+   "baulk": 0.0009,
+   "top": 0.0014,
+   "baulk line": 0.0009,
+   "D": 0.0022
+  },
+  "spot_residuals_m": {
+   "yellow": [
+    -0.0031,
+    -0.0014
+   ],
+   "green": [
+    -0.001,
+    -0.0024
+   ],
+   "brown": [
+    -0.0044,
+    -0.0086
+   ],
+   "blue": [
+    0.0004,
+    -0.0043
+   ],
+   "black": [
+    -0.0018,
+    0.0018
+   ]
+  },
+  "cushion_contact_check": [],
+  "at_rest": {
+   "cue_ball_before": {
+    "frames": 6,
+    "sd_m": [
+     9e-05,
+     1e-05
+    ],
+    "worst_m": [
+     0.00016,
+     2e-05
+    ]
+   },
+   "cue_ball_after": {
+    "frames": 11,
+    "sd_m": [
+     0.00026,
+     0.00072
+    ],
+    "worst_m": [
+     0.00072,
+     0.00198
+    ]
+   },
+   "other_balls_sd_m": [
+    0.00024,
+    3e-05
+   ],
+   "other_balls_worst_m": [
+    0.00125,
+    0.00034
+   ],
+   "note": "How far a ball at rest wanders from frame to frame, along the table and across it: the cue ball over the frames before the strike and after the stop, the other balls over the layout's frames (outline fits only)."
+  }
+ },
+ "confidence": {
+  "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge; two reds, the six colours (the black on its spot, 2 mm) and the cue ball, which agrees with shot 26's stop within 0.6 mm. The object ball is the red on the black side of the pink (0.9721, -0.0728), the one ball gone afterwards; its pocket is given by hand: the top right corner. The cutaway (a low camera behind the top cushion, near that corner) shows the cue ball strike that red and the red run towards the camera into the near corner (in the jaws at 234.84 s, then gone), and it is the only pocket the red can reach from where the cue ball came (about a 7 degree cut; the right middle would need 100 degrees). The cutaway shows the cue ball go on towards the black end and the left without meeting another ball or a cushion. Seen from above again from 235.00 s: the cue ball rolling slowly to rest 0.21 m from the black towards baulk and 0.28 m to its left, no cushion and no ball. The cue ball at rest repeats to 0.1 mm before the strike and 0.7 mm after.",
+  "rough": "The strike and the contact are in the cutaway, so the cue ball's way to the red, its speed and the cut are not measured, and every time in the file counts from 232.52 s, the earliest the strike can be. From the cutaway's own frames (a camera looking along the cue ball's path, so good only to two frames) the cue ball first moves at about 234.08 s and meets the red at about 234.24 s: the strike is about 1.56 s after t = 0. The first point seen from above is about 0.75 s after the contact. The layout is read from 0.6 s of frames (12), all the time between shot 26's stop and the cutaway."
+ },
+ "hand": {
+  "object_ball": {
+   "pocket": "top right corner"
+  },
+  "confidence": {
+   "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge; two reds, the six colours (the black on its spot, 2 mm) and the cue ball, which agrees with shot 26's stop within 0.6 mm. The object ball is the red on the black side of the pink (0.9721, -0.0728), the one ball gone afterwards; its pocket is given by hand: the top right corner. The cutaway (a low camera behind the top cushion, near that corner) shows the cue ball strike that red and the red run towards the camera into the near corner (in the jaws at 234.84 s, then gone), and it is the only pocket the red can reach from where the cue ball came (about a 7 degree cut; the right middle would need 100 degrees). The cutaway shows the cue ball go on towards the black end and the left without meeting another ball or a cushion. Seen from above again from 235.00 s: the cue ball rolling slowly to rest 0.21 m from the black towards baulk and 0.28 m to its left, no cushion and no ball. The cue ball at rest repeats to 0.1 mm before the strike and 0.7 mm after.",
+   "rough": "The strike and the contact are in the cutaway, so the cue ball's way to the red, its speed and the cut are not measured, and every time in the file counts from 232.52 s, the earliest the strike can be. From the cutaway's own frames (a camera looking along the cue ball's path, so good only to two frames) the cue ball first moves at about 234.08 s and meets the red at about 234.24 s: the strike is about 1.56 s after t = 0. The first point seen from above is about 0.75 s after the contact. The layout is read from 0.6 s of frames (12), all the time between shot 26's stop and the cutaway."
+  }
+ }
+}
