@@ -359,6 +359,51 @@ func test_a_stroke_after_an_undo_drops_the_redo_tail() -> void:
 	c.free()
 
 
+func test_no_rewind_while_a_stroke_is_in_play() -> void:
+	var c := _controller()
+	check(c.start({"solo": true, "start": "open", "seed": 5}), "starts")
+	_standin(c, {"n": 1})
+	_standin(c, {"n": 2})
+	c.undo()
+	check(c.can_retake() and c.can_undo() and c.can_redo(), "all three open between strokes")
+	var stroke := _standin_stroke(c)
+	if stroke.is_empty():
+		return
+	var state := c.match_state()
+	var frame := c.frame()
+	var balls := c.balls.duplicate(true)
+	var cue := c.cue_ball
+	c.shot_started(stroke["shot_id"], {"n": 3})
+	check_eq(c.strike_blocked(), "playing", "the stroke is in play")
+	check(not c.can_retake() and not c.can_undo() and not c.can_redo(), "none open while it is")
+	var solo := c.solo_state()
+	check_eq([solo["can_retake"], solo["can_undo"], solo["can_redo"]], [false, false, false], "solo_state says so")
+	_events.clear()
+	_mark_log()
+	for kind: String in ["retake", "undo", "redo"]:
+		check_eq(c.call(kind), {}, kind + " refused")
+		check_eq(c.refusal(), kind + ": a stroke is in play", "says why: " + c.refusal())
+	var refused: Array = _logged("match.refused").map(func(line: Dictionary) -> Array: return [line["kind"], line["why"]])
+	check_eq(refused, [["retake", "a stroke is in play"], ["undo", "a stroke is in play"], ["redo", "a stroke is in play"]],
+			"match.refused for each")
+	check_eq(_logged("solo.rewind"), [] as Array[Dictionary], "nothing put back")
+	check_eq(_names(), [] as Array[String], "no signal")
+	check_eq(c.match_state(), state, "the frame as it was struck")
+	check_eq(c.frame(), frame, "frame() as it was")
+	check_eq(c.balls, balls, "the balls")
+	check_eq(c.cue_ball, cue, "the cue ball")
+	check_eq([c.solo_state()["index"], c.solo_state()["size"]], [1, 3], "the history as it was")
+	check_eq(c.strike_blocked(), "playing", "still in play")
+	c.shot_finished(stroke["record"])
+	check_eq(c.frame().get("strokes"), 2, "judged from the frame it was struck from")
+	check(c.can_retake() and c.can_undo() and not c.can_redo(), "open again once it is judged, the redo tail gone")
+	check_eq(c.retake(), {"n": 3}, "its retake gives its setup")
+	check_eq(c.match_state(), state, "and the frame it was struck from")
+	_check_schema()
+	_check_no_opponent(c)
+	c.free()
+
+
 func test_the_frame_ends_at_the_final_black() -> void:
 	var c := _controller()
 	var ended: Array[Dictionary] = []
@@ -453,6 +498,64 @@ func test_restart_and_quit() -> void:
 			"ended by quit: %s" % [quit])
 	check_eq(c.undo(), {}, "nothing to undo")
 	check(c.refusal().contains("no solo frame"), "says why: " + c.refusal())
+	c.abandon()
+	check_eq(_logged("solo.ended").size(), 1, "left once")
+	_check_schema()
+	_check_no_opponent(c)
+	c.free()
+
+
+## main.gd drops a stroke still rolling, unjudged, before it calls restart() or abandon().
+func test_restart_and_quit_with_a_stroke_in_play() -> void:
+	var c := _controller()
+	check(c.start({"solo": true, "start": "open", "seed": 9}), "starts")
+	var first_id := c.match_id()
+	var table := str(c.solo_state()["table"])
+	var balls := c.balls.duplicate(true)
+	_standin(c, {})
+	_standin(c, {})
+	var frame := c.frame()
+	var stroke := _standin_stroke(c)
+	if stroke.is_empty():
+		return
+	c.shot_started(stroke["shot_id"], {"n": 3})
+	check_eq(c.strike_blocked(), "playing", "a third stroke in play")
+	_events.clear()
+	_mark_log()
+	check(c.restart(), "Restart")
+	check_eq(_logged("solo.ended"), [{"match_id": first_id, "points": _score(frame), "highest_break":
+			int(frame["highest_break"]), "strokes": 2, "why": "restart"}] as Array[Dictionary],
+			"solo.ended once, with the two strokes judged")
+	check(c.match_id() != first_id, "a new frame")
+	check_eq(c.solo_state()["table"], table, "the same table")
+	check_eq(c.balls, balls, "as it was set")
+	check_eq(c.frame().get("strokes"), 0, "no stroke played")
+	check(c.person_to_play() and c.strike_blocked() != "playing", "no stroke in play")
+	check_eq(c.nominated(), "", "nothing named")
+	check_eq([c.solo_state()["index"], c.solo_state()["size"]], [0, 1], "the history is new")
+	check(not c.can_undo() and not c.can_redo() and not c.can_retake(), "nothing to rewind")
+	check_eq(_names(), ["table_changed:frame", "frame_changed", "history_changed", "turn_started"], "start's signals")
+	check_eq(_logged("solo.started").size(), 1, "one frame started")
+	_standin(c, {"n": 1})
+	check_eq(c.frame().get("strokes"), 1, "its first stroke is stroke 1")
+	check_eq([c.solo_state()["index"], c.solo_state()["size"]], [1, 2], "after its start")
+
+	var id := c.match_id()
+	frame = c.frame()
+	stroke = _standin_stroke(c)
+	if stroke.is_empty():
+		return
+	c.shot_started(stroke["shot_id"], {})
+	_events.clear()
+	_mark_log()
+	c.abandon()
+	check_eq(_names(), ["table_changed:ended"], "Quit leaves it")
+	check(not c.is_active() and not c.is_solo(), "no solo frame")
+	check_eq(c.strike_blocked(), "inactive", "nothing in play")
+	check_eq(_logged("solo.ended"), [{"match_id": id, "points": _score(frame), "highest_break":
+			int(frame["highest_break"]), "strokes": 1, "why": "quit"}] as Array[Dictionary],
+			"solo.ended once, with the one stroke judged")
+	check(c.shot_finished(stroke["record"]).is_empty(), "the dropped stroke is not judged if it ends late")
 	c.abandon()
 	check_eq(_logged("solo.ended").size(), 1, "left once")
 	_check_schema()
@@ -638,6 +741,16 @@ func _play(c: MatchController, found: Dictionary, setup: Dictionary = {}) -> Dic
 ## The stand-in chooses the person's stroke, as the harness's autoplay would, and the controller
 ## plays it: the match as the stroke was struck.
 func _standin(c: MatchController, setup: Dictionary) -> Dictionary:
+	var stroke := _standin_stroke(c)
+	var struck := c.match_state()
+	if not stroke.is_empty():
+		_play(c, stroke, setup)
+	return struck
+
+
+## The stand-in's stroke for the person, its cue ball placed and its colour named, simulated but
+## not struck: {record, shot_id}, or {} after a failed check.
+func _standin_stroke(c: MatchController) -> Dictionary:
 	_shots += 1
 	var shot_id := "solo-test-%d" % _shots
 	var shot: Dictionary = c.engine.standin_shot(_shots, {"shot_id": shot_id})
@@ -649,12 +762,11 @@ func _standin(c: MatchController, setup: Dictionary) -> Dictionary:
 	var nominated := str(shot.get("nominated", ""))
 	if not nominated.is_empty():
 		check(c.nominate(nominated, "harness"), "its colour is named")
-	var struck := c.match_state()
 	var record := Physics.sim.simulate(c.balls, c.cue_ball, shot.get("strike", {}), _shots, _context(shot_id))
 	check(record != null, "simulated: " + Physics.sim.last_error())
-	if record != null:
-		_play(c, {"record": record, "shot_id": shot_id}, setup)
-	return struck
+	if record == null:
+		return {}
+	return {"record": record, "shot_id": shot_id}
 
 
 func _controller(engine: Object = null) -> MatchController:
