@@ -49,6 +49,8 @@ var _controls := HBoxContainer.new()
 var _buttons := {}
 var _shown_controls := PackedStringArray()
 var _line_muted := false
+## The line as given (TipWords' words in their own lower case); drawn with a capital.
+var _line_said := ""
 
 
 ## A plain white cue ball with one dot where the tip struck (KaiC: no red-dotted training ball).
@@ -273,7 +275,8 @@ func show_shot(info: Dictionary) -> void:
 	var line := result
 	if line.is_empty():
 		line = words if not words.is_empty() else _string(info, "hint")
-	_set_text(_line, line)
+	_line_said = line
+	_set_text(_line, _capital(line))
 	_fit_line()
 	_mute_line(result.is_empty() and words.is_empty())
 	_ball.show_tip(tip if tip is Vector2 else Vector2.ZERO, reveal and tip is Vector2)
@@ -329,10 +332,11 @@ func button(control: String) -> Button:
 	return _buttons.get(control)
 
 
-## What the strip shows now: title, line (the words, the hint or the result), tip_dot (whether the
-## dot is on the ball), tip, pace (-1 while hidden), break ("" while hidden), controls and dimmed.
+## What the strip shows now: title, line (the words as TipWords gives them, drawn with a capital;
+## the hint or the result), tip_dot (whether the dot is on the ball), tip, pace (-1 while hidden),
+## break ("" while hidden), controls and dimmed.
 func shown() -> Dictionary:
-	return {"title": _title.text, "line": _line.text, "tip_dot": _ball.dot, "tip": _ball.tip,
+	return {"title": _title.text, "line": _line_said, "tip_dot": _ball.dot, "tip": _ball.tip,
 			"pace": _pace_bar.pace if _pace_box.visible else -1.0,
 			"break": _break_value.text if _break_box.visible else "", "controls": shown_controls(),
 			"dimmed": dimmed_controls()}
@@ -344,7 +348,7 @@ static func title_for(number: int, of: int, ball: String) -> String:
 	if number > 0:
 		parts.append("%d of %d" % [number, of] if of > 0 else str(number))
 	if not ball.is_empty():
-		parts.append(ball.left(1).to_upper() + ball.substr(1))
+		parts.append(_capital(ball))
 	return TipWords.SEPARATOR.join(parts)
 
 
@@ -424,6 +428,10 @@ func _mute_line(muted: bool) -> void:
 		return
 	_line_muted = muted
 	_line.add_theme_color_override("font_color", SettingsPanel.MUTED if muted else SettingsPanel.TEXT)
+
+
+static func _capital(words: String) -> String:
+	return words.left(1).to_upper() + words.substr(1)
 
 
 static func _set_text(label: Label, words: String) -> void:

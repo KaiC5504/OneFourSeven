@@ -134,7 +134,7 @@ the smallest honest version.
 
 ```
  (o)  12 · Black                      PACE ▬▬▬▬▭▭▭        Break 49
-  •   low · a touch of left           ❙◀   ❚❚   ▶❙   Your shot    ‹ Back
+  •   Low · a touch of left           ❙◀   ❚❚   ▶❙   Your shot    ‹ Back
  ───────────────────────────────────────────────────────────────────
           our table, our balls, the white's path in dots
 ```
@@ -192,6 +192,8 @@ replaces the dimmed spin ball and power bar there.
 The tip is read from the strike's tip offset as a fraction of the miscue limit:
 - height: high, mid-high, centre, mid-low, low;
 - side: left, a touch of left, centre, a touch of right, right.
+
+The strip starts the line with a capital, as it does every line ("Low · a touch of left").
 
 Pace is the power bar's own scale (`PullControl.power_for_speed`), so the bar on the strip is
 where the player's power bar would stand. The band edges are the builder's; the same strike
