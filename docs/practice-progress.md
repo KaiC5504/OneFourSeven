@@ -406,3 +406,12 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   then the quick gate alone, `tools/play_practice.py`, the third phone build, the full gate and
   the ship steps. Worktrees still to remove: `agent-a12613f7b51c7ca95`, `agent-ae888d6d0e662d771`
   and the film fixer's once merged.
+- The film fixer stopped clean at 4bc8225 on `worktree-agent-adbaf91b6fc6b29b8` (local, not
+  merged; the last two commits are WIP). Refitted with the other balls' rests weighed: shot 1
+  (black 29.1 to 22.8 cm off the film's, white's stop 4.9), 11, 14 (worst ball 40.8 to 10.3,
+  the film's order 14, 10, 11, no spin on the spot, eight reds moved 2.2 to 3.0 mm), 22, and 24
+  (stop 15.8 to 13.9 cm, so inside the standard by the letter; it still meets the last red
+  nearly full where the film brushes it; the touching pair gained nothing, no ball moved).
+  Left there: C15 and the film and tracker tests on the refits, the nine earlier films refitted
+  byte-identical, shot 24's hint against its new strike, the numbers in `targets.md`'s filmed
+  break section, the before and after table, the WIP marks.
