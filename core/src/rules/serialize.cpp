@@ -311,6 +311,7 @@ bool read_frame(const json& j, const std::string& at, FrameState& out, std::stri
         return false;
     }
     if (j.contains("miss_streak") && !read_count(j, at, "miss_streak", 0, s.miss_streak, error)) return false;
+    if (j.contains("solo") && !read(j, at, "solo", s.solo, error)) return false;
     out = std::move(s);
     return true;
 }
@@ -321,6 +322,7 @@ bool read_config(const json& j, const std::string& at, MatchConfig& out, std::st
         !read_seed(j, at, c.seed, error) || !read_pair(j, at, "concede_any_time", c.concede_any_time, error)) {
         return false;
     }
+    if (j.contains("solo") && !read(j, at, "solo", c.solo, error)) return false;
     out = c;
     return true;
 }
@@ -386,6 +388,8 @@ nlohmann::json frame_json(const FrameState& s) {
     j["winner"] = s.winner;
     j["end_reason"] = end_reason_name(s.end_reason);
     j["restart"] = s.restart;
+    // Like miss_streak, only when set, so every two-player frame keeps its form and hash.
+    if (s.solo) j["solo"] = true;
     return j;
 }
 
@@ -449,10 +453,12 @@ nlohmann::json judgement_json(const Judgement& j) {
 nlohmann::json decision_json(const Decision& d) { return {{"kind", decision_name(d.kind)}, {"player", d.player}}; }
 
 nlohmann::json config_json(const MatchConfig& c) {
-    return {{"best_of", c.best_of},
-            {"first_breaker", c.first_breaker},
-            {"seed", std::to_string(c.seed)},
-            {"concede_any_time", pair_json(c.concede_any_time)}};
+    json j = {{"best_of", c.best_of},
+              {"first_breaker", c.first_breaker},
+              {"seed", std::to_string(c.seed)},
+              {"concede_any_time", pair_json(c.concede_any_time)}};
+    if (c.solo) j["solo"] = true;
+    return j;
 }
 
 nlohmann::json summary_json(const FrameSummary& s) {
@@ -497,6 +503,7 @@ nlohmann::json frame_view_json(const FrameState& s) {
                  {"nominations", std::move(names)},
                  {"options", std::move(offered)},
                  {"leader", leader}};
+    if (s.solo) j["highest_break"] = std::max(s.stats[0].highest_break, s.break_points);
     return j;
 }
 

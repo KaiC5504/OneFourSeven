@@ -34,7 +34,8 @@ void log_choice(const FrameState& before, Decision d, bool ok, const std::string
 // rules.cue_placed (info when ok, warn when refused): {context..., "player", "x", "y", "ok", "error"}.
 void log_cue_placed(const FrameState& s, Vec2 pos, bool ok, const std::string& error, const nlohmann::json& context);
 
-// match.started (info): {context..., "config", "breaker"}.
+// match.started (info): {context..., "config", "breaker"}, and "solo": true for a frame played
+// alone (its config says so too).
 void log_match_started(const MatchState& m, const nlohmann::json& context);
 // frame.started (info): {context..., "number", "breaker", "seed" (decimal string), "reracks"}.
 void log_frame_started(const MatchState& m, const nlohmann::json& context);

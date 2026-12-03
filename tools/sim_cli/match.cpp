@@ -1,7 +1,8 @@
 // sim_cli match: the stand-in against itself over whole matches, with every stroke and choice
 // checked against what a frame must keep true (spec 16.2, 21 M3). Match k of seed S is always the
 // same match and the frames are counted in match order, so a run and its summary are the same
-// whatever the thread count.
+// whatever the thread count. With --solo each match is one frame the stand-in plays alone, with
+// the game's retake, undo and redo now and then.
 
 #include <algorithm>
 #include <array>
@@ -48,6 +49,11 @@ constexpr int kDecisionKinds = static_cast<int>(DecisionKind::concede_match) + 1
 constexpr int kEndReasons = static_cast<int>(rules::EndReason::match_conceded) + 1;
 constexpr const char* kStrokeKinds[] = {"pot", "safety", "escape", "break"};
 constexpr int kStrokeKindCount = 4;
+constexpr const char* kRewindKinds[] = {"retake", "undo", "redo"};
+constexpr int kRewindKindCount = 3;
+// After a stroke of a solo frame, 1 in this many is retaken, and as many again are undone twice
+// and redone once.
+constexpr std::uint64_t kRewindOdds = 32;
 constexpr double kD = ofs::table::kBallDiameter;
 // Its own stream, so the stand-in's errors don't repeat the numbers that racked the frames.
 constexpr std::uint64_t kPlayStream = 0x6d617463685f706cULL;
@@ -113,6 +119,7 @@ struct FrameTally {
     std::array<int, kStrokeKindCount> kinds{};
     std::array<int, kStrokeKindCount> kinds_scored{};
     std::array<int, kStrokeKindCount> kinds_fouled{};
+    std::array<int, kRewindKindCount> rewinds{};
     rules::EndReason reason = rules::EndReason::none;
     double choose_us = 0.0;
     double choose_worst_us = 0.0;
@@ -154,6 +161,7 @@ struct Totals {
     std::array<long long, kStrokeKindCount> kinds{};
     std::array<long long, kStrokeKindCount> kinds_scored{};
     std::array<long long, kStrokeKindCount> kinds_fouled{};
+    std::array<long long, kRewindKindCount> rewinds{};
     std::array<long long, kEndReasons> ended{};
     double choose_us = 0.0;
     double choose_worst_us = 0.0;
@@ -179,6 +187,7 @@ struct Totals {
             kinds_scored[i] += f.kinds_scored[i];
             kinds_fouled[i] += f.kinds_fouled[i];
         }
+        for (std::size_t i = 0; i < rewinds.size(); ++i) rewinds[i] += f.rewinds[i];
         if (static_cast<std::size_t>(f.reason) < ended.size()) ++ended[static_cast<std::size_t>(f.reason)];
         choose_us += f.choose_us;
         choose_worst_us = std::max(choose_worst_us, f.choose_worst_us);
@@ -191,6 +200,7 @@ struct Run {
     std::uint64_t seed = 1;
     int frames_wanted = 100;
     int best_of = 3;
+    bool solo = false;
     std::string out_dir;
     bool keep_log = false;
     Setup setup;
@@ -367,6 +377,65 @@ std::string frame_problem(const Run& run, const FrameState& s) {
     return "";
 }
 
+// What a frame played alone must keep true besides (docs/rules/README.md, the solo frame); "" when
+// it does.
+std::string solo_problem(const FrameState& s) {
+    if (!s.solo) return "the frame is no longer played alone";
+    const rules::PlayerStats& p1 = s.stats[1];
+    if (s.scores[1] != 0 || p1.shots != 0 || p1.pots != 0 || p1.pot_attempts != 0 || p1.fouls != 0 ||
+        p1.misses != 0 || p1.points_from_fouls != 0 || p1.highest_break != 0) {
+        return format("player 1 has %d points or a stroke in a frame played alone", s.scores[1]);
+    }
+    if (s.stats[0].points_from_fouls != 0) return "player 0 was given penalty points";
+    if (s.pending != rules::Pending::none) return "pending " + std::string(rules::pending_name(s.pending));
+    if (!rules::options(s, 0).empty() || !rules::options(s, 1).empty()) return "a player is offered a choice";
+    if (s.free_ball || s.last_miss || s.miss_run != 0 || s.miss_warned || s.miss_streak != 0 ||
+        s.stats[0].misses != 0) {
+        return "a free ball or a miss in a frame played alone";
+    }
+    if (!s.original.balls.empty()) return "a position is kept to be put back";
+    if (s.respotted_black || s.quiet_strokes != 0 || s.rerack_deadline != -1 || s.rerack_accepted != -1) {
+        return "a re-spotted black or a stalemate count in a frame played alone";
+    }
+    if (s.stats[0].highest_break < s.break_points) {
+        return format("the break of %d is above the highest break of %d", s.break_points, s.stats[0].highest_break);
+    }
+    const json view = rules::frame_view_json(s);
+    if (view.value("solo", false) != true || view.value("highest_break", -1) != s.stats[0].highest_break) {
+        return "the frame's view does not carry solo and the highest break";
+    }
+    if (s.over) {
+        if (s.winner != 0 || s.end_reason != rules::EndReason::black) {
+            return format("the frame ended for player %d by %s", s.winner,
+                          std::string(rules::end_reason_name(s.end_reason)).c_str());
+        }
+        if (s.balls.size() != 1) return format("the frame ended with %zu object balls left", s.balls.size() - 1);
+        return "";
+    }
+    if (s.striker != 0) return format("player %d is to play a frame played alone", s.striker);
+    return "";
+}
+
+// What one judged stroke of a frame played alone must keep true besides stroke_problem's.
+std::string solo_stroke_problem(const FrameState& pre, const rules::Judgement& j) {
+    const FrameState& post = j.post;
+    if (j.miss || !j.miss_reason.empty()) return "a miss was weighed in a frame played alone";
+    if (post.last_penalty != j.penalty) {
+        return format("last_penalty is %d after a stroke with a penalty of %d", post.last_penalty, j.penalty);
+    }
+    if (post.stats[0].fouls != pre.stats[0].fouls + (j.fouls.empty() ? 0 : 1)) return "the foul was not counted";
+    const bool cleared = j.fouls.empty() && post.balls.size() == 1;
+    if (post.over != cleared) {
+        return post.over ? "the frame ended with a ball left or on a foul" : "the table is cleared and play goes on";
+    }
+    for (const rules::Call& c : j.calls) {
+        const bool alone = c.kind == rules::CallKind::foul || c.kind == rules::CallKind::touching_ball ||
+                           c.kind == rules::CallKind::frame_over;
+        if (!alone) return "a " + std::string(rules::call_name(c.kind)) + " call in a frame played alone";
+    }
+    return "";
+}
+
 // What one judged stroke must keep true of the frame before it; "" when it does.
 std::string stroke_problem(const FrameState& pre, const rules::Judgement& j) {
     const FrameState& post = j.post;
@@ -387,7 +456,7 @@ std::string stroke_problem(const FrameState& pre, const rules::Judgement& j) {
     for (int player : {striker, other}) {
         const int before = pre.scores[static_cast<std::size_t>(player)];
         const int after = post.scores[static_cast<std::size_t>(player)];
-        const int due = player == striker ? j.points : j.penalty;
+        const int due = player == striker ? j.points : (pre.solo ? 0 : j.penalty);
         if (after != before + due) {
             return format("player %d's score went from %d to %d on a stroke that gave them %d", player, before, after,
                           due);
@@ -445,7 +514,7 @@ public:
     MatchPlayer(Run& run, std::uint64_t index)
         : run_(run), index_(index), match_seed_(mix(run.seed, index)), rng_(mix(match_seed_, kPlayStream)) {
         capture_.keep = run.keep_log;
-        match_id_ = format("sim-%llu-%llu", static_cast<unsigned long long>(run.seed),
+        match_id_ = format("%s-%llu-%llu", run.solo ? "solo" : "sim", static_cast<unsigned long long>(run.seed),
                            static_cast<unsigned long long>(index));
     }
 
@@ -455,8 +524,13 @@ public:
             rules::MatchConfig config;
             config.best_of = run_.best_of;
             config.seed = match_seed_;
+            config.solo = run_.solo;
             m_ = rules::start_match(config, run_.setup.params);
             rules::log_match_started(m_, {{"match_id", match_id_}});
+            if (run_.solo) {
+                ofs::log::info("match", "solo.started", {{"match_id", match_id_}, {"start", "rack"}});
+                saved_ = {m_.frame};
+            }
             rules::log_frame_started(m_, rack_context());
             bool ok = check_frame(Step{});
             while (ok && !m_.over && !run_.stop.load(std::memory_order_relaxed)) {
@@ -464,6 +538,7 @@ public:
                 capture_.errors.clear();
                 const rules::ScopedLogContext scope(context(false));
                 ok = m_.frame.pending == rules::Pending::none ? stroke() : pending_choice();
+                if (ok && run_.solo && !m_.over) ok = rewind();
             }
         } catch (const std::exception& e) {
             // The engine and the stand-in promise never to throw.
@@ -558,6 +633,10 @@ private:
         if (!capture_.errors.empty()) return fail("error", "app.error: " + capture_.errors.front(), step);
         std::string problem = frame_problem(run_, m_.frame);
         if (!problem.empty()) return fail("frame", problem, step);
+        if (run_.solo) {
+            problem = solo_problem(m_.frame);
+            if (!problem.empty()) return fail("solo", problem, step);
+        }
         problem = round_trip_problem(m_.frame);
         if (!problem.empty()) return fail("json", problem, step);
         return true;
@@ -605,6 +684,14 @@ private:
             case rules::MatchEvent::match_ended:
                 rules::log_frame_ended(m_, context(false));
                 rules::log_match_ended(m_, "frames", {{"match_id", match_id_}});
+                if (run_.solo) {
+                    ofs::log::info("match", "solo.ended",
+                                   {{"match_id", match_id_},
+                                    {"points", m_.frame.scores[0]},
+                                    {"highest_break", m_.frame.stats[0].highest_break},
+                                    {"strokes", m_.frame.strokes},
+                                    {"why", "cleared"}});
+                }
                 close_frame();
                 return true;
         }
@@ -756,6 +843,7 @@ private:
         rules::log_decision(pre, shot.input, step.facts, j, run_.ref, shot_context);
 
         std::string problem = stroke_problem(pre, j);
+        if (problem.empty() && run_.solo) problem = solo_stroke_problem(pre, j);
         if (!problem.empty()) return fail("stroke", problem, step);
         const rules::Judgement again = rules::judge_shot(pre, shot.input, record, table, *run_.oracle, run_.ref);
         if (rules::frame_hash(again.post) != rules::frame_hash(j.post)) {
@@ -794,6 +882,36 @@ private:
         return after(rules::settle(m_, params), step);
     }
 
+    // A solo frame after a stroke: kept as the game keeps it, and now and then put back as its
+    // retake, undo and redo do, so the strokes after it are numbered again.
+    bool rewind() {
+        saved_.resize(at_ + 1);
+        saved_.push_back(m_.frame);
+        ++at_;
+        const std::uint64_t roll = rng_.next_u64() % kRewindOdds;
+        if (roll == 0) return put_back(0, at_ - 1);
+        if (roll == 1 && at_ >= 2) return put_back(1, at_ - 1) && put_back(1, at_ - 1) && put_back(2, at_ + 1);
+        return true;
+    }
+
+    bool put_back(int kind, std::size_t to) {
+        Step step;
+        step.before = m_.frame;
+        const int from_stroke = m_.frame.strokes;
+        at_ = to;
+        m_.frame = saved_[at_];
+        pot_points_ = m_.frame.scores[0];
+        ++tally_.rewinds[static_cast<std::size_t>(kind)];
+        if (capture_.keep) {
+            ofs::log::info("match", "solo.rewind",
+                           {{"match_id", match_id_},
+                            {"kind", kRewindKinds[kind]},
+                            {"from_stroke", from_stroke},
+                            {"to_stroke", m_.frame.strokes}});
+        }
+        return check_frame(step);
+    }
+
     Run& run_;
     std::uint64_t index_;
     std::uint64_t match_seed_;
@@ -806,6 +924,8 @@ private:
     int frame_strokes_ = 0;  // in the frame in play, across its re-racks
     int pot_points_ = 0;     // scored by pots since the frame was last racked
     int pot_allowance_ = 147;
+    std::vector<FrameState> saved_;  // a solo frame's history: the rack, then after each stroke
+    std::size_t at_ = 0;             // the one in play
 };
 
 void work(Run& run) {
@@ -863,12 +983,13 @@ bool load_values(const char* what, const std::string& file, Params& out, Load&& 
 }  // namespace
 
 int cmd_match(const std::vector<std::string>& argv) {
-    const ArgSpec spec{{"frames", "best-of", "seed", "threads", "out", "log", "params", "table"}, {}, 0, 0};
+    const ArgSpec spec{{"frames", "best-of", "seed", "threads", "out", "log", "params", "table"}, {"solo"}, 0, 0};
     Args args;
     std::string error;
     if (!parse_args(argv, spec, args, error)) return usage_error("match", error);
+    const bool solo = args.flag("solo");
     long long frames = 100;
-    long long best_of = 3;
+    long long best_of = solo ? 1 : 3;
     std::uint64_t seed = 1;
     long long threads = std::max(1u, std::thread::hardware_concurrency());
     if (!option_int(args, "frames", 1, 1000000, frames, error) || !option_int(args, "best-of", 1, 35, best_of, error) ||
@@ -877,12 +998,14 @@ int cmd_match(const std::vector<std::string>& argv) {
     }
     rules::MatchConfig config;
     config.best_of = static_cast<int>(best_of);
+    config.solo = solo;
     if (!rules::valid_config(config, error)) return usage_error("match", "--best-of: " + error);
 
     Run run;
     run.seed = seed;
     run.frames_wanted = static_cast<int>(frames);
     run.best_of = static_cast<int>(best_of);
+    run.solo = solo;
     run.out_dir = args.value("out") ? *args.value("out") : repo_path("build/match-failures");
     run.keep_log = args.value("log") != nullptr;
 
@@ -924,9 +1047,15 @@ int cmd_match(const std::vector<std::string>& argv) {
     t_capture = nullptr;
 
     const std::size_t thread_count = static_cast<std::size_t>(std::min<long long>(threads, frames));
-    std::printf("match: %lld frames, best of %lld, seed %llu, %zu threads, params %s, table %s\n", frames, best_of,
-                static_cast<unsigned long long>(seed), thread_count, run.setup.params_hash.c_str(),
-                run.setup.table_hash.c_str());
+    if (solo) {
+        std::printf("match --solo: %lld frames played alone, seed %llu, %zu threads, params %s, table %s\n", frames,
+                    static_cast<unsigned long long>(seed), thread_count, run.setup.params_hash.c_str(),
+                    run.setup.table_hash.c_str());
+    } else {
+        std::printf("match: %lld frames, best of %lld, seed %llu, %zu threads, params %s, table %s\n", frames, best_of,
+                    static_cast<unsigned long long>(seed), thread_count, run.setup.params_hash.c_str(),
+                    run.setup.table_hash.c_str());
+    }
     std::fflush(stdout);
 
     const auto start = Clock::now();
@@ -975,6 +1104,8 @@ int cmd_match(const std::vector<std::string>& argv) {
     std::printf("calls: %s\n", listed_counts(calls).c_str());
     std::printf("choices: %s\n", listed_counts(choices).c_str());
     std::printf("frames ended: %s\n", listed_counts(ended).c_str());
+    const json rewinds = named_counts(t.rewinds, [](std::size_t i) { return kRewindKinds[i]; });
+    if (solo) std::printf("rewinds: %s\n", listed_counts(rewinds).c_str());
     std::printf("physics anomalies: %lld\n", t.anomalies);
     std::printf("choose_shot: mean %.0f us, worst %.0f us\n", choose_mean, t.choose_worst_us);
     std::printf("wall time: %.2f s\n", seconds);
@@ -985,7 +1116,7 @@ int cmd_match(const std::vector<std::string>& argv) {
             std::fprintf(stderr, "match: --log: %s\n", run.log_error.c_str());
         }
     }
-    const json line = {
+    json line = {
         {"summary",
          {{"frames", t.frames},
           {"matches", t.matches},
@@ -1017,6 +1148,10 @@ int cmd_match(const std::vector<std::string>& argv) {
           {"choose_shot_us_worst", t.choose_worst_us},
           {"wall_s", seconds},
           {"threads", thread_count}}}};
+    if (solo) {
+        line["summary"]["solo"] = true;
+        line["summary"]["rewinds"] = rewinds;
+    }
     std::printf("%s\n", line.dump().c_str());
     std::fflush(stdout);
     if (run.breached) return kExitFailed;

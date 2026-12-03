@@ -15,6 +15,7 @@ void rack(MatchState& m, const phys::PhysicsParams& params) {
     const std::uint64_t seed = frame_seed(m.config, m.frame_number, m.reracks);
     m.frame = new_frame(m.breaker, phys::opening_rack(seed, params), seed);
     m.frame.concede_any_time = m.config.concede_any_time;
+    m.frame.solo = m.config.solo;
 }
 
 // Frame numbers only go up, so the last summary tells whether the frame in play has been counted.
@@ -41,6 +42,10 @@ bool valid_config(const MatchConfig& c, std::string& error) {
         error = "first_breaker: " + std::to_string(c.first_breaker) + " is not -1 (lots), 0 or 1";
         return false;
     }
+    if (c.solo && c.best_of != 1) {
+        error = "best_of: a frame played alone is best of 1, not " + std::to_string(c.best_of);
+        return false;
+    }
     return true;
 }
 
@@ -48,7 +53,11 @@ MatchState start_match(const MatchConfig& config, const phys::PhysicsParams& par
     MatchState m;
     m.config = config;
     m.frame_number = 1;
-    m.breaker = is_player(config.first_breaker) ? config.first_breaker : int(Rng(config.seed).next_u64() & 1);
+    if (config.solo) {
+        m.breaker = 0;
+    } else {
+        m.breaker = is_player(config.first_breaker) ? config.first_breaker : int(Rng(config.seed).next_u64() & 1);
+    }
     rack(m, params);
     return m;
 }

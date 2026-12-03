@@ -13,7 +13,8 @@
 //              "offender", "last_penalty", "last_miss", "original": position, "miss_run",
 //              "miss_warned", "quiet_strokes", "rerack_accepted", "rerack_deadline", "over",
 //              "winner", "end_reason", "restart"
-//              and "miss_streak" when it is above 0 (absent reads as 0)
+//              and "miss_streak" when it is above 0 (absent reads as 0), "solo": true in a frame
+//              played alone (absent reads as false)
 //   input:     {"nominated": "blue"}, "" for none
 //   facts:     member names; "pots": [{"ball", "pocket", "t"}], "rest": [[x, y], ...]
 //   foul:      {"kind", "clause", "value", "ball"}
@@ -21,7 +22,8 @@
 //   judgement: {"post": frame, "fouls": [foul], "penalty", "miss", "miss_reason", "points",
 //               "nominated": "blue" | "", "free_ball_used", "spotted": [ball], "calls": [call]}
 //   decision:  {"kind", "player"}
-//   config:    {"best_of", "first_breaker", "seed" (decimal string), "concede_any_time"}
+//   config:    {"best_of", "first_breaker", "seed" (decimal string), "concede_any_time"}, and
+//              "solo": true for a frame played alone (absent reads as false)
 //   summary:   member names; "reason" is the end reason's name
 //   match:     {"config", "frames": [a, b], "frame_number", "breaker", "reracks", "frame",
 //               "history": [summary], "over", "winner"}
@@ -55,7 +57,8 @@ nlohmann::json match_json(const MatchState& m);
 // frame_json plus "view", what a scoreboard and the controls show without knowing the rules:
 // {"points_remaining", "required": [penalty_points_required(0), (1)], "on_places": places_on,
 //  "nominations": [colour names], "options": [[decision names for player 0], [for player 1]],
-//  "leader": 0 | 1 | -1}
+//  "leader": 0 | 1 | -1}. A frame played alone also has "highest_break" beside "solo": player 0's,
+// the break in progress counted.
 nlohmann::json frame_view_json(const FrameState& s);
 
 // Each false with a reason on anything malformed: a missing key, a wrong type, an unknown name, a

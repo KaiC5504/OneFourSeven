@@ -1,6 +1,8 @@
 // sim_cli referee: the referee's logged decisions judged again (spec 16.10). A rules.decision
 // line carries all it was judged from; where the log also holds the stroke's shot.simulated line,
 // the shot is replayed and read again, so what the referee saw is checked as well as the ruling.
+// Nothing is carried from one decision to the next, so a solo frame put back by a rewind, its
+// strokes numbered again, is judged like any other.
 
 #include <cmath>
 #include <cstdio>
@@ -35,7 +37,20 @@ struct Tally {
     int differences = 0;
     int unreadable = 0;
     int unreplayed = 0;  // decisions with no shot.simulated of their shot_id in the log
+    int rewinds = 0;     // solo.rewind lines
 };
+
+// The shot a decision was judged from: the last line with its shot_id before the decision, else
+// the first after it. Ids are unique within a session, but a log that repeats one (sessions joined
+// together) still pairs each decision with its own stroke.
+const Line* shot_for(const std::vector<Line>& lines, int decision_line) {
+    const Line* found = nullptr;
+    for (const Line& line : lines) {
+        if (line.number > decision_line) return found != nullptr ? found : &line;
+        found = &line;
+    }
+    return found;
+}
 
 std::string shot_id_of(const json& holder) {
     const auto it = holder.find("shot_id");
@@ -161,7 +176,7 @@ int cmd_referee(const std::vector<std::string>& argv) {
 
     Tally tally;
     std::vector<Line> decisions;
-    std::map<std::string, Line> shots;  // by shot_id; the first line with it
+    std::map<std::string, std::vector<Line>> shots;  // by shot_id, in log order
     std::istringstream lines(text);
     std::string line;
     int number = 0;
@@ -189,7 +204,9 @@ int cmd_referee(const std::vector<std::string>& argv) {
             const auto context = data->find("context");
             const bool has_context = context != data->end() && context->is_object();
             const std::string id = has_context ? shot_id_of(*context) : std::string();
-            if (!id.empty() && shots.count(id) == 0) shots[id] = {number, std::move(*data)};
+            if (!id.empty()) shots[id].push_back({number, std::move(*data)});
+        } else if (*event == "solo.rewind") {
+            ++tally.rewinds;
         }
     }
     if (only_line > 0 && !found_line) {
@@ -213,8 +230,12 @@ int cmd_referee(const std::vector<std::string>& argv) {
             std::printf("NOT REPLAYED line %d shot_id %s\n", decision.number, id.empty() ? "(none)" : id.c_str());
             ++tally.unreplayed;
         } else if (decision.data.contains("pre") && decision.data.contains("facts") && decision.data.contains("ref")) {
-            replay(decision, shot->second, table, table_hash, tally);
+            replay(decision, *shot_for(shot->second, decision.number), table, table_hash, tally);
         }
+    }
+    if (tally.rewinds > 0) {
+        std::printf("the frame was put back %d times (solo.rewind): each decision judged from its own frame\n",
+                    tally.rewinds);
     }
     std::printf("re-judged %d decisions, replayed %d of their shots: %d differences, %d unreadable, %d not replayed\n",
                 tally.judged, tally.replayed, tally.differences, tally.unreadable, tally.unreplayed);

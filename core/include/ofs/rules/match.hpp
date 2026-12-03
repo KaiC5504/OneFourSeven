@@ -54,10 +54,12 @@ enum class MatchEvent : std::uint8_t {
 
 std::string_view match_event_name(MatchEvent e);
 
-// False with `error` when best_of is even or out of range, or first_breaker is not -1, 0 or 1.
+// False with `error` when best_of is even or out of range, or not 1 with solo, or first_breaker is
+// not -1, 0 or 1.
 bool valid_config(const MatchConfig& c, std::string& error);
 
-// Frame 1 racked and waiting for its break-off. Precondition: valid_config.
+// Frame 1 racked and waiting for its break-off; with solo, player 0 breaks whatever first_breaker
+// says. Precondition: valid_config.
 MatchState start_match(const MatchConfig& config, const phys::PhysicsParams& params);
 
 // Takes a judgement's post state, or the frame after decide(), into the match: a finished frame is

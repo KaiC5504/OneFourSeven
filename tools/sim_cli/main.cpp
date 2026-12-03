@@ -23,7 +23,7 @@ const char* const kUsage =
     "        [--params P] [--table T] [--force-table]\n"
     "  calibrate --out DIR [--breaks N] [--params P] [--table T]\n"
     "  pots [--against OTHER_TABLE] [--step-mm S] [--distance M] [--out FILE] [--params P] [--table T]\n"
-    "  match [--frames N] [--best-of N] [--seed S] [--threads T] [--out DIR] [--log out.jsonl]\n"
+    "  match [--frames N] [--best-of N] [--solo] [--seed S] [--threads T] [--out DIR] [--log out.jsonl]\n"
     "        [--params P] [--table T]\n"
     "  referee <log.jsonl> [--line N] [--table T]\n"
     "  tournament --a LEVEL [--b LEVEL] [--a-file F] [--b-file F] [--frames N] [--seed S] [--threads T]\n"

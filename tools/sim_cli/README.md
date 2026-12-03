@@ -282,6 +282,18 @@ ofs_sim_cli match --frames 6 --best-of 5 --seed 3 --log build/match.jsonl --out 
   `params_hash` on `frame.started`. A `rules.invalid` logged inside the engine carries the
   `match_id`, `frame` and `shot_id` of the stroke or choice it came from. `referee`, `replay` and
   `tools/check_logs.py` all read it. It is about 10 kB a stroke.
+- `--solo` plays frames alone instead (`docs/rules/README.md`, "The solo frame"): each match is one
+  frame (`--best-of` other than 1 is refused) that the stand-in plays from the rack to the last
+  black, `match_id` `solo-<seed>-<match>`. As the game does, the frame after each stroke is kept,
+  and after a stroke 1 in 32 is retaken and as many again are undone twice and redone once: the
+  frame is put back, a `solo.rewind` line logged, and the strokes are numbered again from there
+  (`shot_id`s stay unique). Besides every check above (the scores take no penalty in it): player 1
+  never has a point or a stroke; nothing is ever pending or offered; no FREE BALL, miss,
+  re-spotted black or stalemate count; `last_penalty` is the stroke's penalty and the foul is
+  counted; the only calls are FOUL, TOUCHING BALL and the frame's end, which comes exactly when
+  the table is cleared legally, for player 0 by `black`; the frame's view carries `solo` and the
+  highest break. The summary adds a `rewinds` line, and its JSON `solo` and `rewinds`. The log
+  adds `solo.started`, `solo.rewind` and `solo.ended`, and `referee` judges it as any other.
 
 ## referee
 
@@ -298,10 +310,14 @@ ofs_sim_cli referee rulings_only.jsonl --allow-unreplayed
   nomination, the facts read from the shot and the referee's values: `rules::rejudge` judges it
   again and compares the fouls, penalty, miss and its reason, points, nomination, spotted colours
   and calls, then the hash of the frame afterwards.
-- Where the log also holds the stroke's `shot.simulated` line (the same `shot_id`), the shot is
-  replayed from its bundle and read again from the decision's own frame, and the facts are compared
-  with the logged ones: the first ball hit, the pots (ball and pocket), the cue ball potted, a push,
-  touching balls moved and the anomaly flag exactly, every resting position within 1e-6 m. The
+- Each decision is judged from the frame on its own line and nothing is carried to the next, so a
+  solo frame's session, where a rewind (`solo.rewind`, counted in a line of its own) puts an
+  earlier frame back and stroke numbers repeat, is judged like any other.
+- Where the log also holds the stroke's `shot.simulated` line (the same `shot_id`: the last before
+  the decision, else the first after it), the shot is replayed from its bundle and read again from
+  the decision's own frame, and the facts are compared with the logged ones: the first ball hit,
+  the pots (ball and pocket), the cue ball potted, a push, touching balls moved and the anomaly
+  flag exactly, every resting position within 1e-6 m. The
   bundle carries its parameters; the cushion outline is the local `table_shape.json` (or `--table`),
   and a shot that ran on another outline is reported as unreadable, not compared.
 - A decision with no `shot.simulated` line of its `shot_id` (or no `shot_id`) has only its ruling

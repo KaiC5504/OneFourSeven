@@ -317,5 +317,111 @@ class RefereeTest(MatchCase):
                 self.assertIn(message, result.stderr)
 
 
+class SoloTest(CliTestCase):
+    """Frames played alone: one logged run of three, shared by the class's tests."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._shared = tempfile.TemporaryDirectory()
+        cls.log = pathlib.Path(cls._shared.name) / "solo.jsonl"
+        cls.result = run("match", "--solo", "--frames", 3, "--seed", 3, "--threads", 3, "--out",
+                         pathlib.Path(cls._shared.name) / "failures", "--log", cls.log, timeout=600)
+        if cls.result.returncode != 0:
+            raise AssertionError("the shared solo run failed:\n" + shown(cls.result))
+        cls.lines = [json.loads(line) for line in cls.log.read_text(encoding="utf-8").splitlines()]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._shared.cleanup()
+
+    def events(self, name):
+        return [line["data"] for line in self.lines if line["event"] == name]
+
+    def write_jsonl(self, name, lines):
+        path = self.tmp / name
+        path.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+        return path
+
+    def test_each_frame_is_played_alone_to_the_last_black(self):
+        self.assertIn("match --solo: 3 frames played alone", self.result.stdout)
+        self.assertNotIn("BREACH", self.result.stdout)
+        summary = summary_line(self.result)["summary"]
+        self.assertTrue(summary["solo"])
+        self.assertEqual((summary["frames"], summary["matches"], summary["best_of"]), (3, 3, 1))
+        self.assertEqual({reason: count for reason, count in summary["ended"].items() if count}, {"black": 3})
+        self.assertEqual(sum(summary["choices"].values()), 0)
+        for key in ("misses", "free_balls", "respotted_blacks", "reracks"):
+            self.assertEqual(summary[key], 0, key)
+        self.assertEqual(summary["penalties_per_frame"], 0)
+        self.assertGreater(summary["foul_strokes"], 0)
+        self.assertEqual(summary["calls"]["foul"], summary["foul_strokes"])
+        self.assertEqual(summary["calls"]["frame_over"], 3)
+        for call in ("miss", "free_ball", "warning", "respotted_black", "rerack_offer", "rerack"):
+            self.assertEqual(summary["calls"][call], 0, call)
+        self.assertEqual(set(summary["rewinds"]), {"retake", "undo", "redo"})
+        self.assertGreater(sum(summary["rewinds"].values()), 0)
+        for ended in self.events("frame.ended"):
+            frame = ended["summary"]
+            self.assertEqual((frame["winner"], frame["reason"], frame["breaker"]), (0, "black", 0))
+            self.assertEqual(frame["scores"][1], 0)
+            self.assertEqual(set(frame["stats"][1].values()), {0})
+            self.assertGreater(frame["scores"][0], 0)
+
+    def test_the_log_passes_the_schema_and_the_referee_with_its_rewinds(self):
+        count, bad = check_logs.check_file(self.log, check_logs.load_schema())
+        self.assertEqual(bad, [])
+        self.assertEqual(count, len(self.lines))
+        for started in self.events("match.started"):
+            self.assertTrue(started["config"]["solo"])
+            self.assertTrue(started["solo"])
+            self.assertEqual(started["breaker"], 0)
+            self.assertRegex(started["match_id"], r"^solo-3-\d+$")
+        self.assertEqual([data["start"] for data in self.events("solo.started")], ["rack"] * 3)
+        ended = self.events("solo.ended")
+        self.assertEqual([data["why"] for data in ended], ["cleared"] * 3)
+        for data in ended:
+            self.assertGreaterEqual(data["points"], data["highest_break"])
+
+        rewinds = self.events("solo.rewind")
+        self.assertEqual({data["kind"] for data in rewinds}, {"retake", "undo", "redo"})
+        for data in rewinds:
+            back = 1 if data["kind"] == "redo" else -1
+            self.assertEqual(data["to_stroke"], data["from_stroke"] + back, data)
+
+        # A rewind numbers the strokes again: the same stroke number is judged from two frames.
+        decisions = self.events("rules.decision")
+        self.assertTrue(all(data["pre"]["solo"] for data in decisions))
+        numbers = [(data["match_id"], data["pre"]["strokes"]) for data in decisions]
+        self.assertLess(len(set(numbers)), len(numbers))
+        self.assertEqual(len({data["shot_id"] for data in decisions}), len(decisions))
+
+        checked = run("referee", self.log, timeout=300)
+        self.assert_exit(checked, 0)
+        self.assertIn(f"re-judged {len(decisions)} decisions, replayed {len(decisions)} of their shots: "
+                      "0 differences, 0 unreadable, 0 not replayed", checked.stdout)
+        self.assertIn(f"the frame was put back {len(rewinds)} times (solo.rewind)", checked.stdout)
+
+    def test_a_repeated_shot_id_still_pairs_each_decision_with_its_own_shot(self):
+        numbers = [number for number, line in enumerate(self.lines, start=1) if line["event"] == "rules.decision"]
+        first, second = self.lines[numbers[0] - 1]["data"], self.lines[numbers[1] - 1]["data"]
+        old, new = second["shot_id"], first["shot_id"]
+        tampered = copy.deepcopy(self.lines[:numbers[1]])
+        for line in tampered:
+            data = line["data"]
+            if line["event"] == "rules.decision" and data.get("shot_id") == old:
+                data["shot_id"] = new
+            if line["event"] == "shot.simulated" and data["context"].get("shot_id") == old:
+                data["context"]["shot_id"] = new
+        result = run("referee", self.write_jsonl("repeated.jsonl", tampered))
+        self.assert_exit(result, 0)
+        self.assertIn("re-judged 2 decisions, replayed 2 of their shots: 0 differences", result.stdout)
+
+    def test_a_solo_frame_is_best_of_1(self):
+        result = run("match", "--solo", "--best-of", 3, "--frames", 1)
+        self.assert_exit(result, 2)
+        self.assertIn("--best-of: best_of: a frame played alone is best of 1, not 3", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
