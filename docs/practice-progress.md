@@ -290,3 +290,10 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
     of the window that drops. The other blacks off the spot may need the same.
   - Pot times are rough (31 and 33 early, 32 missing); 33's white is last seen 7 cm short of
     its stop, which is taken from 34's start. The pink lies 9 cm short of its spot from here on.
+- For the fit, from shots 21 to 28: every black from its spot fails the trial fit the same way
+  (22, 24, 26, 28, and 2 and 30 run for comparison), every red passes: the aim, as above.
+  Shot 24's `moved` (and `cannon.moved`) pairs the two split reds the wrong way round: the red
+  the white struck, (0.9656, -0.0269), moves 5 cm to (0.9717, -0.0734); the other,
+  (0.9114, -0.0389), runs 0.41 m to (0.522, -0.1726). Shots 23 and 27 are struck inside
+  cutaways about 0.7 s and 1.56 s after their `strike_s`. The index calls 27's cutaway a low
+  camera at the baulk end; it is behind the top cushion by the top right corner.
