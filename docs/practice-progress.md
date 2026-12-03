@@ -85,6 +85,10 @@ record.
 - A filmed position fixture's `measured` may hold `stop` (`{"r": [x, y], "t_s": seconds from the
   first ball contact}`: where the film's cue ball came to rest), `pocket` (the pocket's name) and
   `loose` (`{"why": "...", "stop_off_m": 0.21}`: off the standard of the design's 7.2, kept).
+- `measured.cushions` lists a cushion only where the cue ball's heading turns by 5 degrees or more;
+  a glancing touch, or running along a cushion, is not one. `measured.pocket` is one of `top_left`,
+  `top_right`, `middle_left`, `middle_right`, `baulk_left`, `baulk_right` (top is the black end,
+  left is +y).
 - The film's own files: `docs/calibration/films/osullivan_1997/README.md`.
 
 **Game** (GDScript classes; each is built by one agent and wired by `main.gd`'s owner)
