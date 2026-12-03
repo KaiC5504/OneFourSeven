@@ -311,13 +311,15 @@ def judge_again(job):
         shot.cue, shot.object_r = shot.start[0]["r"], shot.start[shot.object]["r"]
         s = fx["strike"]
         rec = shot.sim(s["aim_rad"], s["tip_x"], s["tip_y"], s["speed_m_s"])
+        shot.values = fitshot.table_values()
+        if kept and "q" in kept:
+            rec["aim_cost"] = shot.aim_cost(rec, kept["q"])
         loss, info = shot.score_break(rec, (s["speed_m_s"], s["tip_x"], s["tip_y"]))
         row = row_of(shot, n, name, s, loss, info, shot.judge(info), (kept or {}).get("moves", []), rec)
         for key in ("decided", "q", "remark"):
             if kept and key in kept:
                 row[key] = kept[key]
         if row["speeds"] and "q" in row:
-            shot.values = fitshot.table_values()
             row["speeds"].update(free_speeds(shot, [s["speed_m_s"], s["tip_x"], s["tip_y"], row["q"]]))
         return n, (None, row)
     except Exception as e:

@@ -600,6 +600,13 @@ class Shot:
         cost = ((want - base) / OBJECT_HEADING_DEG) ** 2 if tracked else ((q - 0.5) / 0.5) ** 2
         return want, cost
 
+    def aim_cost(self, rec, q, params=None):
+        """What shoot_break charged a strike it played for sending the object ball q across its range."""
+        if self.first_i != self.object:
+            return ((q - 0.5) / 0.5) ** 2
+        leaving = self.object_leaving(rec)
+        return self.target(self.pot_window(leaving[1], params), q)[1] if leaving else 0.0
+
     def shoot_break(self, params, speed, tip_x, tip_y, q=None):
         """The strike played with the object ball sent where target() says; rec["aim"] is the aim found."""
         q = 0.5 if q is None else min(max(float(q), 0.0), 1.0)

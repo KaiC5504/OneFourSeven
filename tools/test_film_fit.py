@@ -460,7 +460,12 @@ class TheAim(unittest.TestCase):
         self.assertEqual(len(aims), 1)
         self.assertAlmostEqual(again["aim"], rec["aim"], places=6)
         # q moves the object ball across the range
-        self.assertAlmostEqual(shot.shoot_break(None, 2.0, 0.0, 0.0, 0.9)["want"], centre + 2.55 + 0.4 * 2.1, delta=0.03)
+        across = shot.shoot_break(None, 2.0, 0.0, 0.0, 0.9)
+        self.assertAlmostEqual(across["want"], centre + 2.55 + 0.4 * 2.1, delta=0.03)
+        # a strike played again from its fixture is charged what the fit charged it
+        self.assertGreater(across["aim_cost"], 0.5)
+        self.assertEqual(shot.aim_cost(across, 0.9), across["aim_cost"])
+        self.assertEqual(shot.aim_cost(rec, 0.5), 0.0)
 
 
 @unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
