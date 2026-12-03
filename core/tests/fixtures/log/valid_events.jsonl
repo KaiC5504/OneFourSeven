@@ -76,4 +76,4 @@
 {"ts":1793633446.5,"session":"20261102-153012-a1b2c3","build":"12","platform":"ios","subsystem":"freetable","level":"info","event":"film.closed","data":{"at":5,"set":"osullivan_1997","why":"back"}}
 {"ts":1793633447.5,"session":"20261102-153012-a1b2c3","build":"12","platform":"ios","subsystem":"match","level":"info","event":"solo.started","data":{"match_id":"20261102-153012-a1b2c3-m2","start":"open","table":"open 7"}}
 {"ts":1793633448.5,"session":"20261102-153012-a1b2c3","build":"12","platform":"ios","subsystem":"match","level":"info","event":"solo.rewind","data":{"from_stroke":12,"kind":"retake","match_id":"20261102-153012-a1b2c3-m2","to_stroke":11}}
-{"ts":1793633449.5,"session":"20261102-153012-a1b2c3","build":"12","platform":"ios","subsystem":"match","level":"info","event":"solo.ended","data":{"highest_break":58,"match_id":"20261102-153012-a1b2c3-m2","points":121,"strokes":64,"why":"cleared"}}
+{"ts":1793633449.5,"session":"20261102-153012-a1b2c3","build":"12","platform":"ios","subsystem":"match","level":"info","event":"solo.ended","data":{"highest_break":58,"match_id":"20261102-153012-a1b2c3-m2","points":121,"strokes":64,"why":"black"}}
