@@ -1,0 +1,674 @@
+{
+ "video": "broadcast.mp4",
+ "fps": 25.0,
+ "framings": [
+  {
+   "id": 1,
+   "from_s": 0.0,
+   "to_s": 309.6,
+   "camera": "overhead",
+   "note": "the one camera above the black end: it does not move from the first shot to the last (its cloth edges stay within a tenth of a pixel)",
+   "pinhole": {
+    "x": 7.9324126,
+    "y": -0.0461731,
+    "z": 4.4764825,
+    "rx": 1.5957344,
+    "ry": 1.5916208,
+    "rz": -0.8944248,
+    "f": 4036.4987512,
+    "aspect": 1.2564819,
+    "k1": 0.5221998,
+    "size": [
+     1920,
+     1080
+    ]
+   },
+   "fit": {
+    "lines": {
+     "right": {
+      "points": 142,
+      "rms_m": 0.0006,
+      "mean_m": 0.0002
+     },
+     "left": {
+      "points": 142,
+      "rms_m": 0.0007,
+      "mean_m": 0.0001
+     },
+     "baulk": {
+      "points": 72,
+      "rms_m": 0.0009,
+      "mean_m": 0.0002
+     },
+     "top": {
+      "points": 53,
+      "rms_m": 0.0014,
+      "mean_m": 0.0002
+     },
+     "baulk line": {
+      "points": 73,
+      "rms_m": 0.0009,
+      "mean_m": 0.0002
+     },
+     "D": {
+      "points": 78,
+      "rms_m": 0.0022,
+      "mean_m": 0.0001
+     }
+    },
+    "on_spots": {
+     "yellow": {
+      "off_m": [
+       -0.0031,
+       -0.0014
+      ],
+      "lines_only_off_m": [
+       -0.0043,
+       -0.0017
+      ],
+      "frames": 35,
+      "sd_m": [
+       0.0003,
+       0.0002
+      ]
+     },
+     "green": {
+      "off_m": [
+       -0.001,
+       -0.0024
+      ],
+      "lines_only_off_m": [
+       -0.0022,
+       -0.0026
+      ],
+      "frames": 37,
+      "sd_m": [
+       0.0016,
+       0.0001
+      ]
+     },
+     "brown": {
+      "off_m": [
+       -0.0044,
+       -0.0086
+      ],
+      "lines_only_off_m": [
+       -0.0056,
+       -0.0088
+      ],
+      "frames": 38,
+      "sd_m": [
+       0.0014,
+       0.0006
+      ]
+     },
+     "blue": {
+      "off_m": [
+       0.0004,
+       -0.0043
+      ],
+      "lines_only_off_m": [
+       -0.0007,
+       -0.0044
+      ],
+      "frames": 39,
+      "sd_m": [
+       0.0012,
+       0.0003
+      ]
+     },
+     "black": {
+      "off_m": [
+       -0.0018,
+       0.0018
+      ],
+      "lines_only_off_m": [
+       -0.0017,
+       0.0019
+      ],
+      "frames": 30,
+      "sd_m": [
+       0.0011,
+       0.0009
+      ]
+     }
+    },
+    "note": "lines: how far each kind of point maps from its line, metres. on_spots: where each colour taken as standing on its spot maps (median of the frames used), with the same from a camera fitted to the lines alone."
+   },
+   "glint": {
+    "gx": [
+     0.01123,
+     -0.0598,
+     -0.41815,
+     0.02345,
+     0.15539,
+     -0.10382
+    ],
+    "gy": [
+     -0.4037,
+     -0.05453,
+     -0.11576,
+     -0.00807,
+     0.07392,
+     -0.12101
+    ],
+    "balls": 177,
+    "rms_radii": 0.0375
+   },
+   "outline_scale": {
+    "cue": 0.921,
+    "yellow": 0.908,
+    "pink": 0.874,
+    "red": 1.005,
+    "brown": 0.989,
+    "blue": 1.041,
+    "green": 0.981,
+    "black": 0.942
+   }
+  }
+ ],
+ "cutaways": [
+  {
+   "from_s": 6.24,
+   "to_s": 9.44,
+   "shows": "the player chalking his cue"
+  },
+  {
+   "from_s": 34.08,
+   "to_s": 36.6,
+   "shows": "a low camera behind the black end: shot 5 being struck"
+  },
+  {
+   "from_s": 68.96,
+   "to_s": 70.76,
+   "shows": "a low camera at the side: shot 9 being struck"
+  },
+  {
+   "from_s": 78.04,
+   "to_s": 80.32,
+   "shows": "the player walking round the table, the crowd behind him"
+  },
+  {
+   "from_s": 108.56,
+   "to_s": 111.2,
+   "shows": "a high camera over the black end: shot 13 being struck"
+  },
+  {
+   "from_s": 128.36,
+   "to_s": 130.8,
+   "shows": "the cue ball among the reds at table height: shot 15 being struck"
+  },
+  {
+   "from_s": 153.72,
+   "to_s": 157.92,
+   "shows": "a low camera at the side: the player comes to the table and strikes shot 18"
+  },
+  {
+   "from_s": 200.92,
+   "to_s": 203.32,
+   "shows": "a low camera at the side: shot 23 being struck"
+  },
+  {
+   "from_s": 232.52,
+   "to_s": 235.0,
+   "shows": "a low camera at the baulk end: shot 27 being struck"
+  },
+  {
+   "from_s": 253.84,
+   "to_s": 256.88,
+   "shows": "the player's face"
+  },
+  {
+   "from_s": 293.88,
+   "to_s": 296.68,
+   "shows": "the player walking, the crowd behind him"
+  },
+  {
+   "from_s": 309.6,
+   "to_s": 364.28,
+   "shows": "the player and the crowd after the last black, to the end of the film"
+  }
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "ball": "red",
+   "strike_s": 0.84,
+   "stop_s": 5.36,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "ball": "black",
+   "strike_s": 10.48,
+   "stop_s": 16.44,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 3,
+   "ball": "red",
+   "strike_s": 20.88,
+   "stop_s": 23.84,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 4,
+   "ball": "black",
+   "strike_s": 27.12,
+   "stop_s": 32.56,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 5,
+   "ball": "red",
+   "strike_s": 34.08,
+   "stop_s": 37.96,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 6,
+   "ball": "black",
+   "strike_s": 40.8,
+   "stop_s": 46.24,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 7,
+   "ball": "red",
+   "strike_s": 55.64,
+   "stop_s": 60.08,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 8,
+   "ball": "black",
+   "strike_s": 62.24,
+   "stop_s": 66.6,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 9,
+   "ball": "red",
+   "strike_s": 68.96,
+   "stop_s": 72.68,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 10,
+   "ball": "black",
+   "strike_s": 84.12,
+   "stop_s": 88.4,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "ball": "red",
+   "strike_s": 92.4,
+   "stop_s": 96.24,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 12,
+   "ball": "black",
+   "strike_s": 101.16,
+   "stop_s": 103.92,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 13,
+   "ball": "red",
+   "strike_s": 108.56,
+   "stop_s": 112.56,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the stop was not seen: stop_s is the first frame the cue ball is seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 14,
+   "ball": "black",
+   "strike_s": 117.24,
+   "stop_s": 120.0,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 15,
+   "ball": "red",
+   "strike_s": 128.36,
+   "stop_s": 132.56,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 16,
+   "ball": "black",
+   "strike_s": 137.12,
+   "stop_s": 143.08,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 17,
+   "ball": "red",
+   "strike_s": 146.12,
+   "stop_s": 148.96,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 18,
+   "ball": "black",
+   "strike_s": 153.72,
+   "stop_s": 163.16,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 19,
+   "ball": "red",
+   "strike_s": 166.56,
+   "stop_s": 168.84,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 20,
+   "ball": "black",
+   "strike_s": 172.0,
+   "stop_s": 177.16,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 21,
+   "ball": "red",
+   "strike_s": 184.4,
+   "stop_s": 189.44,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 22,
+   "ball": "black",
+   "strike_s": 192.24,
+   "stop_s": 197.08,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 23,
+   "ball": "red",
+   "strike_s": 200.92,
+   "stop_s": 206.08,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 24,
+   "ball": "black",
+   "strike_s": 211.16,
+   "stop_s": 216.36,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 25,
+   "ball": "red",
+   "strike_s": 219.6,
+   "stop_s": 222.76,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 26,
+   "ball": "black",
+   "strike_s": 225.28,
+   "stop_s": 231.72,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 27,
+   "ball": "red",
+   "strike_s": 232.52,
+   "stop_s": 237.4,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the strike was not seen: strike_s is the frame after the cue ball was last seen at rest the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+  },
+  {
+   "n": 28,
+   "ball": "black",
+   "strike_s": 240.76,
+   "stop_s": 246.6,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 29,
+   "ball": "red",
+   "strike_s": 249.56,
+   "stop_s": 253.12,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 30,
+   "ball": "black",
+   "strike_s": 258.48,
+   "stop_s": 266.8,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 31,
+   "ball": "yellow",
+   "strike_s": 269.32,
+   "stop_s": 275.4,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 32,
+   "ball": "green",
+   "strike_s": 280.04,
+   "stop_s": 286.28,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 33,
+   "ball": "brown",
+   "strike_s": 289.28,
+   "stop_s": 296.68,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the stop was not seen: stop_s is the first frame the cue ball is seen at rest the cue ball is rolling slowly when the camera leaves at 293.88 s and lies still when it returns: stop_s is the frame it returns"
+  },
+  {
+   "n": 34,
+   "ball": "blue",
+   "strike_s": 297.44,
+   "stop_s": 300.32,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 35,
+   "ball": "pink",
+   "strike_s": 302.08,
+   "stop_s": 306.68,
+   "framing": 1,
+   "seen": "all",
+   "note": ""
+  },
+  {
+   "n": 36,
+   "ball": "black",
+   "strike_s": 308.28,
+   "stop_s": 309.56,
+   "framing": 1,
+   "seen": "start, finish and part of the run",
+   "note": "the finish is NOT seen: the black is potted (bottom left of the picture) and the cue ball is still rolling at about 0.4 m/s when the camera leaves for good at 309.60 s; stop_s is the last frame from above"
+  }
+ ],
+ "player": "Ronnie O'Sullivan",
+ "opponent": "Mick Price",
+ "event": "World Championship 1997, first round",
+ "hand": {
+  "note": "Read off the film by eye; `index` keeps this block and applies it.",
+  "shots": {
+   "2": {
+    "ball": "black"
+   },
+   "4": {
+    "ball": "black"
+   },
+   "6": {
+    "ball": "black"
+   },
+   "8": {
+    "ball": "black"
+   },
+   "10": {
+    "ball": "black"
+   },
+   "12": {
+    "ball": "black"
+   },
+   "14": {
+    "ball": "black"
+   },
+   "16": {
+    "ball": "black"
+   },
+   "18": {
+    "ball": "black",
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "20": {
+    "ball": "black"
+   },
+   "22": {
+    "ball": "black"
+   },
+   "24": {
+    "ball": "black"
+   },
+   "26": {
+    "ball": "black"
+   },
+   "28": {
+    "ball": "black"
+   },
+   "30": {
+    "ball": "black"
+   },
+   "31": {
+    "ball": "yellow"
+   },
+   "32": {
+    "ball": "green"
+   },
+   "33": {
+    "ball": "brown",
+    "note": "the cue ball is rolling slowly when the camera leaves at 293.88 s and lies still when it returns: stop_s is the frame it returns"
+   },
+   "34": {
+    "ball": "blue"
+   },
+   "35": {
+    "ball": "pink"
+   },
+   "5": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "9": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "13": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "15": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "23": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "27": {
+    "note": "the strike is inside the cutaway that starts at strike_s (the earliest it can be): the cue ball lies still before it and is rolling when the camera from above returns"
+   },
+   "36": {
+    "ball": "black",
+    "seen": "start, finish and part of the run",
+    "note": "the finish is NOT seen: the black is potted (bottom left of the picture) and the cue ball is still rolling at about 0.4 m/s when the camera leaves for good at 309.60 s; stop_s is the last frame from above"
+   }
+  },
+  "more_shots": [
+   {
+    "strike_s": 308.28,
+    "stop_s": 309.56
+   }
+  ],
+  "cutaways": {
+   "6.24": "the player chalking his cue",
+   "34.08": "a low camera behind the black end: shot 5 being struck",
+   "68.96": "a low camera at the side: shot 9 being struck",
+   "78.04": "the player walking round the table, the crowd behind him",
+   "108.56": "a high camera over the black end: shot 13 being struck",
+   "128.36": "the cue ball among the reds at table height: shot 15 being struck",
+   "153.72": "a low camera at the side: the player comes to the table and strikes shot 18",
+   "200.92": "a low camera at the side: shot 23 being struck",
+   "232.52": "a low camera at the baulk end: shot 27 being struck",
+   "253.84": "the player's face",
+   "293.88": "the player walking, the crowd behind him",
+   "309.60": "the player and the crowd after the last black, to the end of the film"
+  },
+  "framings": {
+   "1": "the one camera above the black end: it does not move from the first shot to the last (its cloth edges stay within a tenth of a pixel)"
+  }
+ }
+}

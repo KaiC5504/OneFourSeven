@@ -1,0 +1,271 @@
+"""tools/film/track.py on pictures and tracks made here, with no film: a table and balls drawn
+through a known camera, from which the camera and every ball's centre must come back within
+3 mm; a cue ball drawn frame by frame, whose strike and stop must be found; and a made-up
+track, whose ball contact, cushion and stop must be read.
+
+The gate's Python has no numpy or OpenCV, so without them every test here is skipped. Run with
+uv run --with numpy --with scipy --with opencv-python-headless python -m unittest discover -s tools -p test_track.py
+"""
+import math
+import pathlib
+import sys
+import unittest
+
+try:
+    import cv2
+    import numpy as np
+    import scipy  # noqa: F401  (track.py needs it)
+    HAVE = True
+except ImportError:
+    HAVE = False
+
+if HAVE:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "film"))
+    import track as T
+
+NEED = "needs numpy, scipy and opencv-python-headless"
+FLOOR, RAIL, BED, CUSHION, DARK = (40, 40, 120), (20, 30, 60), (40, 140, 50), (48, 165, 60), (10, 25, 12)
+GLINT = {"gx": [0.0] * 6, "gy": [-0.42, 0.0, 0.0, 0.0, 0.0, 0.0]}
+# on their spots but for the pink; the reds apart, two of them touching; the cue ball near a cushion
+BALLS = [("yellow", None), ("green", None), ("brown", None), ("blue", None), ("black", None),
+         ("pink", (0.80, 0.11)), ("red", (1.05, -0.30)), ("red", (1.20, 0.25)), ("red", (1.20 + 0.0525, 0.25)),
+         ("red", (0.40, 0.55)), ("cue", (-0.55, 0.43))]
+
+
+def true_camera():
+    """About where the 1997 broadcast's camera is, with its stretch and its lens's bend."""
+    cam = T.Camera.looking_at([7.9, -0.05, 4.5], [0.05, 0.0, 0.0], 4030.0, 1.26)
+    return T.Camera(np.concatenate([cam.p[:8], [0.5]]))
+
+
+FINE = 4
+
+
+def _at(px, s):
+    """Pixel centres in a picture drawn s times as large."""
+    return np.round((np.asarray(px, float) + 0.5) * s - 0.5).astype(np.int32)
+
+
+def _poly(img, cam, world, colour, s):
+    cv2.fillPoly(img, [_at(cam.project(np.asarray(world, float)), s)], colour)
+
+
+def _edge(a, b, n=40):
+    t = np.linspace(0.0, 1.0, n)[:, None]
+    return np.asarray(a, float) + t * (np.asarray(b, float) - np.asarray(a, float))
+
+
+def _box(half_l, half_w, z_far, z_near=None):
+    z_near = z_far if z_near is None else z_near
+    return np.vstack([_edge([-half_l, -half_w, z_far], [-half_l, half_w, z_far]), _edge([-half_l, half_w, z_far], [half_l, half_w, z_near]),
+                      _edge([half_l, half_w, z_near], [half_l, -half_w, z_near]), _edge([half_l, -half_w, z_near], [-half_l, -half_w, z_far])])
+
+
+def draw_table(cam, s=1):
+    """The table as the tracker reads it, drawn s times as large (OpenCV's own smoothing puts an
+    edge up to half a pixel out, so the fine pictures are drawn large and shrunk): cloth on the
+    bed and the cushion tops, a dark line under each side cushion's nose, the baulk cushion's
+    dark face, the lit top of the top cushion, the baulk line and the D."""
+    img = np.zeros((1080 * s, 1920 * s, 3), np.uint8)
+    img[:] = FLOOR
+    _poly(img, cam, _box(T.HALF_L + 0.18, T.HALF_W + 0.18, 0.04), RAIL, s)
+    _poly(img, cam, _box(T.HALF_L + 0.065, T.HALF_W + 0.065, T.NOSE_H), CUSHION, s)
+    _poly(img, cam, _box(T.HALF_L, T.HALF_W, 0.0, T.NOSE_H), BED, s)
+    _poly(img, cam, np.vstack([_edge([-T.HALF_L, -T.HALF_W, T.NOSE_H], [-T.HALF_L, T.HALF_W, T.NOSE_H]),
+                               _edge([-T.HALF_L, T.HALF_W, 0.0], [-T.HALF_L, -T.HALF_W, 0.0])]), DARK, s)
+    for y in (-T.HALF_W, T.HALF_W):
+        line = cam.project(_edge([-T.HALF_L, y, T.NOSE_H / 2], [T.HALF_L, y, T.NOSE_H / 2], 80))
+        cv2.polylines(img, [_at(line, s)], False, DARK, 4 * s)
+    marks = (52, 152, 62)
+    cv2.polylines(img, [_at(cam.project(_edge([T.BAULK_X, -T.HALF_W, 0], [T.BAULK_X, T.HALF_W, 0])), s)], False, marks, 2 * s)
+    a = np.radians(np.arange(90, 271, 2))
+    arc = np.column_stack([T.BAULK_X + T.D_RADIUS * np.cos(a), T.D_RADIUS * np.sin(a), np.zeros(len(a))])
+    cv2.polylines(img, [_at(cam.project(arc), s)], False, marks, 2 * s)
+    return img
+
+
+def draw_ball(img, cam, name, xy, s=1):
+    """A ball as the tracker reads one: its shadow below, its body the size the camera makes it,
+    and on a dark ball the lamp's reflection near the top."""
+    c, m = cam.ball_axes(xy)
+    th = np.radians(np.arange(0, 360, 5))
+    ring = (m @ np.vstack([np.cos(th), np.sin(th)])).T
+    rx, ry = abs(m[0, 0]), abs(m[1, 1])
+    cv2.fillPoly(img, [_at(c + ring * 0.9 + [0, 0.45 * ry], s)], (12, 40, 14))
+    body = cv2.cvtColor(np.uint8([[T.BODY[name]]]), cv2.COLOR_YCrCb2BGR)[0, 0]
+    cv2.fillPoly(img, [_at(c + ring, s)], tuple(int(v) for v in body))
+    if T.BODY[name][0] < 120:
+        g = c + [GLINT["gx"][0] * rx, GLINT["gy"][0] * ry]
+        cv2.fillPoly(img, [_at(g + ring * 0.22, s)], (250, 250, 250))
+
+
+def shrink(img, s):
+    return cv2.resize(img, None, fx=1.0 / s, fy=1.0 / s, interpolation=cv2.INTER_AREA)
+
+
+def soften(img):
+    return cv2.GaussianBlur(img, (0, 0), 1.0)
+
+
+def balls():
+    return [(name, np.array(T.SPOTS[name] if xy is None else xy, float)) for name, xy in BALLS]
+
+
+@unittest.skipUnless(HAVE, NEED)
+class CameraAndBalls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cam = true_camera()
+        frame = draw_table(cls.cam, FINE)
+        cls.bare = soften(shrink(frame, FINE))
+        for name, xy in balls():
+            draw_ball(frame, cls.cam, name, xy, FINE)
+        cls.frame = soften(shrink(frame, FINE))
+        cls.fit, cls.report, cls.glint, _, cls.spots = T.calibrate([cls.frame], cls.frame, cls.bare,
+                                                                   ["yellow", "green", "brown", "blue", "black"], lambda *_: None)
+
+    def test_the_lines_fit(self):
+        for kind in ("left", "right", "baulk", "top", "baulk line", "D"):
+            self.assertIn(kind, self.report)
+            # three balls stand on the baulk line and the D, as in a film
+            self.assertLess(self.report[kind]["rms_m"], 0.004 if kind in ("baulk line", "D") else 0.002, kind)
+
+    def test_the_camera_maps_the_table_within_3_mm(self):
+        xs, ys = np.meshgrid(np.linspace(-T.HALF_L + 0.03, T.HALF_L - 0.03, 15), np.linspace(-T.HALF_W + 0.03, T.HALF_W - 0.03, 9))
+        grid = np.column_stack([xs.ravel(), ys.ravel()])
+        back = self.fit.to_table(self.cam.ball_px(grid), T.R)
+        self.assertLess(float(np.abs(back - grid).max()), 0.003)
+
+    def test_every_ball_is_found_within_3_mm(self):
+        found = T.Finder(self.fit, self.bare, GLINT).find(self.frame)
+        self.assertEqual(len(found), len(BALLS))
+        for name, xy in balls():
+            near = min(found, key=lambda b: np.hypot(*(b["xy"] - xy)))
+            self.assertEqual(near["ball"], name)
+            self.assertLess(float(np.hypot(*(near["xy"] - xy))), 0.003, f"{name} at {xy}")
+
+    def test_touching_balls_are_two_balls(self):
+        found = T.Finder(self.fit, self.bare, GLINT).find(self.frame)
+        pair = sorted((b for b in found if b["ball"] == "red" and abs(b["xy"][1] - 0.25) < 0.02), key=lambda b: b["xy"][0])
+        self.assertEqual(len(pair), 2)
+        self.assertAlmostEqual(float(pair[1]["xy"][0] - pair[0]["xy"][0]), 0.0525, delta=0.004)
+
+    def test_the_colours_on_their_spots_are_reported_there(self):
+        for name in ("yellow", "green", "brown", "blue", "black"):
+            self.assertLess(float(np.hypot(*self.spots[name]["off_m"])), 0.003, name)
+
+    def test_a_picture_that_is_not_the_table_is_refused(self):
+        with self.assertRaises(Exception):
+            T.calibrate([], np.full((1080, 1920, 3), 90, np.uint8), self.bare, [], lambda *_: None)
+
+
+@unittest.skipUnless(HAVE, NEED)
+class StrikeAndStop(unittest.TestCase):
+    def test_a_drawn_cue_ball_gives_its_strike_and_stop(self):
+        cam = true_camera()
+        table = draw_table(cam)
+        bare = soften(table)
+        fnd = T.Finder(cam, bare)
+        start, end = np.array([-0.6, 0.3]), np.array([0.7, -0.35])
+        # at rest for 14 frames, then 20 frames of a slowing run, then at rest
+        place = [start] * 14 + [start + (end - start) * (1 - (1 - k / 20) ** 2) for k in range(1, 21)] + [end] * 16
+
+        def frames():
+            for i, xy in enumerate(place):
+                f = table.copy()
+                draw_ball(f, cam, "cue", xy)
+                draw_ball(f, cam, "yellow", np.array(T.SPOTS["yellow"]))
+                yield 100 + i, soften(f)
+
+        numbers, pos = T.cue_series(frames(), fnd)
+        shots = T.strikes_and_stops(numbers, pos)
+        self.assertEqual(len(shots), 1)
+        self.assertEqual(shots[0]["strike"], 100 + 14)
+        self.assertLessEqual(abs(shots[0]["stop"] - (100 + 34)), 1)
+        self.assertTrue(shots[0]["seen_strike"] and shots[0]["seen_stop"])
+
+    def test_a_shot_played_while_the_camera_was_away_is_not_seen(self):
+        a, b = np.array([400.0, 300.0]), np.array([900.0, 600.0])
+        numbers = list(range(0, 30)) + list(range(80, 110))
+        shots = T.strikes_and_stops(numbers, np.array([a] * 30 + [b] * 30))
+        self.assertEqual(len(shots), 1)
+        self.assertFalse(shots[0]["seen_strike"])
+        self.assertFalse(shots[0]["seen_stop"])
+        self.assertEqual((shots[0]["strike"], shots[0]["stop"]), (30, 80))
+
+    def test_a_ball_hidden_and_seen_again_in_place_has_not_been_played(self):
+        a = np.array([400.0, 300.0])
+        pos = np.array([a] * 20 + [[np.nan, np.nan]] * 10 + [a + 0.2] * 20)
+        self.assertEqual(T.strikes_and_stops(list(range(50)), pos), [])
+
+    def test_the_cue_laid_beside_the_ball_is_not_a_shot(self):
+        # the white ferrule pulls the ball's lit centre a pixel and a half for half a second
+        a, b = np.array([400.0, 300.0]), np.array([700.0, 500.0])
+        run = [a + (b - a) * k / 10 for k in range(1, 10)]
+        pos = np.array([a] * 20 + [a + [1.5, 0.0]] * 12 + run + [b] * 20)
+        shots = T.strikes_and_stops(list(range(len(pos))), pos)
+        self.assertEqual(len(shots), 1)
+        self.assertEqual(shots[0]["strike"], 32)
+        self.assertTrue(shots[0]["seen_strike"])
+
+    def test_a_hand_is_not_taken_for_the_ball(self):
+        last = np.array([400.0, 300.0])
+        hand = {"c": np.array([470.0, 280.0]), "share": 3.4, "w": 6.5, "h": 5.3}
+        knuckle = {"c": np.array([480.0, 300.0]), "share": 0.58, "w": 1.9, "h": 1.7}
+        streak = {"c": np.array([330.0, 340.0]), "share": 1.3, "w": 2.6, "h": 2.4}
+        self.assertIsNone(T.pick_cue([hand], last, 1))
+        self.assertIs(T.pick_cue([hand, streak], last, 1), streak)
+        # a ball-shaped part of the hand that was there a frame ago is known by that
+        self.assertEqual(T.carried_on([hand, knuckle, streak], [np.array([480.5, 300.2])]), [knuckle])
+
+
+@unittest.skipUnless(HAVE, NEED)
+class Events(unittest.TestCase):
+    def track(self):
+        """Along +x at 2 m/s into a red, off it at 60 degrees and 1 m/s to the left cushion, back
+        off that slowing to a stop: 25 points a second."""
+        start = np.array([0.0, 0.0])
+        red = np.array([0.5, 0.02])
+        s_c = red[0] - math.sqrt((2 * T.R) ** 2 - red[1] ** 2)
+        contact = np.array([s_c, 0.0])
+        t_c = s_c / 2.0
+        u1 = np.array([math.cos(math.radians(60)), math.sin(math.radians(60))])
+        wall = T.HALF_W - T.R
+        t_w = t_c + (wall - contact[1]) / u1[1] / 1.0
+        at_wall = contact + u1 * (t_w - t_c)
+        u2 = np.array([u1[0], -u1[1]])
+        t, xy = [], []
+        for k in range(1, 120):
+            tk = k / 25.0 - 0.013
+            if tk <= t_c:
+                p = start + np.array([2.0 * tk, 0.0])
+            elif tk <= t_w:
+                p = contact + u1 * (tk - t_c)
+            else:
+                d = tk - t_w
+                p = at_wall + u2 * (0.8 * min(d, 2.0) - 0.2 * min(d, 2.0) ** 2)
+            t.append(tk)
+            xy.append(p)
+        return np.array(t), np.array(xy), start, red, contact, t_c, at_wall, t_w
+
+    def test_the_first_ball_the_cushion_and_the_stop(self):
+        t, xy, start, red, contact, t_c, at_wall, t_w = self.track()
+        others = [("red", red), ("black", np.array(T.SPOTS["black"]))]
+        hit = T.first_contact(t, xy, start, others)
+        self.assertEqual(hit["index"], 0)
+        self.assertLess(float(np.hypot(*(hit["r"] - contact))), 0.003)
+        self.assertAlmostEqual(hit["t"], t_c, delta=0.01)
+        self.assertAlmostEqual(hit["speed"], 2.0, delta=0.05)
+        later = t > hit["t"]
+        events = T.read_events(np.concatenate([[hit["t"]], t[later]]), np.vstack([hit["r"], xy[later]]), hit["r"], others, 0)
+        self.assertEqual([e["kind"] for e in events], ["cushion", "stop"])
+        cushion, stop = events
+        self.assertEqual(cushion["with"], "left")
+        self.assertLess(abs(cushion["off_m"]), 0.003)
+        self.assertLess(float(np.hypot(*(cushion["r"] - at_wall))), 0.005)
+        self.assertAlmostEqual(cushion["t"], t_w, delta=0.03)
+        self.assertLess(float(np.hypot(*(stop["r"] - xy[-1]))), 0.002)
+
+
+if __name__ == "__main__":
+    unittest.main()
