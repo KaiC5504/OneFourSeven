@@ -1,4 +1,4 @@
-# Calibration targets C1-C14
+# Calibration targets C1-C15
 
 The independent calibration suite for spec 7.11, in `core/tests/calibration/` (the
 `ofs_calibration_tests` executable, ctest label `calibration`). Every expected value is written

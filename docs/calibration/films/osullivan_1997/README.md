@@ -82,7 +82,8 @@ also has:
   when not seen;
 - `after_contact`: the cue ball's speed and heading over the first 0.12 s after the first ball, or
   null;
-- `moved`: every other ball that moved, with where it lay and where it stopped;
+- `moved`: every other ball that moved, with where it lay and where it stopped (the fit holds
+  each, weakly, to where it stopped, and every ball not listed to where it lay);
 - `next_start`: the layout the next shot starts from, when the referee has re-spotted a colour
   (the next shot's own `balls` is what its fixture uses).
 
@@ -127,8 +128,61 @@ also has:
   - `not_met`: balls the cue ball did not meet though an event says it did, each `near` the
     place the ball lay: an inferred contact is dropped, a turn read as that ball becomes a
     `bend`, and the ball's entry in `moved` says so;
+  - `met`: balls the cue ball met at a time the track does not show, or shows as another
+    ball's, each `near` the place the ball lay and `video_s` the frame of the contact: the
+    turn of the track there becomes the contact with that ball, any other event with it a
+    `bend`, and where the track does not turn a contact is added, placed on the track;
+  - `moved`: balls of one colour that `moved` would pair the wrong way round (it pairs each
+    ball that moved with the nearest found afterwards), each `from` near where it lay and `to`
+    near where it stopped; such an entry of `moved` is marked `"how": "hand"`;
+  - `all_at_rest_s`: when the last ball stopped, seconds into the video, where that is later
+    than the index's `stop_s` and the track itself wants no change; it becomes
+    `video_times.all_at_rest`;
   - `object_ball`: `pocket` (one of `top left corner`, `top right corner`, `left middle`,
     `right middle`, `baulk left corner`, `baulk right corner`), overruling the pocket the line
     of centres points at; and which ball it was, by `ball` (a colour) or `near` (a place):
     when the strike was not seen, where the one ball gone afterwards does not say, and in a
     shot seen whole, when it is not the first ball the cue ball met.
+
+## The fit: `fit_hand.json`, `fit.json`, `fit_report.md`
+
+`tools/film/write_break.py` fits each shot on the committed table (the design's 7.2;
+`docs/calibration/targets.md`, "The filmed break") and writes the fixtures
+`core/tests/fixtures/positions/os97_<nn>.json`, which that folder's README describes:
+
+    uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json [--only=24] [--judge]
+
+`fit_hand.json` is what the fit is told by hand, and the only one of the three to edit. Under
+`shots`, by shot number, any of:
+
+- `object_heading_deg`: the potted ball's run, where the tracker could not follow it and it was
+  read off the frames;
+- `cushions`: every cushion the film shows the cue ball take, in order, where a cutaway's own
+  camera shows what the overhead one missed; with it the run counts as seen whole for its
+  cushions. A name alone is a cushion seen and never measured (`cushions_how` says how it is
+  known). `{"cushion", "r", "after_first_ball_s", "how"}` is one measured by hand off that
+  camera's frames: the cue ball's centre at the cushion, the time from the first ball met, and
+  from what and how well;
+- `opening`: `{"tries", "reach_m", "seed"}`, for a shot that opens a pack. No search by slope
+  finds such a shot's finish, so after the usual fit that many trials are made, each moving the
+  strike a little or the balls the cue ball meets after the pot (none further than `reach_m`
+  from where it was measured), and the best is kept. The same `seed` makes the same trials;
+- `remark`: a sentence for the fixture's note and the report;
+- `speeds` and `starts`: cue speeds to search from and how many places the search sets out
+  from, for a shot the search loses.
+
+`fit.json` holds what the tool found, a line for each shot, and `fit_report.md` is the table made
+from it. Neither is edited or read by the game or a test. A line has the strike in the strip's
+words (`strike`), the `loss` and its `terms`, how far the cue ball stops from the film's
+(`stop_off`), our cushions and the film's (`ours` and `film` up to the cannon, `all_ours` and
+`all_film` to the end), the `required` points missed, `loose`, `moves` (balls put elsewhere than
+measured, within their measuring error, each with `why` when it was not to make the shot
+playable), `others` (every other ball that ran, in the film or in ours: how far ours ran, how
+far the film's, and how far apart they rest; `gap_m` null for one of ours that drops),
+`spins_on_s` (how long the cue ball goes on spinning on the spot after every ball has stopped),
+`decided`, `speeds` and `rolling_leg` (the report's two findings) and `q` (where in the range of
+directions that drop the potted ball is sent).
+
+A shot fitted again (`--only`) replaces its fixture and its line, unless it now misses a required
+point or is loose where the kept fit was neither (`--force` writes it all the same). `--judge` fits
+nothing: every fixture's strike is played again and the two files rewritten.
