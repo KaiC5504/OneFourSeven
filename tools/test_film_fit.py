@@ -282,6 +282,9 @@ class BreakScoring(unittest.TestCase):
         self.assertAlmostEqual(self.score(record(cue=cue))[1]["terms"]["speed"], 1.0, places=6)
         # a run to the first ball that was not measured says nothing
         self.assertNotIn("speed", self.score(record(cue=cue), shot=made_shot(cue_speed_before=None))[1]["terms"])
+        free = made_shot()
+        free.speed_held = False
+        self.assertNotIn("speed", self.score(record(cue=cue), shot=free)[1]["terms"])
 
     def test_the_heading_off_the_first_ball(self):
         cue = record()["segments"][0]
@@ -496,6 +499,77 @@ class Bands(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
+class TheSearch(unittest.TestCase):
+    """fit_break on a made-up loss: a bowl about one strike, and nothing but missed points where
+    the object ball is sent outside `aims`."""
+    BEST = (2.3, 0.1, -0.2)
+
+    def fit(self, aims):
+        lo, hi = aims
+        asked = []
+
+        class Shot(fitshot.Shot):
+            def objective_break(self, params):
+                def f(x):
+                    speed, tx, ty, q = (float(c) for c in x)
+                    asked.append(q)
+                    if not (0.0 <= q <= 1.0 and fitshot.MIN_SPEED <= speed <= 6.5):
+                        return 1e4
+                    if not lo <= q <= hi:
+                        return fitshot.REQUIRED_COST
+                    best = TheSearch.BEST
+                    return (((speed - best[0]) / 0.1) ** 2 + ((tx - best[1]) / 0.05) ** 2 + ((ty - best[2]) / 0.05) ** 2
+                            + ((q - (lo + hi) / 2) / 0.1) ** 2)
+                return f
+
+            def shoot_break(self, params, speed, tx, ty, q=None):
+                return {"x": (speed, tx, ty, q)}
+
+            def score_break(self, rec, x):
+                return self.objective_break(None)(x), {"terms": {}}
+
+        loss, x, info, rec = Shot(None, tag="test", data=copy.deepcopy(SHOT)).fit_break()
+        return loss, x, asked
+
+    def test_from_the_middle_of_the_pot(self):
+        loss, x, asked = self.fit((0.3, 0.7))
+        self.assertLess(loss, 0.5)
+        for got, want in zip(x, self.BEST + (0.5,)):
+            self.assertAlmostEqual(got, want, delta=0.05)
+        # the grid was not laid again across the range
+        self.assertNotIn(fitshot.WIDER_AIMS[0], asked)
+
+    def test_free_of_the_films_speed(self):
+        # held to the film's speed the strike sits at 2.3 m/s; left free, the rest of the film wants 2.0
+        class Shot(fitshot.Shot):
+            def objective_break(self, params):
+                want = 2.3 if self.speed_held else 2.0
+                return lambda x: ((float(x[0]) - want) / 0.1) ** 2 + ((float(x[3]) - 0.5) / 0.2) ** 2
+
+            def shoot_break(self, params, speed, tx, ty, q=None):
+                return record(cue=[seg(0.0, (0.0, -0.3), (0.0, speed + ROLL * 0.4)), seg(0.4, CONTACT, (0.5, 0.3))])
+
+            def score_break(self, rec, x):
+                return self.objective_break(None)(x), {"required": self.missed, "terms": {}, "m": {"t0": 0.4}}
+
+        shot = Shot(None, tag="test", data=copy.deepcopy(SHOT))
+        shot.missed = []
+        best, before = shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5))
+        self.assertAlmostEqual(best[0], 2.0, delta=0.01)
+        self.assertAlmostEqual(before, best[0], places=6)
+        self.assertTrue(shot.speed_held)
+        shot.missed = ["the cue ball passes 3.0 cm from red (ball 2)"]
+        self.assertIsNone(shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5)))
+
+    def test_sets_out_again_from_across_the_range(self):
+        # only a ball sent near one side of the pocket lets the cue ball do what the film's did
+        loss, x, asked = self.fit((0.75, 0.95))
+        self.assertLess(loss, 0.5)
+        for got, want in zip(x, self.BEST + (0.85,)):
+            self.assertAlmostEqual(got, want, delta=0.05)
+        self.assertIn(fitshot.WIDER_AIMS[0], asked)
+
+
 class BallMovingSearch(unittest.TestCase):
     """Reds across the cue ball's way: ball 3 at (0.05, 0.12) before the first red, and in one test
     ball 4 just off its line after it. The stand-in refit clears a ball once it has moved `clear[i]`
@@ -627,7 +701,8 @@ class FixtureWriter(unittest.TestCase):
             path.write_text(json.dumps({"title": "T", "shots": [{"position": "os97_02", "ball": "black", "hint": "Screw back."},
                                                                  {"position": "os97_05", "ball": "red", "hint": "Kept."}]}))
             fx, row = self.write(record())
-            rows = [dict(row, n=2, name="os97_02", ball="black"), dict(row, n=1, name="os97_01"),
+            rows = [dict(row, n=2, name="os97_02", ball="black", speeds=dict(row["speeds"], free_before=1.8, free_pace=0.41)),
+                    dict(row, n=1, name="os97_01"),
                     {"n": 3, "name": "os97_03", "error": "ValueError: no stop"}]
             write_break.update_break(path, rows)
             shots = json.loads(path.read_text())["shots"]
@@ -643,7 +718,10 @@ class FixtureWriter(unittest.TestCase):
                 self.assertIn(heading, table)
             self.assertIn("None: every shot takes the film's cushions", table)
             # the made-up film's cue ball ran at 2.0 m/s before the red, as the made-up record's does
-            self.assertIn("| 1 | 2.00 | 2.00 | 1.00 | 0.50 | ", table)
+            self.assertIn("| 1 | 2.00 | 2.00 | 1.00 | - | - | 0.50 | ", table)
+            # shot 2's fit, set free of the film's speed, sends the cue ball in at 1.8 m/s
+            self.assertIn("| 2 | 2.00 | 2.00 | 1.00 | 1.80 | 0.90 | 0.50 | ", table)
+            self.assertIn("median 0.90, from 0.90 to 0.90 over 1 shots", table)
 
     def test_the_report_says_what_decided_and_what_is_loose(self):
         fx, row = self.write(record(end=(0.9, 0.1)))

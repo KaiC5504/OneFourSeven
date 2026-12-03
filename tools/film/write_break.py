@@ -16,11 +16,13 @@ and named.json.
 (the potted ball's run read off the frames where the tracker could not follow it), `cushions` (every
 cushion the film shows the cue ball take, in order, where a cutaway's own camera shows what the
 overhead one missed, and `cushions_how` for one never measured), `speeds` (cue speeds to search from),
-`starts` (how many places the search sets out from, 3 unless given) and `remark` (a sentence for the
+`starts` (how many places the search sets out from, 4 unless given) and `remark` (a sentence for the
 fixture's note and the report).
 
 --only fits those shots and leaves the others' fixtures and their lines in fit.json as they are.
---judge fits nothing: every fixture's strike is played again and judged, and the report rewritten.
+--judge fits no fixture: every fixture's strike is played again and judged, and the report rewritten.
+Either way each strike is also searched again with the film's speed into the first ball left out of
+the loss (fitshot.free_of_speed), for the report's pace finding only.
 
 usage: uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json
            [--only=1,2,3] [--jobs=2] [--prefix=os97] [--out=DIR] [--report=FILE] [--judge]
@@ -192,6 +194,19 @@ def speeds(shot, rec, m):
             "film_off_the_cue": film.get("off_the_cue"), "film_before": film.get("speed")}
 
 
+def free_speeds(shot, x):
+    """What `speeds` gains from the fit set free of the film's speed: our pace and our cue ball's
+    speed into the first ball then. Empty where the film measured no speed or the free fit fails."""
+    if not (shot.cue_speed_before and shot.first_seen):
+        return {}
+    free = shot.free_of_speed(None, x)
+    if free is None:
+        return {}
+    best, before = free
+    pace = (best[0] / shot.table()["max_cue_speed_m_s"]) ** (1.0 / fitshot.PACE_EXPONENT)
+    return {"free_before": round(before, 3), "free_pace": round(pace, 3)}
+
+
 def rolling_leg(d, min_points=10, min_m=0.25):
     """The cloth's rolling resistance from a shot's last leg: the cue ball's points from 0.4 s after
     its last ball, cushion or bend down to rest, fitted as a ball slowing evenly (the root of the
@@ -273,6 +288,8 @@ def work(job):
         fx, row = fixture(shot, result, moves, n, name, film_path_of(path), who, hand.get("remark", ""))
         row["decided"] = shot.decided(None, result[1], result[2])
         row["q"] = round(float(result[1][3]), 3)
+        if row["speeds"]:
+            row["speeds"].update(free_speeds(shot, [fx["strike"]["speed_m_s"], fx["strike"]["tip_x"], fx["strike"]["tip_y"], row["q"]]))
         row["remark"] = hand.get("remark", "")
         return n, (fx, row)
     except Exception as e:  # one bad shot file must not stop the break
@@ -299,6 +316,9 @@ def judge_again(job):
         for key in ("decided", "q", "remark"):
             if kept and key in kept:
                 row[key] = kept[key]
+        if row["speeds"] and "q" in row:
+            shot.values = fitshot.table_values()
+            row["speeds"].update(free_speeds(shot, [s["speed_m_s"], s["tip_x"], s["tip_y"], row["q"]]))
         return n, (None, row)
     except Exception as e:
         return n, (None, {"n": n, "name": name, "error": f"{type(e).__name__}: {e}"})
@@ -393,16 +413,33 @@ def report(rows, title):
     fast = [r for r in good if r.get("speeds") and r["speeds"].get("film_before")]
     out += ["", "## How much softer our table plays the break (recorded, not applied)", ""]
     if fast:
-        ratios = [r["speeds"]["ours_before"] / r["speeds"]["film_before"] for r in fast]
-        out += ["The cue ball's speed just before the first ball, ours over the film's, for the %d shots whose run to "
-                "the first ball was measured: median %.2f, from %.2f to %.2f. A ratio under 1 is our table needing "
-                "less pace for the same shot." % (len(fast), median(ratios), min(ratios), max(ratios)), "",
-                "| Shot | Film (m/s) | Ours (m/s) | Ours / film | Edit's pace | Our pace |", "| --- | --- | --- | --- | --- | --- |"]
-        for r, ratio in zip(fast, ratios):
-            pace = r["named"].get("pace")
-            out.append("| %d | %.2f | %.2f | %.2f | %s | %.2f |" % (
-                r["n"], r["speeds"]["film_before"], r["speeds"]["ours_before"], ratio,
-                "%.2f" % pace if isinstance(pace, (int, float)) else "-", r["strike"][2]))
+        free = [r for r in fast if r["speeds"].get("free_before")]
+        held = [r["speeds"]["ours_before"] / r["speeds"]["film_before"] for r in fast]
+        out.append("The cue ball's speed just before the first ball, ours over the film's, for the %d shots whose run to "
+                   "the first ball was measured. A ratio under 1 is our table wanting less pace for the same shot. The "
+                   "fit holds our speed to the film's, weakly (15 per cent off costs what 5 cm of stop costs): so held, "
+                   "median %.2f, from %.2f to %.2f." % (len(fast), median(held), min(held), max(held)))
+        if free:
+            ratios = [r["speeds"]["free_before"] / r["speeds"]["film_before"] for r in free]
+            out[-1] += (" Free is each fitted strike searched again with the film's speed left out, the pace our table "
+                        "wants to send the cue ball where the film's went: median %.2f, from %.2f to %.2f over %d shots." % (
+                            median(ratios), min(ratios), max(ratios), len(free)))
+        paces = [r["strike"][2] - r["named"]["pace"] for r in good if isinstance(r["named"].get("pace"), (int, float))]
+        if paces:
+            out.append("")
+            out.append("The edit's pace bar is not our power bar: over the %d shots it names, ours stands %.2f higher at "
+                       "the median (from %+.2f to %+.2f) for strikes whose measured speeds agree." % (
+                           len(paces), median(paces), min(paces), max(paces)))
+        out += ["", "| Shot | Film (m/s) | Ours, held (m/s) | Held / film | Ours, free (m/s) | Free / film | Edit's pace | Our pace | Our pace, free |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for r, ratio in zip(fast, held):
+            pace, sp = r["named"].get("pace"), r["speeds"]
+            out.append("| %d | %.2f | %.2f | %.2f | %s | %s | %s | %.2f | %s |" % (
+                r["n"], sp["film_before"], sp["ours_before"], ratio,
+                "%.2f" % sp["free_before"] if sp.get("free_before") else "-",
+                "%.2f" % (sp["free_before"] / sp["film_before"]) if sp.get("free_before") else "-",
+                "%.2f" % pace if isinstance(pace, (int, float)) else "-", r["strike"][2],
+                "%.2f" % sp["free_pace"] if sp.get("free_pace") else "-"))
     else:
         out.append("No shot's run to the first ball was measured.")
     return "\n".join(out) + "\n"

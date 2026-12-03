@@ -69,6 +69,11 @@ KISS_SPAN_DEG = 6.0
 # A part of the strike is the film's when moving it this far (of the miscue limit, or of the pace),
 # the pace fitted again, costs the film's terms this much: about 5 cm of stop.
 DECIDED_STEP, DECIDED_PACE, DECIDED_COST = 0.2, 0.15, 1.0
+# A search from the middle of the pot's range that ends worse than this (a stop 15 cm off costs 9)
+# sets out again from across the range: a cannon long after the pot can turn on where in the pocket
+# the ball is sent, and no strike aimed at the middle comes near it.
+WIDER_ABOVE = 9.0
+WIDER_AIMS = (0.1, 0.3, 0.7, 0.9)
 SEEN = ("all", "start and finish", "start, finish and part of the run")
 # Fractions of the miscue limit: height is tip_y (top positive), side tip_x (right positive).
 INF = float("inf")
@@ -297,6 +302,8 @@ class Shot:
         self.seen = self.d.get("seen")
         self.break_shot = "seen" in self.d or "named" in self.d
         self.values, self.starts = None, 4
+        # off only for free_of_speed(), which asks what pace our table wants for the shot
+        self.speed_held = True
         if self.break_shot:
             self.read_break(ev, balls_hit, turns)
 
@@ -976,7 +983,7 @@ class Shot:
                 h = self.heading_after(rec, m["t0"])
                 if h is not None:
                     terms["heading"] = (((h - self.after_heading + 180.0) % 360.0 - 180.0) / self.after_heading_err) ** 2
-            if self.cue_speed_before and self.first_seen:
+            if self.cue_speed_before and self.first_seen and self.speed_held:
                 # the film's own speed into the first ball settles pace against screw before the edit's bar does
                 v_in = velocity(rec, 0, m["t0"], v, before=True)
                 terms["speed"] = ((math.hypot(v_in[0], v_in[1]) - self.cue_speed_before)
@@ -1048,30 +1055,36 @@ class Shot:
     def fit_break(self, params=None):
         self.values = table_values(params)
         f = self.objective_break(params)
-        grid = []
         tips = [(float(tx), float(ty)) for tx in np.linspace(-0.42, 0.42, 7) for ty in np.linspace(-0.42, 0.42, 7)
                 if math.hypot(tx, ty) <= 0.53]
         seeds = self.seeds(self.values["max_cue_speed_m_s"])
         if len(seeds) > 1:
             # a screw shot's finish can turn on a few per cent of pace: ten paces across what the seeds span
             seeds = [float(s) for s in np.geomspace(seeds[0], seeds[-1], 10)]
-        for sp in seeds:
-            for tx, ty in tips + list(self.named_tips()):
-                x = (sp, tx, ty, 0.5)
-                grid.append((f(x), x))
-        grid.sort()
-        best = (INF, None)
-        chosen = []
-        for loss, x in grid:
-            # starts apart from each other, so one basin is not searched three times
-            if all(abs(x[0] - c[0]) > 0.12 * c[0] or math.hypot(x[1] - c[1], x[2] - c[2]) > 0.15 for c in chosen):
-                chosen.append(x)
-            if len(chosen) == self.starts:
-                break
-        for x0 in chosen:
-            res = self.search(f, x0, (0.1, 0.05, 0.05, 0.2), 220)
-            if res.fun < best[0]:
-                best = (res.fun, res.x)
+
+        def descend(aims):
+            grid = sorted((f(x), x) for x in ((sp, tx, ty, q) for q in aims for sp in seeds
+                                              for tx, ty in tips + list(self.named_tips())))
+            best = (INF, None)
+            chosen = []
+            for loss, x in grid:
+                # starts apart from each other, so one basin is not searched three times
+                if all(abs(x[0] - c[0]) > 0.12 * c[0] or math.hypot(x[1] - c[1], x[2] - c[2]) > 0.15
+                       or abs(x[3] - c[3]) > 0.15 for c in chosen):
+                    chosen.append(x)
+                if len(chosen) == self.starts:
+                    break
+            for x0 in chosen:
+                res = self.search(f, x0, (0.1, 0.05, 0.05, 0.2), 220)
+                if res.fun < best[0]:
+                    best = (res.fun, res.x)
+            return best
+
+        best = descend((0.5,))
+        if best[0] > WIDER_ABOVE:
+            wider = descend(WIDER_AIMS)
+            if wider[0] < best[0]:
+                best = wider
         res = self.search(f, best[1], (0.03, 0.02, 0.02, 0.1), 120)
         if res.fun < best[0]:
             best = (res.fun, res.x)
@@ -1090,6 +1103,26 @@ class Shot:
         rec = self.shoot_break(params, *x)
         s, info = self.score_break(rec, x)
         return s, x, info, rec
+
+    def free_of_speed(self, params, x):
+        """The strike a short search from x settles on when the film's speed into the first ball is
+        left out of the loss, and our cue ball's speed into the first ball with it: the pace our
+        table wants for the shot, for the report's finding. None when it loses a required point."""
+        self.values = self.values or table_values(params)
+        self.speed_held = False
+        try:
+            f = self.objective_break(params)
+            x0 = [float(c) for c in x] + ([0.5] if len(x) == 3 else [])
+            res = self.search(f, x0, (0.05, 0.03, 0.03, 0.1), 150)
+            best = [float(c) for c in res.x] if res.fun < f(x0) else x0
+            rec = self.shoot_break(params, *best)
+            info = self.score_break(rec, best)[1]
+        finally:
+            self.speed_held = True
+        if info["required"] or not info.get("m"):
+            return None
+        v_in = velocity(rec, 0, info["m"]["t0"], self.table(), before=True)
+        return best, math.hypot(v_in[0], v_in[1])
 
     def clear_of_edges(self, t, edges):
         """A tip offset moved PRIOR_MARGIN clear of TipWords' band edges, staying in the band it is in."""
