@@ -34,7 +34,8 @@ record.
 7. Are the dots readable on the phone, and do they hide anything you need?
 8. Your shot at shot 1 (the long red): play it. The line says potted or missed and how far
    your white is from his. Then Again, Show me, Next.
-9. Pro shots, Selby's blue: the ring, your attempt, Show me.
+9. Pro shots, Trump's black with screw and left side: the ring, your attempt, Show me.
+   (Selby's blue has no ring: the film cuts away before his white stops.)
 10. Watch a 147: the strip and the dots on each stroke, no dimmed spin ball or power bar.
 11. Solo frame, Open table: pot a red, name a colour, pot it. It is re-spotted and the break
     counts.
