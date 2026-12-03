@@ -202,6 +202,9 @@ func test_the_result_line_for_a_miss_an_in_off_and_no_filmed_stop() -> void:
 	film.press("again")
 	film.shot_finished(_player([3.0], false, [0.5, 0.1], "json"))
 	check_eq(_last("strip").get("result"), "Potted · 0 cm from his white", "indices and the stop as the harness sends them")
+	film.press("again")
+	film.shot_finished(_player([3], false, STOP_1 + Vector2(-0.346, 0.0), "rounded"))
+	check_eq(_last("strip").get("result"), "Potted · 35 cm from his white", "to the nearest centimetre")
 	film.press("next")
 	check_eq(_last("marks"), {"path": false, "ring": null}, "shot 2: no stop filmed, no ring")
 	film.shot_finished(_player([1], false, Vector2(0.2, 0.2), "no-stop"))
@@ -210,8 +213,9 @@ func test_the_result_line_for_a_miss_an_in_off_and_no_filmed_stop() -> void:
 	var attempts := _logged("film.attempt")
 	check_eq(attempts.map(func(d: Dictionary) -> Array: return [d["shot_id"], d["potted"], d["in_off"], d.has("stop_m")]), [
 			["miss", false, false, true], ["other", false, false, true], ["in-off", false, true, false],
-			["json", true, false, true], ["no-stop", true, false, false]], "each attempt logged")
-	if attempts.size() == 5:
+			["json", true, false, true], ["rounded", true, false, true], ["no-stop", true, false, false]],
+			"each attempt logged")
+	if attempts.size() == 6:
 		check_near(float(attempts[0]["stop_m"]), 0.5, 1e-6, "a miss still measures the white")
 	film.free()
 
