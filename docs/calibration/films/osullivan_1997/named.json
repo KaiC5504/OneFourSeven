@@ -1,0 +1,328 @@
+{
+  "shots": [
+    {
+      "n": 1,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.7,
+      "edit_time_s": 0.47,
+      "note": "Read at 0.47 s and again at 1.97 s. Pace bar x 386 to 462 (76 px), knob centre at x 439.3 (53.3 px in). Dot 0.28 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it. The edit opens on this strip, so its fade-in is not seen. Strip lower than most (bar at y 125 of 1024; most sit at y 103 or 104). In every strip the bar fills and the dot slides out from the centre over about 0.45 s, then the ball picture starts to roll and carries the dot away; values are read once settled."
+    },
+    {
+      "n": 2,
+      "ball": "black",
+      "height": "mid-high",
+      "side": "touch right",
+      "pace": 0.46,
+      "edit_time_s": 8.67,
+      "note": "Read at 8.67 s and again at 10.17 s. Pace bar x 386 to 462 (76 px), knob centre at x 421.3 (35.3 px in). Dot 0.18 R above the centre, 0.05 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 3,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.44,
+      "edit_time_s": 19.07,
+      "note": "Read at 19.07 s and again at 20.57 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.3 (33.3 px in). Dot 0.16 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 4,
+      "ball": "black",
+      "height": "low",
+      "side": "centre",
+      "pace": 0.48,
+      "edit_time_s": 25.33,
+      "note": "Read at 25.33 s and again at 26.83 s. Pace bar x 386 to 462 (76 px), knob centre at x 422.3 (36.3 px in). Dot 0.38 R below the centre, 0.03 R right (R the picture's radius, 30.5 px); about a pixel off the line despite the label."
+    },
+    {
+      "n": 5,
+      "ball": "red",
+      "height": "low",
+      "side": "touch left",
+      "pace": 0.32,
+      "edit_time_s": 33.27,
+      "note": "Read at 33.27 s and again at 34.77 s. Pace bar x 386 to 462 (76 px), knob centre at x 410.0 (24.0 px in). Dot 0.31 R below the centre, 0.05 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 6,
+      "ball": "black",
+      "height": "centre",
+      "side": "touch right",
+      "pace": 0.21,
+      "edit_time_s": 38.97,
+      "note": "Read at 38.97 s and again at 40.47 s. Pace bar x 386 to 462 (76 px), knob centre at x 402.0 (16.0 px in). Dot 0.08 R below the centre, 0.09 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 7,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch right",
+      "pace": 0.34,
+      "edit_time_s": 52.8,
+      "note": "Read at 52.80 s and again at 54.30 s. Pace bar x 386 to 462 (76 px), knob centre at x 412.1 (26.1 px in). Dot 0.14 R below the centre, 0.06 R right (R the picture's radius, 30.5 px). At the first reading a broadcast caption cross-fades behind the strip; the labels stay clear."
+    },
+    {
+      "n": 8,
+      "ball": "black",
+      "height": "mid-high",
+      "side": "touch right",
+      "pace": 0.32,
+      "edit_time_s": 60.43,
+      "note": "Read at 60.43 s and again at 61.93 s. Pace bar x 386 to 462 (76 px), knob centre at x 410.0 (24.0 px in). Dot 0.31 R above the centre, 0.08 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 9,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch right",
+      "pace": 0.38,
+      "edit_time_s": 67.9,
+      "note": "Read at 67.90 s and again at 69.40 s. Pace bar x 386 to 462 (76 px), knob centre at x 415.1 (29.1 px in). Dot 0.25 R below the centre, 0.05 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 10,
+      "ball": "black",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.18,
+      "edit_time_s": 82.27,
+      "note": "Read at 82.27 s and again at 83.77 s. Pace bar x 386 to 462 (76 px), knob centre at x 400.0 (14.0 px in). Dot 0.06 R below the centre, 0.05 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 11,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch right",
+      "pace": 0.26,
+      "edit_time_s": 90.6,
+      "note": "Read at 90.60 s and again at 92.10 s. Pace bar x 386 to 462 (76 px), knob centre at x 406.0 (20.0 px in). Dot 0.15 R below the centre, 0.05 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 12,
+      "ball": "black",
+      "height": "centre",
+      "side": "centre",
+      "pace": 0.44,
+      "edit_time_s": 99.4,
+      "note": "Read at 99.40 s and again at 100.90 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.7 (33.7 px in). Dot level with the centre, on the centre line (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 13,
+      "ball": "red",
+      "height": "mid-high",
+      "side": "touch left",
+      "pace": 0.53,
+      "edit_time_s": 107.63,
+      "note": "Read at 107.63 s and again at 109.13 s. Pace bar x 386 to 462 (76 px), knob centre at x 426.5 (40.5 px in). Dot 0.14 R above the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 14,
+      "ball": "black",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.8,
+      "edit_time_s": 115.47,
+      "note": "Read at 115.47 s and again at 116.97 s. Pace bar x 386 to 462 (76 px), knob centre at x 447.0 (61.0 px in). Dot 0.24 R below the centre, 0.08 R left (R the picture's radius, 30.5 px). Strip lower than most (bar at y 163). At the first reading a broadcast caption cross-fades behind the pace bar; the knob is the same at the second."
+    },
+    {
+      "n": 15,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.26,
+      "edit_time_s": 127.6,
+      "note": "Read at 127.60 s and again at 129.10 s. Pace bar x 386 to 462 (76 px), knob centre at x 406.0 (20.0 px in). Dot 0.18 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 16,
+      "ball": "black",
+      "height": "low",
+      "side": "touch right",
+      "pace": 0.58,
+      "edit_time_s": 135.33,
+      "note": "Read at 135.33 s and again at 136.83 s. Pace bar x 386 to 462 (76 px), knob centre at x 429.8 (43.8 px in). Dot 0.45 R below the centre, 0.10 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 17,
+      "ball": "red",
+      "height": "centre",
+      "side": "touch right",
+      "pace": 0.21,
+      "edit_time_s": 144.3,
+      "note": "Read at 144.30 s and again at 145.80 s. Pace bar x 386 to 462 (76 px), knob centre at x 402.0 (16.0 px in). Dot level with the centre, 0.04 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 18,
+      "ball": "black",
+      "height": "mid-high",
+      "side": "touch right",
+      "pace": 0.6,
+      "edit_time_s": 155.33,
+      "note": "Read at 155.33 s and again at 156.83 s. Pace bar x 386 to 462 (76 px), knob centre at x 431.5 (45.5 px in). Dot 0.28 R above the centre, 0.06 R right (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 19,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.32,
+      "edit_time_s": 164.73,
+      "note": "Read at 164.73 s and again at 166.23 s. Pace bar x 386 to 462 (76 px), knob centre at x 410.0 (24.0 px in). Dot 0.20 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 20,
+      "ball": "black",
+      "height": "mid-high",
+      "side": "touch left",
+      "pace": 0.31,
+      "edit_time_s": 170.17,
+      "note": "Read at 170.17 s and again at 171.67 s. Pace bar x 386 to 462 (76 px), knob centre at x 409.3 (23.3 px in). Dot 0.13 R above the centre, 0.06 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 21,
+      "ball": "red",
+      "height": "mid-high",
+      "side": "touch left",
+      "pace": 0.34,
+      "edit_time_s": 182.63,
+      "note": "Read at 182.63 s and again at 184.13 s. Pace bar x 386 to 462 (76 px), knob centre at x 412.0 (26.0 px in). Dot 0.30 R above the centre, 0.04 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 22,
+      "ball": "black",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.46,
+      "edit_time_s": 190.47,
+      "note": "Read at 190.47 s and again at 191.97 s. Pace bar x 386 to 462 (76 px), knob centre at x 420.7 (34.7 px in). Dot 0.23 R below the centre, 0.04 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 23,
+      "ball": "red",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.28,
+      "edit_time_s": 199.83,
+      "note": "Read at 199.83 s and again at 201.33 s. Pace bar x 386 to 462 (76 px), knob centre at x 407.0 (21.0 px in). Dot 0.09 R below the centre, 0.03 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 24,
+      "ball": "black",
+      "height": "mid-high",
+      "side": "touch left",
+      "pace": 0.39,
+      "edit_time_s": 209.4,
+      "note": "Read at 209.40 s and again at 210.90 s. Pace bar x 386 to 462 (76 px), knob centre at x 416.0 (30.0 px in). Dot 0.21 R above the centre, 0.03 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it. Strip lower than most (bar at y 164)."
+    },
+    {
+      "n": 25,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.43,
+      "edit_time_s": 217.77,
+      "note": "Read at 217.77 s and again at 219.27 s. Pace bar x 386 to 462 (76 px), knob centre at x 418.3 (32.3 px in). Dot 0.21 R below the centre, 0.01 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 26,
+      "ball": "black",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.25,
+      "edit_time_s": 223.47,
+      "note": "Read at 223.47 s and again at 224.97 s. Pace bar x 386 to 462 (76 px), knob centre at x 405.0 (19.0 px in). Dot level with the centre, 0.06 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 27,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.43,
+      "edit_time_s": 232.2,
+      "note": "Read at 232.20 s and again at 233.70 s. Pace bar x 386 to 462 (76 px), knob centre at x 418.5 (32.5 px in). Dot 0.15 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it. At the first reading a broadcast caption box cross-fades behind the strip; the labels stay clear."
+    },
+    {
+      "n": 28,
+      "ball": "black",
+      "height": "low",
+      "side": "touch left",
+      "pace": 0.54,
+      "edit_time_s": 238.97,
+      "note": "Read at 238.97 s and again at 240.47 s. Pace bar x 386 to 462 (76 px), knob centre at x 427.3 (41.3 px in). Dot 0.32 R below the centre, 0.07 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 29,
+      "ball": "red",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.54,
+      "edit_time_s": 247.77,
+      "note": "Read at 247.77 s and again at 249.27 s. Pace bar x 386 to 462 (76 px), knob centre at x 426.8 (40.8 px in). Dot 0.22 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    },
+    {
+      "n": 30,
+      "ball": "black",
+      "height": "low",
+      "side": "touch right",
+      "pace": 0.43,
+      "edit_time_s": 256.67,
+      "note": "Read at 256.67 s and again at 258.17 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.0 (33.0 px in). Dot 0.36 R below the centre, 0.11 R right (R the picture's radius, 30.5 px). Strip lower than most (bar at y 164)."
+    },
+    {
+      "n": 31,
+      "ball": "yellow",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.28,
+      "edit_time_s": 267.57,
+      "note": "Read at 267.57 s and again at 269.07 s. Pace bar x 386 to 462 (76 px), knob centre at x 407.0 (21.0 px in). Dot 0.08 R above the centre, 0.05 R left (R the picture's radius, 30.5 px). Labelled centre height, yet the dot sits slightly above the centre."
+    },
+    {
+      "n": 32,
+      "ball": "green",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.62,
+      "edit_time_s": 278.23,
+      "note": "Read at 278.23 s and again at 279.73 s. Pace bar x 386 to 462 (76 px), knob centre at x 433.3 (47.3 px in). Dot 0.09 R below the centre, 0.07 R left (R the picture's radius, 30.5 px)."
+    },
+    {
+      "n": 33,
+      "ball": "brown",
+      "height": "mid-low",
+      "side": "touch right",
+      "pace": 0.56,
+      "edit_time_s": 287.47,
+      "note": "Read at 287.47 s and again at 288.97 s. Pace bar x 451 to 527 (76 px), knob centre at x 493.3 (42.3 px in). Dot 0.15 R below the centre, 0.08 R right (R the picture's radius, 30.5 px). The whole strip is 65 px further right than the others."
+    },
+    {
+      "n": 34,
+      "ball": "blue",
+      "height": "mid-low",
+      "side": "touch left",
+      "pace": 0.43,
+      "edit_time_s": 295.63,
+      "note": "Read at 295.63 s and again at 297.13 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.0 (33.0 px in). Dot 0.18 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it. Strip lower than most (bar at y 164); another of the edit's captions sits above it as it fades in."
+    },
+    {
+      "n": 35,
+      "ball": "pink",
+      "height": "mid-low",
+      "side": "touch right",
+      "pace": 0.44,
+      "edit_time_s": 300.3,
+      "note": "Read at 300.30 s and again at 301.80 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.1 (33.1 px in). Dot 0.27 R below the centre, 0.07 R right (R the picture's radius, 30.5 px). Its strip comes up as the blue's fades out."
+    },
+    {
+      "n": 36,
+      "ball": "black",
+      "height": "centre",
+      "side": "touch left",
+      "pace": 0.43,
+      "edit_time_s": 306.47,
+      "note": "Read at 306.47 s and again at 307.97 s. Pace bar x 386 to 462 (76 px), knob centre at x 418.3 (32.3 px in). Dot 0.06 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+    }
+  ]
+}
