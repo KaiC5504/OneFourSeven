@@ -155,10 +155,10 @@
    0.9289
   ],
   "pocket_name": "top left corner seen from baulk",
-  "heading_out_deg": 165.9,
+  "heading_out_deg": null,
   "line_of_centres_deg": 70.3,
-  "object_ball_speed": 1.11,
-  "note": "The pocket is the one its line points at (1.7 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 12 frames, to (1.08, 0.10); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "object_ball_speed": null,
+  "note": "The pocket is given by hand; the ball itself was not followed (what left its place, at -137.1 degrees and 0.20 m/s, was not on its way into the pocket given, so is not taken for the ball), so heading_out_deg is null and its line is the line of centres; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -655,6 +655,17 @@
    "heading_in_deg": 82.4
   },
   {
+   "kind": "pot",
+   "t": null,
+   "r": [
+    1.8244,
+    0.9289
+   ],
+   "with": "top left corner seen from baulk",
+   "ball": "black",
+   "note": "not timed"
+  },
+  {
    "kind": "bend",
    "t": 0.219,
    "r": [
@@ -701,60 +712,17 @@
    "speed_out": 0.4
   },
   {
-   "kind": "ball",
+   "kind": "bend",
    "t": 0.649,
    "r": [
     1.0499,
     0.0851
    ],
-   "with": "red",
-   "ball_at": [
-    1.0398,
-    0.0038
-   ],
    "heading_in_deg": -162.7,
    "heading_out_deg": -109.9,
    "speed_in": 0.34,
-   "speed_out": 0.27
-  },
-  {
-   "kind": "ball",
-   "t": 0.937,
-   "r": [
-    1.0246,
-    0.0166
-   ],
-   "with": "red",
-   "ball_at": [
-    0.9861,
-    0.027
-   ],
-   "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"
-  },
-  {
-   "kind": "pot",
-   "t": 0.96,
-   "r": [
-    1.8244,
-    0.9289
-   ],
-   "with": "top left corner seen from baulk",
-   "ball": "black",
-   "note": "from the ball's first speed over the distance to the pocket: early, since it slows"
-  },
-  {
-   "kind": "ball",
-   "t": 1.817,
-   "r": [
-    1.0287,
-    -0.039
-   ],
-   "with": "red",
-   "ball_at": [
-    1.0873,
-    -0.0271
-   ],
-   "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"
+   "speed_out": 0.27,
+   "note": "a red lay within reach of this turn; by hand (hand.not_met), the cue ball did not meet it"
   },
   {
    "kind": "stop",
@@ -763,34 +731,6 @@
     1.0285,
     -0.0443
    ]
-  },
-  {
-   "kind": "ball",
-   "t": 2.217,
-   "r": [
-    1.0285,
-    -0.0443
-   ],
-   "with": "red",
-   "ball_at": [
-    1.0414,
-    -0.0533
-   ],
-   "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"
-  },
-  {
-   "kind": "ball",
-   "t": 2.257,
-   "r": [
-    1.0285,
-    -0.0443
-   ],
-   "with": "red",
-   "ball_at": [
-    0.9666,
-    -0.0705
-   ],
-   "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"
   }
  ],
  "cue_speed_before": null,
@@ -824,7 +764,8 @@
     0.9657,
     -0.0266
    ],
-   "by_m": 0.044
+   "by_m": 0.044,
+   "note": "not on the cue ball's path: moved by another ball"
   },
   {
    "ball": "red",
@@ -861,7 +802,8 @@
     1.1029,
     -0.0592
    ],
-   "by_m": 0.1451
+   "by_m": 0.1451,
+   "note": "the cue ball later went through where it lay, so it had gone by then: moved by another ball"
   },
   {
    "ball": "red",
@@ -873,7 +815,8 @@
     0.9149,
     -0.1874
    ],
-   "by_m": 0.1843
+   "by_m": 0.1843,
+   "note": "the cue ball later went through where it lay, so it had gone by then: moved by another ball"
   },
   {
    "ball": "red",
@@ -885,7 +828,8 @@
     0.8031,
     0.1601
    ],
-   "by_m": 0.2837
+   "by_m": 0.2837,
+   "note": "by hand (hand.not_met): not met by the cue ball, moved by another ball"
   },
   {
    "ball": "red",
@@ -897,7 +841,8 @@
     0.7446,
     0.0869
    ],
-   "by_m": 0.3612
+   "by_m": 0.3612,
+   "note": "the cue ball passed touching where it lay (1.82 s after the strike), but the frame before shows no ball of its colour there: moved by another ball first"
   },
   {
    "ball": "red",
@@ -982,28 +927,16 @@
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side (every frame from the strike to 118.2 s, then every second frame to the stop). The layout: every outline on its ball's lit edge; eight reds (six in the pack placed by the lamp's reflection), the six colours and the cue ball. The black on its spot into the top left corner: its own blur, read by hand at 117.32 and 117.40 s, leaves at 70 degrees (the pocket's middle is 68), at about 5 m/s; the score and the next shot's layout (the black back on its spot) agree. The cue ball, 0.4 m from the black, is struck hard (2.5 frames to the black, about 5.6 m/s): it stuns off the black at about 151 degrees and 1.2 m/s into the bottom right red of the pack (as seen from above: the red at (1.088, 0.027)) at 0.375 s, on to the right-hand red at (1.002, 0.075) at 0.56 s, turns back along the pack and creeps through the middle of it, the reds spreading round it, to rest among them at (1.029, -0.044) at 1.94 s. The pink was pushed 8 cm by a red, not by the cue ball.",
-  "rough": "The tracker lost the cue ball in the two frames before the black (117.24 and 117.28 s, a long streak) and so put the contact 5 cm wrong (a 90 degree cut that could not pot the black). Those two points are given by hand: each streak's middle read off the frame (1 px, 2 to 3 mm, from where they are given), placed on the straight line from the cue ball at rest to the contact that sends the black off on its own measured 70 degrees; the contact (1.440, -0.048), a cut of 12 degrees, is good to about 2 degrees. The tracker follows the cue ball, not the black, after the contact, so object_ball's heading_out_deg (165.9), object_ball_speed (1.11) and the pot's time (0.96 s) are the cue ball's and wrong: the black leaves at about 70 degrees and 5 m/s and drops about 0.2 s after the contact; the pocket is given by hand. Among the reds only the first contact (0.375 s) is sure. The second (0.56 s) is seen as a turn but which of two touching reds it was is not; the one at 0.65 s is most likely the same red again. The events marked 'no change of direction seen' are NOT contacts the film shows: at 0.94 s maybe, and those at 1.82, 2.22 and 2.26 s certainly not (the last two come after the stop: the cue ball came to rest where reds had lain before other reds pushed them away). The reds' from-to pairs in `moved` are matched by nearest place, not followed: which red ended where is not known for the six inside the pack (the ends are right; two reds left the pack far towards the right cushion, two towards baulk on the left)."
+  "sure": "Checked against the overlay pictures and the frames side by side (every frame from the strike to 118.2 s, then every second frame to the stop). The layout: every outline on its ball's lit edge; eight reds (six in the pack placed by the lamp's reflection), the six colours and the cue ball. The black on its spot into the top left corner: its own blur, read by hand at 117.32 and 117.40 s, leaves at 70 degrees (the line to the pocket's drop centre is 68), at about 5 m/s; the score and the next shot's layout (the black back on its spot) agree. The cue ball, 0.4 m from the black, is struck hard (2.5 frames to the black, about 5.6 m/s): it stuns off the black at about 151 degrees and 1.2 m/s into the bottom right red of the pack (as seen from above: the red at (1.088, 0.027)) at 0.375 s, on to the right-hand red at (1.002, 0.075) at 0.56 s, turns back along the pack and creeps through the middle of it, the reds spreading round it, to rest among them at (1.029, -0.044) at 1.94 s. The pink was pushed 8 cm by a red, not by the cue ball.",
+  "rough": "The tracker lost the cue ball in the two frames before the black (117.24 and 117.28 s, a long streak) and put the contact 5 cm wrong. Those two points are given by hand: each streak's middle read off the frame (1 px, 2 to 3 mm, from where they are given), placed on the straight line from the cue ball at rest to the contact that sends the black off on its own measured 70 degrees; the contact (1.440, -0.048), a cut of 12 degrees, is good to about 2 degrees. The black is not followed by the tracker, so its heading, speed and pot time are null (it drops about 0.2 s after the contact); the pocket is given by hand. Among the reds only the first contact (0.375 s) is sure. The second (0.56 s) is seen as a turn but which of two touching reds it was is not. The turn at 0.65 s is not with the middle red at (1.040, 0.004) the tracker named (the cue ball was 8 cm from where that red lay), most likely the same right-hand red again: it is dropped with hand.not_met and stays a bend. Inside the pack the cue ball may have touched more reds gently as it crept through; none shows as a turn. The reds' from-to pairs in `moved` are matched by nearest place, not followed: which red ended where is not known for the six inside the pack (the ends are right: two reds left the pack towards the right cushion, two up the table on the left)."
  },
  "cannon": {
-  "reaches": "red at (1.0884, 0.0267), 0.375 s after the strike; red at (1.0018, 0.0754), 0.559 s after the strike; red at (1.0398, 0.0038), 0.649 s after the strike; red at (0.9861, 0.027), 0.937 s after the strike; red at (1.0873, -0.0271), 1.817 s after the strike; red at (1.0414, -0.0533), 2.217 s after the strike; red at (0.9666, -0.0705), 2.257 s after the strike",
+  "reaches": "red at (1.0884, 0.0267), 0.375 s after the strike; red at (1.0018, 0.0754), 0.559 s after the strike",
   "cue_ball_finish": [
    1.0285,
    -0.0443
   ],
   "moved": [
-   {
-    "ball": "red",
-    "from": [
-     0.9666,
-     -0.0705
-    ],
-    "to": [
-     0.9657,
-     -0.0266
-    ],
-    "by_m": 0.044
-   },
    {
     "ball": "red",
     "from": [
@@ -1015,54 +948,6 @@
      0.0216
     ],
     "by_m": 0.1287
-   },
-   {
-    "ball": "red",
-    "from": [
-     0.9861,
-     0.027
-    ],
-    "to": [
-     1.1029,
-     -0.0592
-    ],
-    "by_m": 0.1451
-   },
-   {
-    "ball": "red",
-    "from": [
-     1.0414,
-     -0.0533
-    ],
-    "to": [
-     0.9149,
-     -0.1874
-    ],
-    "by_m": 0.1843
-   },
-   {
-    "ball": "red",
-    "from": [
-     1.0398,
-     0.0038
-    ],
-    "to": [
-     0.8031,
-     0.1601
-    ],
-    "by_m": 0.2837
-   },
-   {
-    "ball": "red",
-    "from": [
-     1.0873,
-     -0.0271
-    ],
-    "to": [
-     0.7446,
-     0.0869
-    ],
-    "by_m": 0.3612
    },
    {
     "ball": "red",
@@ -1209,8 +1094,16 @@
    "pocket": "top left corner"
   },
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side (every frame from the strike to 118.2 s, then every second frame to the stop). The layout: every outline on its ball's lit edge; eight reds (six in the pack placed by the lamp's reflection), the six colours and the cue ball. The black on its spot into the top left corner: its own blur, read by hand at 117.32 and 117.40 s, leaves at 70 degrees (the pocket's middle is 68), at about 5 m/s; the score and the next shot's layout (the black back on its spot) agree. The cue ball, 0.4 m from the black, is struck hard (2.5 frames to the black, about 5.6 m/s): it stuns off the black at about 151 degrees and 1.2 m/s into the bottom right red of the pack (as seen from above: the red at (1.088, 0.027)) at 0.375 s, on to the right-hand red at (1.002, 0.075) at 0.56 s, turns back along the pack and creeps through the middle of it, the reds spreading round it, to rest among them at (1.029, -0.044) at 1.94 s. The pink was pushed 8 cm by a red, not by the cue ball.",
-   "rough": "The tracker lost the cue ball in the two frames before the black (117.24 and 117.28 s, a long streak) and so put the contact 5 cm wrong (a 90 degree cut that could not pot the black). Those two points are given by hand: each streak's middle read off the frame (1 px, 2 to 3 mm, from where they are given), placed on the straight line from the cue ball at rest to the contact that sends the black off on its own measured 70 degrees; the contact (1.440, -0.048), a cut of 12 degrees, is good to about 2 degrees. The tracker follows the cue ball, not the black, after the contact, so object_ball's heading_out_deg (165.9), object_ball_speed (1.11) and the pot's time (0.96 s) are the cue ball's and wrong: the black leaves at about 70 degrees and 5 m/s and drops about 0.2 s after the contact; the pocket is given by hand. Among the reds only the first contact (0.375 s) is sure. The second (0.56 s) is seen as a turn but which of two touching reds it was is not; the one at 0.65 s is most likely the same red again. The events marked 'no change of direction seen' are NOT contacts the film shows: at 0.94 s maybe, and those at 1.82, 2.22 and 2.26 s certainly not (the last two come after the stop: the cue ball came to rest where reds had lain before other reds pushed them away). The reds' from-to pairs in `moved` are matched by nearest place, not followed: which red ended where is not known for the six inside the pack (the ends are right; two reds left the pack far towards the right cushion, two towards baulk on the left)."
-  }
+   "sure": "Checked against the overlay pictures and the frames side by side (every frame from the strike to 118.2 s, then every second frame to the stop). The layout: every outline on its ball's lit edge; eight reds (six in the pack placed by the lamp's reflection), the six colours and the cue ball. The black on its spot into the top left corner: its own blur, read by hand at 117.32 and 117.40 s, leaves at 70 degrees (the line to the pocket's drop centre is 68), at about 5 m/s; the score and the next shot's layout (the black back on its spot) agree. The cue ball, 0.4 m from the black, is struck hard (2.5 frames to the black, about 5.6 m/s): it stuns off the black at about 151 degrees and 1.2 m/s into the bottom right red of the pack (as seen from above: the red at (1.088, 0.027)) at 0.375 s, on to the right-hand red at (1.002, 0.075) at 0.56 s, turns back along the pack and creeps through the middle of it, the reds spreading round it, to rest among them at (1.029, -0.044) at 1.94 s. The pink was pushed 8 cm by a red, not by the cue ball.",
+   "rough": "The tracker lost the cue ball in the two frames before the black (117.24 and 117.28 s, a long streak) and put the contact 5 cm wrong. Those two points are given by hand: each streak's middle read off the frame (1 px, 2 to 3 mm, from where they are given), placed on the straight line from the cue ball at rest to the contact that sends the black off on its own measured 70 degrees; the contact (1.440, -0.048), a cut of 12 degrees, is good to about 2 degrees. The black is not followed by the tracker, so its heading, speed and pot time are null (it drops about 0.2 s after the contact); the pocket is given by hand. Among the reds only the first contact (0.375 s) is sure. The second (0.56 s) is seen as a turn but which of two touching reds it was is not. The turn at 0.65 s is not with the middle red at (1.040, 0.004) the tracker named (the cue ball was 8 cm from where that red lay), most likely the same right-hand red again: it is dropped with hand.not_met and stays a bend. Inside the pack the cue ball may have touched more reds gently as it crept through; none shows as a turn. The reds' from-to pairs in `moved` are matched by nearest place, not followed: which red ended where is not known for the six inside the pack (the ends are right: two reds left the pack towards the right cushion, two up the table on the left)."
+  },
+  "not_met": [
+   {
+    "near": [
+     1.0398,
+     0.0038
+    ]
+   }
+  ]
  }
 }
