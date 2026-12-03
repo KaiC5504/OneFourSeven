@@ -77,8 +77,20 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
   red. `sheet` shows which):
       "not_met": [{"near": [x, y]}]               (where the ball lay; a turn read as that ball
                                                    becomes a bend)
+  A ball the cue ball met at a time the track does not show, or shows as another ball's (`sheet`
+  at --step 0.04 shows which ball and in which frame):
+      "met": [{"near": [x, y], "video_s": 117.88}]   (where the ball lay before the strike, and
+                                                   when they met: the turn within a frame and a
+                                                   half of then becomes that contact, any other
+                                                   event with that ball a bend; with no turn
+                                                   there a contact is added, placed on the track)
+  Balls of one colour paired the wrong way round in `moved`, which pairs each ball that moved
+  with the nearest one found afterwards (follow each through the frames):
+      "moved": [{"from": [x, y], "to": [x, y]}]   (near where it lay, near where it stopped)
   The strike or the stop mistimed (compare `sheet` at --step 0.04 with video_times):
       "strike_s": 41.92, "stop_s": 46.24          (the first frame it has moved; all at rest)
+  The last ball still rolling after the index's stop_s, where the track itself wants no change:
+      "all_at_rest_s": 120.44                     (it becomes video_times.all_at_rest)
   A strike inside a cutaway may be timed the same way from the cutaway's own frames (`sheet` over
   it): every time in the file then counts from `strike_s`, and the notes say it was given.
   Something white followed where the cue ball is hidden (a head or an arm over it, and a collar
@@ -1750,6 +1762,48 @@ def lies_there(fnd, ycc_rest, ycc, ball):
     return bool(d[1] * dcol[1] + d[2] * dcol[2] > 0.5 * (dcol[1] ** 2 + dcol[2] ** 2))
 
 
+def met_by_hand(events, met, t, xy, first=0, within=0.06):
+    """hand.met applied to the events read from the track (`t`, `xy`), from index `first` on and
+    in place. Each of `met` is a ball (`ball` its name, `at` where it lay) and `t`, when the
+    frames show the cue ball meet it. The turn within `within` seconds of then is that contact,
+    whatever the track took it for; any other event with that ball becomes a bend; where the
+    track turns at no such time a contact is added at `t`, placed on the track."""
+    for m in sorted(met, key=lambda m: m["t"]):
+        turn = min((e for e in events[first:] if e["kind"] in ("ball", "bend") and e["t"] is not None
+                    and abs(e["t"] - m["t"]) <= within and not e.get("by_hand")), key=lambda e: abs(e["t"] - m["t"]), default=None)
+        for e in events[first:]:
+            if e["kind"] == "ball" and e is not turn and np.hypot(*(np.asarray(e["ball_at"], float) - m["at"])) < 0.003:
+                e.update(kind="bend", note=f"a {e.pop('with')} lay within reach of this turn; by hand (hand.met), the cue ball met it at another time")
+                del e["ball_at"]
+        if turn is None:
+            events.append({"kind": "ball", "t": float(m["t"]), "r": np.array([np.interp(m["t"], t, xy[:, 0]), np.interp(m["t"], t, xy[:, 1])]),
+                           "with": m["ball"], "ball_at": m["at"], "by_hand": True,
+                           "note": "no change of direction seen: met at the time given by hand (hand.met), where the track was then"})
+        elif turn["kind"] == "ball" and np.hypot(*(np.asarray(turn["ball_at"], float) - m["at"])) < 0.003:
+            turn["by_hand"] = True
+        else:
+            turn.update(kind="ball", **{"with": m["ball"]}, ball_at=m["at"], by_hand=True,
+                        note="the ball this turn was with is given by hand (hand.met)")
+
+
+def paired_by_hand(others, after, unmatched, pairs):
+    """hand.moved: which ball of `others` each ball found afterwards (`after`, those still
+    `unmatched`) is, where the nearest place pairs them wrongly. Each of `pairs` has `from`, near
+    where a ball lay, and `to`, near where it was found. Returns {index in others: index in after}."""
+    out = {}
+    for p in pairs:
+        i = min((i for i, b in enumerate(others) if "after" not in b and i not in out),
+                key=lambda i: np.hypot(*(others[i]["xy"] - np.array(p["from"], float))), default=None)
+        if i is None or np.hypot(*(others[i]["xy"] - np.array(p["from"], float))) > 0.03:
+            raise SystemExit(f"hand.moved: no ball that moved lay within 3 cm of {p['from']}")
+        k = min((k for k in unmatched if after[k]["ball"] == others[i]["ball"] and k not in out.values()),
+                key=lambda k: np.hypot(*(after[k]["xy"] - np.array(p["to"], float))), default=None)
+        if k is None or np.hypot(*(after[k]["xy"] - np.array(p["to"], float))) > 0.03:
+            raise SystemExit(f"hand.moved: no {others[i]['ball']} was found within 3 cm of {p['to']} after the shot")
+        out[i] = k
+    return out
+
+
 def strike_note(seen, by_hand, first_seen_s):
     """What video_times says of its strike."""
     if seen:
@@ -1869,6 +1923,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         if b is not obj and k is not None and np.hypot(*(after[k]["xy"] - b["xy"])) < MOVED_M:
             unmatched.remove(k)
             b["after"] = after[k]["xy"]
+    given = paired_by_hand(others, after, unmatched, hand.get("moved", []))
+    unmatched = [k for k in unmatched if k not in given.values()]
     if obj is not None:
         k = nearest(obj)
         fewer = sum(b["ball"] == obj["ball"] for b in others) > sum(b["ball"] == obj["ball"] for b in after)
@@ -1878,14 +1934,17 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
             potted.append(obj)
             if respotted:
                 unmatched.remove(k)
-    for b in others:
+    for i, b in enumerate(others):
         if "after" in b or any(b is p for p in potted):
             continue
-        k = nearest(b)
+        k = given[i] if i in given else nearest(b)
         if k is not None:
-            unmatched.remove(k)
+            if i not in given:
+                unmatched.remove(k)
             b["after"] = after[k]["xy"]
             moved.append({"ball": b["ball"], "from": _r(b["xy"]), "to": _r(after[k]["xy"]), "by_m": round(float(np.hypot(*(after[k]["xy"] - b["xy"]))), 4)})
+            if i in given:
+                moved[-1]["how"] = "hand"
         else:
             potted.append(b)
     cue_after = next((after[k] for k in unmatched if after[k]["ball"] == "cue"), None)
@@ -1990,6 +2049,11 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         if e["kind"] == "ball" and by_hand_not_met(e["ball_at"]):
             e.update(kind="bend", note=f"a {e.pop('with')} lay within reach of this turn; by hand (hand.not_met), the cue ball did not meet it")
             del e["ball_at"]
+    met_hand = []
+    for h in hand.get("met", []):
+        b = min(others, key=lambda b: np.hypot(*(b["xy"] - np.array(h["near"], float))))
+        met_hand.append({"ball": b["ball"], "at": b["xy"], "t": h["video_s"] - t0})
+    met_by_hand(events, met_hand, t, xy, 1 if hit else 0, 1.5 / fps)
     # a ball that moved and that the cue ball passed touching was met, though the track shows no turn
     t_stop = next(e["t"] for e in events if e["kind"] == "stop")
     ycc_rest = fnd.ycc(video.frame(before_frames[-1]))
@@ -2121,7 +2185,7 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         "n": n, "player": index.get("player", ""), "opponent": index.get("opponent", ""), "event": index.get("event", ""),
         "ball": entry["ball"], "seen": entry["seen"], "named": None,
         "video_times": {"strike": round(t0, 3), "strike_frame": round(math.ceil(t0 * fps - 1e-6) / fps, 2), "stop": round(t0 + stop_ev["t"], 2),
-                        "all_at_rest": entry["stop_s"], "framing": fr["id"],
+                        "all_at_rest": hand.get("all_at_rest_s", entry["stop_s"]), "framing": fr["id"],
                         "cutaways": [[c["from_s"], c["to_s"]] for c in cutting],
                         "note": "Seconds into broadcast.mp4, 25 frames a second. "
                                 + strike_note(strike_seen, "strike_s" in hand, video.time(first_moving))},

@@ -301,6 +301,56 @@ class Events(unittest.TestCase):
         self.assertIsNone(T.reaches(t, xy, second + np.array([u1[1], -u1[0]]) * 0.06, t_c, 9.0))
         self.assertIsNone(T.reaches(t, xy, second, t_c, t_c + 0.1))
 
+    def test_balls_met_given_by_hand(self):
+        # the track took its first turn for ball a and its second for ball b; the frames show a met at the second, b later
+        a, b, c = np.array([1.0, 0.08]), np.array([1.04, 0.0]), np.array([0.5, 0.5])
+        t = np.arange(50) / 25.0
+        xy = np.column_stack([1.2 - 0.1 * t, np.zeros(50)])
+
+        def read():
+            return [{"kind": "ball", "t": 0.1, "r": np.array([1.4, 0.0]), "with": "black", "ball_at": np.array([1.45, 0.0])},
+                    {"kind": "ball", "t": 0.56, "r": np.array([1.08, 0.09]), "with": "red", "ball_at": a},
+                    {"kind": "ball", "t": 0.65, "r": np.array([1.05, 0.085]), "with": "red", "ball_at": b},
+                    {"kind": "stop", "t": 1.9, "r": np.array([1.03, -0.04])}]
+        events = read()
+        T.met_by_hand(events, [{"ball": "red", "at": b, "t": 0.92}, {"ball": "red", "at": a, "t": 0.66}], t, xy, first=1)
+        events.sort(key=lambda e: e["t"])
+        self.assertEqual([(e["kind"], e["t"]) for e in events], [("ball", 0.1), ("bend", 0.56), ("ball", 0.65), ("ball", 0.92), ("stop", 1.9)])
+        self.assertNotIn("ball_at", events[1])
+        self.assertIn("hand.met", events[1]["note"])
+        self.assertIs(events[2]["ball_at"], a)
+        self.assertIn("given by hand", events[2]["note"])
+        # no turn at 0.92 s: the contact is put on the track there
+        self.assertIs(events[3]["ball_at"], b)
+        self.assertLess(float(np.hypot(*(events[3]["r"] - [1.108, 0.0]))), 1e-9)
+        self.assertIn("no change of direction seen", events[3]["note"])
+        # the first ball is never another's, and a turn already that ball's at that time stays as read
+        events = read()
+        T.met_by_hand(events, [{"ball": "red", "at": c, "t": 0.1}, {"ball": "red", "at": a, "t": 0.57}], t, xy, first=1)
+        self.assertEqual(events[0]["with"], "black")
+        self.assertEqual([e["kind"] for e in events], ["ball", "ball", "ball", "stop", "ball"])
+        self.assertIs(events[1]["ball_at"], a)
+        self.assertIs(events[4]["ball_at"], c)
+
+    def test_moved_balls_paired_by_hand(self):
+        # two reds side by side: one is knocked on into the other's place, the other runs far
+        struck, far, still = np.array([0.9656, -0.0269]), np.array([0.9114, -0.0389]), np.array([0.54, 0.27])
+        others = [{"ball": "red", "xy": still, "after": still}, {"ball": "red", "xy": far}, {"ball": "red", "xy": struck},
+                  {"ball": "pink", "xy": np.array([0.8, 0.0])}]
+        after = [{"ball": "red", "xy": np.array([0.9717, -0.0734])}, {"ball": "red", "xy": np.array([0.522, -0.1726])},
+                 {"ball": "pink", "xy": np.array([0.8, 0.0])}]
+        pairs = [{"from": [0.966, -0.027], "to": [0.972, -0.073]}, {"from": [0.911, -0.039], "to": [0.522, -0.173]}]
+        self.assertEqual(T.paired_by_hand(others, after, [0, 1, 2], pairs), {2: 0, 1: 1})
+        self.assertEqual(T.paired_by_hand(others, after, [0, 1, 2], pairs[1:]), {1: 1})
+        self.assertEqual(T.paired_by_hand(others, after, [0, 1, 2], []), {})
+        for wrong in ({"from": [0.3, 0.3], "to": [0.972, -0.073]}, {"from": [0.966, -0.027], "to": [0.3, 0.3]},
+                      {"from": [0.54, 0.27], "to": [0.522, -0.173]}):
+            with self.assertRaises(SystemExit):
+                T.paired_by_hand(others, after, [0, 1, 2], [wrong])
+        # a place already taken is not given twice
+        with self.assertRaises(SystemExit):
+            T.paired_by_hand(others, after, [0, 1, 2], [pairs[0], {"from": [0.911, -0.039], "to": [0.972, -0.073]}])
+
     def test_a_strike_given_by_hand_is_said_to_be(self):
         by_hand = T.strike_note(False, True, 157.92)
         self.assertIn("given by hand (hand.strike_s)", by_hand)
