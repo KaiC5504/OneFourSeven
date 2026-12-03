@@ -82,10 +82,19 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
   Travel inside a cutaway cannot be measured and is not guessed: the track has no points there,
   the events it hides are absent, and `seen` (from the index) says "start, finish and part of
   the run" or "start and finish". The stop is always given: where the cue ball lies when the
-  camera returns, with a note when it stopped out of sight. If the pot itself was not seen, the
-  ball gone from the layout afterwards and the line of centres still give `object_ball`; say so
-  in `confidence`. If the strike was not seen, give `strike_s` as the last frame before the
-  cutaway and say so.
+  camera returns, with a note when it stopped out of sight. When the strike is inside a cutaway
+  (the index's note says so) the cue ball's way to its first ball is not seen: the object ball is
+  then the one ball gone from the layout afterwards, and its pocket has to come from you. Read
+  it from the cutaway's own pictures (`sheet` over the cutaway: most show the shot from the side)
+  or from where the ball lay, and give
+      "object_ball": {"pocket": "top left corner"}
+  with one of: top left corner, top right corner, left middle, right middle, baulk left corner,
+  baulk right corner (left and right as seen from baulk; the top end is the black's, at the
+  bottom of the picture; the picture's right is the table's left). A potted colour is back on
+  its spot before the layout is read again, so name it: {"ball": "black", "pocket": ...}; for a
+  red when more than one ball is gone: {"near": [x, y], "pocket": ...}. The same key's `pocket`
+  overrules the pocket the line of centres points at when a shot seen whole has it wrong. Say in
+  `confidence` what was not seen.
   A shot the index has wrong (two shots run together, a shot missed, a hand taken for the cue
   ball) is put right in index.json's `hand`: "shots": {"<n>": {"strike_s", "stop_s", "ball",
   "seen", "note"}}, "not_shots": [strike times to drop], "more_shots": [{"strike_s", "stop_s"}],
@@ -1499,7 +1508,8 @@ def read_events(t, xy, start, balls, object_i):
                 ev.update(kind="ball", **{"with": balls[near][0]}, ball_at=balls[near][1], ball_index=near)
                 here.remove(near)
                 events.append(ev)
-            else:
+            elif max(tt[v] - tt[v - 1], tt[v + 1] - tt[v]) <= 1.5 * float(np.median(np.diff(tt))):
+                # (a corner beside frames with no point is where the track was lost, not a bend)
                 ev.update(kind="bend")
                 events.append(ev)
     stop = {"kind": "stop", "t": float(t[last]), "r": final}
@@ -1640,16 +1650,18 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     moving = np.nonzero((frames >= strike_f) & (np.hypot(*(xy - start).T) > 0.003))[0]
     frac = 0.5
     first_moving = int(frames[moving[0]]) if len(moving) else strike_f
+    still = frames[(frames < first_moving) & (np.hypot(*(xy - start).T) <= 0.003)]
+    # struck while the camera was elsewhere (or behind a body): its way to the first ball is not on film
+    strike_seen = len(still) > 0 and first_moving - still.max() <= 6
     if len(moving) >= 3 and frames[moving[2]] - frames[moving[0]] == 2:
         d1, d2 = np.hypot(*(xy[moving[0]] - start)), np.hypot(*(xy[moving[1]] - xy[moving[0]]))
         # no further back than the last frame that shows it at rest
-        still = frames[(frames < first_moving) & (np.hypot(*(xy - start).T) <= 0.003)]
         frac = float(min(first_moving - still.max() if len(still) else 1.0, max(0.05, d1 / max(d2, 1e-9))))
-    t0 = (first_moving - frac) / fps
+    t0 = (first_moving - frac) / fps if strike_seen else strike_f / fps
     t = frames / fps - t0
 
     ball_list = [(b["ball"], b["xy"]) for b in others]
-    hit = first_contact(t[frames >= strike_f - 1], xy[frames >= strike_f - 1], start, ball_list)
+    hit = first_contact(t[frames >= strike_f - 1], xy[frames >= strike_f - 1], start, ball_list) if strike_seen else None
     events = []
     obj = None
     if hit:
@@ -1717,6 +1729,7 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
             speed = float(np.median(steps))
             seen_to = run_xy[-1]
         pocket, off = _pocket_for(obj["xy"], heading)
+        pocket = hand.get("object_ball", {}).get("pocket", pocket)
         is_potted = any(obj is p for p in potted)
         ob_json = {"ball": obj["ball"], "r": _r(obj["xy"]), "cue_ball_at_contact": _r(hit["r"]), "cut_deg": round(cut, 1),
                    "aim_heading_deg": round(hit["heading_deg"], 2), "potted": bool(is_potted),
@@ -1739,6 +1752,27 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
             pot_event = {"kind": "pot", "t": None if t_pot is None else round(float(t_pot), 2), "r": _r(POCKETS[pocket]),
                          "with": pocket + " seen from baulk", "ball": obj["ball"], "note": why}
 
+    if obj is None:
+        # the strike was not seen from above: the object ball is the one gone afterwards, or given by hand
+        ho = hand.get("object_ball", {})
+        if "near" in ho:
+            gone = min(others, key=lambda b: np.hypot(*(b["xy"] - np.array(ho["near"], float))))
+        elif "ball" in ho:
+            gone = next((b for b in others if b["ball"] == ho["ball"]), None)
+        else:
+            gone = potted[0] if len(potted) == 1 else None
+        if gone is not None:
+            pocket = ho.get("pocket")
+            ob_json = {"ball": gone["ball"], "r": _r(gone["xy"]), "potted": True,
+                       "pocket": _r(POCKETS[pocket]) if pocket else None,
+                       "pocket_name": pocket + " seen from baulk" if pocket else None,
+                       "note": "The cue ball's way to it was not seen from above: the object ball is "
+                               + ("the one given by hand" if ho.get("near") or ho.get("ball") else "the one ball gone from the table afterwards")
+                               + (", its pocket given by hand." if pocket else "; its pocket is not known.")}
+            if pocket:
+                events.insert(0, {"kind": "pot", "t": None, "r": POCKETS[pocket], "with": pocket + " seen from baulk",
+                                  "ball": gone["ball"], "note": "not seen from above"})
+
     # a ball that moved and lay within reach of the cue ball's path was met, bend or no bend
     for mv in moved:
         if any(e["kind"] == "ball" and np.hypot(*(np.asarray(e.get("ball_at", [9, 9])) - mv["from"])) < 0.003 for e in events):
@@ -1750,7 +1784,7 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
                            "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"})
         else:
             mv["note"] = "not on the cue ball's path: moved by another ball"
-    events.sort(key=lambda e: e["t"])
+    events.sort(key=lambda e: -1.0 if e["t"] is None else e["t"])
     if pot_event:
         events.insert(max(1, len([e for e in events if pot_event["t"] is not None and e["t"] < pot_event["t"]])), pot_event)
 
@@ -1792,7 +1826,9 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         path.append(p)
     hidden = [p["frame"] for p in raw if p["px"] is None and first_moving < p["frame"] <= stop_f]
     in_cut = [f for f in hidden if any(a <= f < b for a, b in cuts)]
-    path_note = "t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). "
+    path_note = ("t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). " if strike_seen else
+                 "The strike was not seen: t = 0 is the earliest it can have been (video_times), and the first point after the "
+                 "one at rest is where the cue ball is first seen on its way. ")
     path_note += (f"The points from t {min(streaks):.2f} to {max(streaks):.2f} marked `streak` are a blurred ball: the lit streak's centre, "
                   "moved by as much as the lit centre of the ball at rest stands off its outline's centre (1 to 2 cm along the path). "
                   if streaks else "")
@@ -1846,8 +1882,11 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         "video_times": {"strike": round(t0, 3), "strike_frame": round(math.ceil(t0 * fps - 1e-6) / fps, 2), "stop": round(t0 + stop_ev["t"], 2),
                         "all_at_rest": entry["stop_s"], "framing": fr["id"],
                         "cutaways": [[c["from_s"], c["to_s"]] for c in cutting],
-                        "note": "Seconds into broadcast.mp4, 25 frames a second. strike is when the cue ball set off; "
-                                "strike_frame the first frame that shows it moved."},
+                        "note": "Seconds into broadcast.mp4, 25 frames a second. " + (
+                            "strike is when the cue ball set off; strike_frame the first frame that shows it moved." if strike_seen else
+                            "The strike was not seen: strike is the earliest it can have been (the frame after the cue ball was last "
+                            f"seen at rest), and the cue ball is first seen on its way at {video.time(first_moving)} s. Every time in "
+                            "this file counts from that earliest strike, so each is late by as long as the strike was after it.")},
         "balls": balls_json, "balls_note": balls_note.strip(),
         "object_ball": ob_json,
         "cue_path": path, "cue_path_note": path_note,
@@ -1890,7 +1929,13 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     if missing:
         warn.append(f"not found before the strike: {', '.join(missing)}")
     if hit is None:
-        warn.append("no ball lies on the cue ball's first line")
+        names = ", ".join(POCKETS)
+        if ob_json is None:
+            warn.append("the cue ball's way to its first ball was not seen and no one ball is gone afterwards: give "
+                        f"hand.object_ball {{\"ball\" or \"near\", \"pocket\"}} (pockets: {names})")
+        elif ob_json["pocket"] is None:
+            warn.append(f"the {ob_json['ball']} at ({ob_json['r'][0]}, {ob_json['r'][1]}) is gone but its pocket was not seen: "
+                        f"give hand.object_ball.pocket, one of: {names}")
     elif not ob_json["potted"]:
         warn.append(f"the {obj['ball']} it met first is still on the table afterwards")
     if len(potted) > 1:
@@ -2002,7 +2047,7 @@ def draw_shot(video, cam, fnd, folder, n, strike_f, stop_f, next_strike, before,
         cv2.putText(img, f"{k}:{e['kind']}" + (f" {e['with']}" if e.get("with") and e["kind"] != "pot" else ""), (int(p[0]) + 8, int(p[1]) - 6),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1, cv2.LINE_AA)
     ob = out.get("object_ball")
-    if ob:
+    if ob and ob.get("pocket"):
         a, b = cam.ball_px(np.array(ob["r"]))[0], cam.ball_px(np.array(ob["pocket"]))[0]
         cv2.line(img, (int(a[0]), int(a[1])), (int(b[0]), int(b[1])), (0, 255, 0), 1, cv2.LINE_AA)
     cv2.putText(img, f"shot {n}: the cue ball's track (yellow outline fits, orange streaks) on the frame at the stop",
