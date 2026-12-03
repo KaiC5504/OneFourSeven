@@ -136,10 +136,10 @@
    -0.9289
   ],
   "pocket_name": "top right corner seen from baulk",
-  "heading_out_deg": -55.1,
+  "heading_out_deg": null,
   "line_of_centres_deg": -55.1,
   "object_ball_speed": null,
-  "note": "The pocket is the one its line points at (1.7 degrees off the pocket's middle); heading_out_deg is the line of centres at contact, the ball itself not followed; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "note": "The pocket is given by hand; the ball itself was not followed (no blob of its colour was found leaving its place), so heading_out_deg is null and its line is the line of centres; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -759,6 +759,9 @@
   "confidence": {
    "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; six reds, the six colours and the cue ball, the cue ball 3 mm from where shot 18 left it. The red at the foot of the group, (1.119, 0.021), into the top right corner: its own blurred track, read by hand at 167.12 and 167.36 s (the tracker did not follow it), leaves at -54.5 degrees, 1 degree from the pocket's middle. The cue ball, 0.31 m from it at about 2 m/s, cuts it about 11 degrees and comes off it with screw at about 50 degrees, away from the reds, to rest at (1.237, 0.256). No cushion, no other ball, nothing else moved; five reds left. At rest it repeats to under a millimetre.",
    "rough": "The cue ball reaches the red in three streak frames, which the tracker reads 4 to 5 mm (1.5 px) to one side of the straight line from the cue ball at rest to the contact the red's own track gives; that put the line of centres 7 degrees off the red's measured line. The three points are given by hand on that straight line, so the contact (1.089, 0.065) and the cut rest on the red's own track (good to about 1 degree). The speed before the red (1.98 m/s) is from two streak frames (about 8 per cent). The pot is not timed (the red reaches the pocket about 0.9 s after the contact). One red is placed by the lamp's reflection."
+  },
+  "object_ball": {
+   "pocket": "top right corner"
   }
  }
 }
