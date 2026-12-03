@@ -142,7 +142,9 @@ the smallest honest version.
 - **The strip** (top): the shot's number and ball; a cue ball with a dot at the tip's place;
   the tip in words; a pace bar. In the break, the break so far.
 - **Controls:** back one shot, pause or resume, forward one shot, Your shot, Back. The steps
-  carry skip signs, so Back's is the only chevron.
+  carry skip signs, so Back's is the only chevron. A step with no shot to go to (back at the
+  first; at the last, Next and Your shot's forward) stays in place, dimmed, so nothing moves from
+  shot to shot. Forward from the last watched shot goes to the summary.
 - The view button of Watch a 147 (cue, from above, walk round) is here too.
 
 ### 6.2 Watching (O'Sullivan's 147)

@@ -1632,7 +1632,9 @@ func _film_take(final_balls: Array) -> void:
 func _on_film_strip(info: Dictionary) -> void:
 	_strip.show_shot(info)
 	var controls: Variant = info.get("controls")
-	_strip.set_controls(controls if controls is PackedStringArray else PackedStringArray())
+	var dimmed: Variant = info.get("dimmed")
+	_strip.set_controls(controls if controls is PackedStringArray else PackedStringArray(),
+			dimmed if dimmed is PackedStringArray else PackedStringArray())
 	_sync_film_ui()
 
 
@@ -3590,6 +3592,8 @@ func harness_film_press(control: String) -> Dictionary:
 		return {"error": "the filmed shots are not on screen (screen \"%s\")" % _screen}
 	elif not _strip.shown_controls().has(control):
 		return {"error": "\"%s\" is not on the strip now; it has %s" % [control, ", ".join(_strip.shown_controls())]}
+	elif _strip.button(control).disabled:
+		return {"error": "\"%s\" is dimmed at shot %d of %d" % [control, int(_film.state()["n"]), int(_film.state()["of"])]}
 	else:
 		_strip.button(control).pressed.emit()
 	return harness_film_state()

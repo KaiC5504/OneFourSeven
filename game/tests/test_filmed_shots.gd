@@ -8,7 +8,7 @@ const SAMPLE := "res://tests/data/film_break_sample.json"
 const SCHEMA_PATH := "res://data/log_schema.json"
 const STOP_1 := Vector2(0.5, 0.1)
 const STOP_3 := Vector2(-0.3, 0.2)
-const WATCHING: Array[String] = ["pause", "forward", "your_shot", "close"]
+const WATCHING: Array[String] = ["back", "pause", "forward", "your_shot", "close"]
 
 var _got: Array = []
 var _log_start := 0
@@ -22,7 +22,7 @@ func test_watching_a_break_to_the_summary() -> void:
 	film.open(sample, 1, true)
 	check_eq(_kinds(), ["set_up", "strip", "marks", "play"], "shot 1 set up, shown, marked and played")
 	check_eq(_first("set_up"), [1, "watch"], "watched")
-	_check_strip(_first("strip"), shots[0], 3, true, 0, "", WATCHING, "shot 1")
+	_check_strip(_first("strip"), shots[0], 3, true, 0, "", WATCHING, "shot 1", ["back"])
 	check_eq(_first("marks"), {"path": true, "ring": null}, "the path and no ring")
 	check_eq(_first("play"), 1, "its strike")
 	check_eq([film.state()["mode"], film.state()["phase"], film.state()["n"]], ["watching", "moving", 1], "state")
@@ -39,7 +39,7 @@ func test_watching_a_break_to_the_summary() -> void:
 		if i < 2:
 			check_eq(_kinds(), ["set_up", "strip", "marks", "play"], "then shot %d" % (i + 2))
 			check_eq(_first("set_up"), [i + 2, "watch"], "watched")
-			_check_strip(_first("strip"), shots[i + 1], 3, true, breaks[i], "", ["back"] + WATCHING, "shot %d" % (i + 2))
+			_check_strip(_first("strip"), shots[i + 1], 3, true, breaks[i], "", WATCHING, "shot %d" % (i + 2))
 	check_eq(_kinds(), ["summary", "closed"], "after the last, the summary and the close")
 	check_eq(_first("summary"), {"points": 16, "title": "Sample break", "player": "A. Player", "opponent": "B. Opponent",
 			"event": "Test event", "year": 2026}, "the break's own words and its points")
@@ -70,7 +70,8 @@ func test_pause_holds_after_the_shot_and_resume_goes_on() -> void:
 	_got.clear()
 	check(film.press("pause"), "pause while shot 1 moves")
 	check_eq(_kinds(), ["strip"], "only the strip changes")
-	_check_strip(_last("strip"), shots[0], 3, true, 0, "", ["resume", "forward", "your_shot", "close"], "paused")
+	_check_strip(_last("strip"), shots[0], 3, true, 0, "", ["back", "resume", "forward", "your_shot", "close"], "paused",
+			["back"])
 	check_eq([film.state()["mode"], film.state()["phase"]], ["paused", "moving"], "the shot in hand still plays")
 	film.shot_finished(_filmed())
 	check_eq(_last("strip").get("break_points"), 4, "it finishes and counts")
@@ -90,7 +91,8 @@ func test_pause_holds_after_the_shot_and_resume_goes_on() -> void:
 	check(film.press("back"), "step back while paused")
 	check_eq(_kinds(), ["strip", "set_up", "strip", "marks"], "shot 1 set up, not played")
 	check_eq(_first("set_up"), [1, "watch"], "as watched")
-	_check_strip(_last("strip"), shots[0], 3, true, 0, "", ["resume", "forward", "your_shot", "close"], "paused at shot 1")
+	_check_strip(_last("strip"), shots[0], 3, true, 0, "", ["back", "resume", "forward", "your_shot", "close"],
+			"paused at shot 1", ["back"])
 	check_eq([film.state()["mode"], film.state()["phase"]], ["paused", "ready"], "waiting for resume")
 	_got.clear()
 	film.press("resume")
@@ -107,15 +109,17 @@ func test_back_and_forward_at_the_ends() -> void:
 	_mark_log()
 	film.open(sample, 1, true)
 	_got.clear()
-	check(not film.press("back"), "no back at the first shot")
+	check_eq([film.state()["controls"][0], film.state()["dimmed"]], ["back", PackedStringArray(["back"])],
+			"back stays in place at the first shot, dimmed")
+	check(not film.press("back"), "and does nothing")
 	check_eq(_got, [], "nothing happens")
 	check_eq(_logged("film.control"), [], "and nothing is logged")
 	check(film.press("forward"), "forward while shot 1 moves")
 	check_eq(_kinds(), ["set_up", "strip", "marks", "play"], "shot 1 abandoned for shot 2, still watching")
 	check_eq(_first("set_up"), [2, "watch"], "shot 2")
 	film.press("forward")
-	check_eq(film.state()["controls"], PackedStringArray(["back", "pause", "forward", "your_shot", "close"]),
-			"forward stays at the last shot while watching")
+	check_eq([film.state()["controls"], film.state()["dimmed"]], [PackedStringArray(["back", "pause", "forward",
+			"your_shot", "close"]), PackedStringArray()], "forward stays live at the last shot while watching")
 	film.press("pause")
 	film.press("back")
 	check_eq([film.state()["mode"], film.state()["n"], film.state()["phase"]], ["paused", 2, "ready"], "stepping keeps paused")
@@ -131,13 +135,16 @@ func test_back_and_forward_at_the_ends() -> void:
 	check_eq(_kinds(), ["summary", "closed"], "also while watching it")
 
 	film.open(sample, 1, false)
-	check_eq(film.state()["controls"], PackedStringArray(["forward", "show_me", "watch", "close"]), "your shot at the first")
+	check_eq([film.state()["controls"], film.state()["dimmed"]], [PackedStringArray(["back", "forward", "show_me", "watch",
+			"close"]), PackedStringArray(["back"])], "your shot at the first: back dimmed")
 	check(not film.press("back"), "no back")
 	film.press("forward")
 	check_eq([film.state()["mode"], film.state()["n"]], ["yours", 2], "forward stays the player's")
-	check_eq(film.state()["controls"], PackedStringArray(["back", "forward", "show_me", "watch", "close"]), "in the middle")
+	check_eq([film.state()["controls"], film.state()["dimmed"]], [PackedStringArray(["back", "forward", "show_me", "watch",
+			"close"]), PackedStringArray()], "in the middle")
 	film.press("forward")
-	check_eq(film.state()["controls"], PackedStringArray(["back", "show_me", "watch", "close"]), "at the last")
+	check_eq([film.state()["controls"], film.state()["dimmed"]], [PackedStringArray(["back", "forward", "show_me", "watch",
+			"close"]), PackedStringArray(["forward"])], "at the last: forward dimmed")
 	_got.clear()
 	check(not film.press("forward"), "no forward past the last")
 	check_eq(_got, [], "nothing happens")
@@ -156,7 +163,8 @@ func test_your_shot_potted_with_the_distance() -> void:
 	check(film.press("your_shot"), "Your shot while shot 1 moves")
 	check_eq(_kinds(), ["set_up", "strip", "marks"], "set up for the player, nothing played")
 	check_eq(_first("set_up"), [1, "yours"], "as his")
-	_check_strip(_first("strip"), shots[0], 3, false, 0, "", ["forward", "show_me", "watch", "close"], "your shot")
+	_check_strip(_first("strip"), shots[0], 3, false, 0, "", ["back", "forward", "show_me", "watch", "close"], "your shot",
+			["back"])
 	check_eq(_first("marks"), {"path": false, "ring": STOP_1}, "no path; the ring at the film's stop")
 	_got.clear()
 	film.shot_finished(_filmed())
@@ -243,7 +251,8 @@ func test_again_show_me_next_and_watch() -> void:
 	check(film.press("again"), "Again")
 	check_eq(_kinds(), ["set_up", "strip", "marks"], "the position back")
 	check_eq(_first("set_up"), [1, "yours"], "his")
-	_check_strip(_first("strip"), shots[0], 3, false, 0, "", ["forward", "show_me", "watch", "close"], "ready again")
+	_check_strip(_first("strip"), shots[0], 3, false, 0, "", ["back", "forward", "show_me", "watch", "close"], "ready again",
+			["back"])
 	_got.clear()
 	check(film.press("show_me"), "Show me before an attempt")
 	check_eq(_kinds(), ["set_up", "strip", "marks", "play"], "the filmed strike plays")
@@ -258,8 +267,8 @@ func test_again_show_me_next_and_watch() -> void:
 	check_eq([film.state()["mode"], film.state()["phase"]], ["yours", "after"], "his, after")
 	_got.clear()
 	film.press("again")
-	_check_strip(_first("strip"), shots[0], 3, true, 0, "", ["forward", "show_me", "watch", "close"],
-			"once shown, the strike stays revealed for this shot")
+	_check_strip(_first("strip"), shots[0], 3, true, 0, "", ["back", "forward", "show_me", "watch", "close"],
+			"once shown, the strike stays revealed for this shot", ["back"])
 	film.shot_finished(_player([3], false, STOP_1, "b"))
 	film.press("show_me")
 	_got.clear()
@@ -294,21 +303,25 @@ func test_the_pro_shots_open_as_the_players() -> void:
 	_mark_log()
 	film.open(pro, 1, true)
 	check_eq(_first("set_up"), [1, "yours"], "his, though asked to watch")
-	_check_strip(_first("strip"), shots[0], last, false, -1, "", ["forward", "show_me", "close"], "pro shot 1")
+	_check_strip(_first("strip"), shots[0], last, false, -1, "", ["back", "forward", "show_me", "close"], "pro shot 1",
+			["back"])
 	for control: String in ["watch", "pause", "your_shot", "resume", "back", "next", "again"]:
 		check(not film.press(control), "no %s" % control)
 	for i in last - 1:
 		film.press("forward")
-	check_eq([film.state()["n"], film.state()["controls"]], [last, PackedStringArray(["back", "show_me", "close"])],
-			"stepped to the last")
+	check_eq([film.state()["n"], film.state()["controls"], film.state()["dimmed"]], [last,
+			PackedStringArray(["back", "forward", "show_me", "close"]), PackedStringArray(["forward"])], "stepped to the last")
 	var shot: Dictionary = shots[last - 1]
 	film.shot_finished(_player([shot["object_ball"]], false, Vector2.ZERO, "pro"))
 	_check_strip(_last("strip"), shot, last, false, -1, "Potted · %d cm from his white" % roundi(shot["stop"].length() * 100.0)
-			if shot.has("stop") else "Potted", ["again", "show_me", "close"], "after the attempt at the last")
+			if shot.has("stop") else "Potted", ["again", "show_me", "next", "close"], "after the attempt at the last", ["next"])
 	film.press("show_me")
-	check_eq(film.state()["controls"], PackedStringArray(["again", "close"]), "showing the last")
+	check_eq([film.state()["controls"], film.state()["dimmed"]], [PackedStringArray(["again", "next", "close"]),
+			PackedStringArray(["next"])], "showing the last")
+	check(not film.press("next"), "no next past the last")
 	film.shot_finished(_filmed())
-	_check_strip(_last("strip"), shot, last, true, -1, "", ["again", "show_me", "close"], "after Show me, no break count")
+	_check_strip(_last("strip"), shot, last, true, -1, "", ["again", "show_me", "next", "close"], "after Show me, no break count",
+			["next"])
 	_got.clear()
 	check(film.press("close"), "close")
 	check_eq(_got, [["closed", "back"]], "closed by Back")
@@ -479,7 +492,7 @@ func _last(kind: String) -> Variant:
 
 
 func _check_strip(info: Variant, shot: Dictionary, of: int, reveal: bool, break_points: int, result: String,
-		controls: Array, what: String) -> void:
+		controls: Array, what: String, dimmed: Array = []) -> void:
 	if not info is Dictionary:
 		failures.append("%s: no strip info" % what)
 		return
@@ -488,7 +501,8 @@ func _check_strip(info: Variant, shot: Dictionary, of: int, reveal: bool, break_
 	var expected := {"number": int(shot["n"]), "of": of, "ball": shot["ball"], "hint": shot["hint"],
 			"tip": Vector2(float(strike["tip_x"]), float(strike["tip_y"])) / limit,
 			"pace": PullControl.power_for_speed(float(strike["speed_m_s"]), Physics.param("max_cue_speed_m_s", 10.0)),
-			"reveal": reveal, "break_points": break_points, "result": result, "controls": PackedStringArray(controls)}
+			"reveal": reveal, "break_points": break_points, "result": result, "controls": PackedStringArray(controls),
+			"dimmed": PackedStringArray(dimmed)}
 	check_eq(info, expected, what)
 
 

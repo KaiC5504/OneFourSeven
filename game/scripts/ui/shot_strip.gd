@@ -288,9 +288,9 @@ func show_shot(info: Dictionary) -> void:
 	_show(self, true)
 
 
-## Shows the buttons named, in that order, and hides the rest. Names are from CONTROLS; any other
-## is left out and logged once.
-func set_controls(names: PackedStringArray) -> void:
+## Shows the buttons named, in that order, and hides the rest; those also in `dimmed` show dimmed
+## and take no touch. Names are from CONTROLS; any other is left out and logged once.
+func set_controls(names: PackedStringArray, dimmed: PackedStringArray = PackedStringArray()) -> void:
 	var wanted := PackedStringArray()
 	for control in names:
 		if not _buttons.has(control):
@@ -302,7 +302,11 @@ func set_controls(names: PackedStringArray) -> void:
 		if b.get_index() != i:
 			_controls.move_child(b, i)
 	for control: String in _buttons:
-		_show(_buttons[control], wanted.has(control))
+		var b: Button = _buttons[control]
+		_show(b, wanted.has(control))
+		var off := wanted.has(control) and dimmed.has(control)
+		if b.disabled != off:
+			b.disabled = off
 	_shown_controls = wanted
 
 
@@ -311,17 +315,27 @@ func shown_controls() -> PackedStringArray:
 	return _shown_controls.duplicate()
 
 
+## The buttons showing dimmed, in order.
+func dimmed_controls() -> PackedStringArray:
+	var out := PackedStringArray()
+	for control in _shown_controls:
+		if (_buttons[control] as Button).disabled:
+			out.append(control)
+	return out
+
+
 ## One of CONTROLS' buttons, shown or not; null for any other name.
 func button(control: String) -> Button:
 	return _buttons.get(control)
 
 
 ## What the strip shows now: title, line (the words, the hint or the result), tip_dot (whether the
-## dot is on the ball), tip, pace (-1 while hidden), break ("" while hidden) and controls.
+## dot is on the ball), tip, pace (-1 while hidden), break ("" while hidden), controls and dimmed.
 func shown() -> Dictionary:
 	return {"title": _title.text, "line": _line.text, "tip_dot": _ball.dot, "tip": _ball.tip,
 			"pace": _pace_bar.pace if _pace_box.visible else -1.0,
-			"break": _break_value.text if _break_box.visible else "", "controls": shown_controls()}
+			"break": _break_value.text if _break_box.visible else "", "controls": shown_controls(),
+			"dimmed": dimmed_controls()}
 
 
 ## "12 of 36 · Black", "12 · Black" with no `of`, "Black" with no number.

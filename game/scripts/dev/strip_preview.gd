@@ -8,8 +8,8 @@ extends Control
 ## States: watching (the break playing, its path dotted), paused (the same from the full-table view),
 ## your_shot (before an attempt: the hint, the ring, the shot controls), result (after one: the
 ## result line, the white off the ring), show_me (the filmed strike shown again, dots and ring) and
-## pro (a pro shot: no break count). Each has the controls FilmedShots gives a shot in the middle of
-## a set, and the view button where the game shows it, placed as main places them.
+## pro (the first pro shot: no break count, Back dimmed). Each has the controls FilmedShots gives
+## that shot, and the view button where the game shows it, placed as main places them.
 ## Both shots are filmed practice shots predicted on this table; the break's numbers are examples.
 
 const HudScript := preload("res://scripts/hud.gd")
@@ -155,6 +155,7 @@ func _show(state: String) -> bool:
 			"reveal": state in ["watching", "paused", "show_me"], "break_points": -1 if pro else 49, "result": ""}
 	var balls: Array[Dictionary] = shot["balls"]
 	var controls := PackedStringArray()
+	var dimmed := PackedStringArray()
 	var dotted := false
 	var ringed := true
 	var full_table := false
@@ -179,6 +180,7 @@ func _show(state: String) -> bool:
 			dotted = true
 		"pro":
 			controls = PackedStringArray(["back", "forward", "show_me", "close"])
+			dimmed = PackedStringArray(["back"])
 	_balls.build(balls)
 	if dotted:
 		_dots.show_path(shot["path"], shot["potted"])
@@ -191,7 +193,7 @@ func _show(state: String) -> bool:
 		if dotted:
 			_dots.show_path(shot["path"], shot["potted"])
 	_strip.show_shot(info)
-	_strip.set_controls(controls)
+	_strip.set_controls(controls, dimmed)
 	var playing := state in ["your_shot", "result", "pro"]
 	for control: Control in [_spin, _elevation, _pull]:
 		control.visible = playing

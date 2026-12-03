@@ -114,11 +114,19 @@ func test_pro_shots_lists_the_nine_and_steps_through_them() -> void:
 	var state := main.harness_film_state()
 	check_eq([state["set"], state["mode"], state["phase"], state["n"], state["of"]], ["pro_shots", "yours", "ready", 1, 9],
 			"the first shot, the player's, with nothing watched first")
-	check_eq(Array(state["controls"]), ["forward", "show_me", "close"], "the first has no Back, and no shot has Watch")
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "forward", "show_me", "close"], ["back"]],
+			"the first has Back dimmed, and no shot has Watch")
+	check(strip.button("back").disabled and strip.button("back").visible, "on the strip too: in place, dimmed")
+	var controls_row := strip.get_node("Row/Controls") as Control
+	await tree.process_frame
+	await tree.process_frame
+	var row_at := controls_row.global_position.x
 	check_eq([state["break_points"], state["strip"]["break"]], [-1, ""], "no break is counted")
 	for i in range(0, shots.size()):
 		if i > 0:
 			strip.button("forward").pressed.emit()
+			await tree.process_frame
+			await tree.process_frame
 		state = main.harness_film_state()
 		var shot: Dictionary = shots[i]
 		check_eq([state["n"], state["position"], state["mode"], state["phase"]], [i + 1, shot["position"], "yours", "ready"],
@@ -128,7 +136,12 @@ func test_pro_shots_lists_the_nine_and_steps_through_them() -> void:
 		check_eq(state["ring"] != null, shot.has("stop"), "%s: a ring where the film's white stopped, when it was measured"
 				% shot["position"])
 		check(_same(main.harness_state()["balls"], shot["balls"]), "%s is on the table" % shot["position"])
-	check(not Array(state["controls"]).has("forward") and Array(state["controls"]).has("back"), "the last has no Forward")
+		check_eq(controls_row.global_position.x, row_at, "%s: the buttons stay where they were" % shot["position"])
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "forward", "show_me", "close"], ["forward"]],
+			"the last has Forward dimmed")
+	check(strip.button("forward").disabled and not strip.button("back").disabled, "on the strip too")
+	var refused := main.harness_film_press("forward")
+	check(str(refused.get("error", "")).contains("dimmed"), "the harness cannot press it: %s" % [refused.get("error")])
 	strip.button("back").pressed.emit()
 	check_eq(main.harness_film_state()["n"], 8, "Back steps back")
 	_mark_log()
@@ -337,7 +350,8 @@ func test_a_break_is_watched_through_to_its_summary() -> void:
 	check_eq([state["strip"]["title"], state["strip"]["break"], state["strip"]["tip_dot"]], ["1 of 3 · Brown", "0", true],
 			"the strip: the shot, the break so far, the tip")
 	check(state["strip"]["pace"] >= 0.0 and not String(state["strip"]["line"]).is_empty(), "the pace and the words")
-	check_eq(Array(state["controls"]), ["pause", "forward", "your_shot", "close"], "its controls")
+	check_eq([Array(state["controls"]), Array(state["dimmed"])], [["back", "pause", "forward", "your_shot", "close"],
+			["back"]], "its controls")
 	check_eq(Array(state["strip"]["controls"]), Array(state["controls"]), "on the strip")
 	check(state["dots"] > 0 and state["potted_dots"] > 0 and state["ring"] == null, "the dotted path, no ring")
 	_check_shown(main, [], "watching")
@@ -400,7 +414,7 @@ func test_pausing_stepping_and_taking_a_shot_of_the_break() -> void:
 	strip.button("pause").pressed.emit()
 	var state := main.harness_film_state()
 	check(state["mode"] == "paused" and main.is_playing(), "Pause lets the shot finish")
-	check_eq(Array(state["controls"]), ["resume", "forward", "your_shot", "close"], "Resume in Pause's place")
+	check_eq(Array(state["controls"]), ["back", "resume", "forward", "your_shot", "close"], "Resume in Pause's place")
 	main.skip_shot()
 	await _until_stopped(main)
 	state = main.harness_film_state()
@@ -584,8 +598,8 @@ func test_the_harness_drives_the_menu_and_the_filmed_shots() -> void:
 	check(r["ok"], "film_state: %s" % [r.get("error")])
 	if r["ok"]:
 		var state: Dictionary = r["result"]
-		for key: String in ["open", "set", "mode", "phase", "n", "of", "position", "controls", "result", "strip", "dots",
-				"potted_dots", "ring", "view", "controls_shown", "cued", "playing", "summary"]:
+		for key: String in ["open", "set", "mode", "phase", "n", "of", "position", "controls", "dimmed", "result", "strip",
+				"dots", "potted_dots", "ring", "view", "controls_shown", "cued", "playing", "summary"]:
 			check(state.has(key), "film_state has %s" % key)
 		check_eq([state["position"], state["strip"].get("title")], [TRUMP, "2 of 9 · Black"], "the shot and the strip's words")
 		var sent: Variant = JSON.parse_string(JSON.stringify(state, "", true, true))

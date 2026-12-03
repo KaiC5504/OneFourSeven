@@ -105,6 +105,20 @@ func test_controls_show_in_the_order_given() -> void:
 	strip.free()
 
 
+func test_a_dimmed_control_stays_in_place() -> void:
+	var strip := ShotStrip.new()
+	strip.set_controls(PackedStringArray(["back", "forward", "show_me", "close"]), PackedStringArray(["back", "next"]))
+	check_eq(_visible_buttons(strip), PackedStringArray(["back", "forward", "show_me", "close"]), "all four show")
+	check(strip.button("back").disabled and not strip.button("forward").disabled, "back dimmed, forward live")
+	check(not strip.button("next").disabled, "a control not shown is not dimmed")
+	check_eq([strip.dimmed_controls(), strip.shown()["dimmed"]], [PackedStringArray(["back"]), PackedStringArray(["back"])],
+			"said")
+	strip.set_controls(PackedStringArray(["back", "forward", "show_me", "close"]))
+	check(not strip.button("back").disabled, "live again")
+	check_eq(strip.dimmed_controls(), PackedStringArray(), "none dimmed")
+	strip.free()
+
+
 func test_every_control_has_a_button() -> void:
 	var strip := ShotStrip.new()
 	for control in ShotStrip.CONTROLS:
@@ -241,8 +255,8 @@ func test_fits_the_phone_left_of_the_power_cue() -> void:
 
 
 ## Every hint of the break and the pro shots whole on the phone, in every state FilmedShots shows
-## it (its controls, the break, the view button as main shows it), the strip placed as main places
-## it, with the island on either side or not yet known.
+## it (its controls, both steps among them, the break, the view button as main shows it), the strip
+## placed as main places it, with the island on either side or not yet known.
 func test_every_hint_shows_whole_on_the_phone() -> void:
 	var sets: Array[Dictionary] = [FilmBreak.load_break(FilmBreak.DIR.path_join("osullivan_1997.json")),
 			FilmBreak.from_practice(Practice.load_all())]
@@ -256,10 +270,15 @@ func test_every_hint_shows_whole_on_the_phone() -> void:
 			hinted[JSON.stringify([film_set["set"], info["number"], info["hint"], info["controls"],
 					info["break_points"] >= 0, entry[1]])] = [film_set["set"], info, entry[1]]
 	var counted := {}
+	var stepless := PackedStringArray()
 	for key: String in hinted:
 		counted[hinted[key][0]] = int(counted.get(hinted[key][0], 0)) + 1
+		var controls: PackedStringArray = hinted[key][1]["controls"]
+		if not (controls.has("back") and controls.has("forward")):
+			stepless.append("%s %d" % [hinted[key][0], hinted[key][1]["number"]])
 	check(int(counted.get("osullivan_1997", 0)) >= 36 and int(counted.get(FilmBreak.PRO_SHOTS, 0)) >= 9,
 			"every shot's hint in hand: %s" % counted)
+	check(stepless.is_empty(), "both step buttons on the strip with every hint: missing at %s" % ", ".join(stepless))
 	var host := Control.new()
 	host.size = CANVAS
 	tree.root.add_child(host)
@@ -274,7 +293,7 @@ func test_every_hint_shows_whole_on_the_phone() -> void:
 			var info: Dictionary = hinted[key][1]
 			var view: bool = hinted[key][2]
 			strip.show_shot(info)
-			strip.set_controls(info["controls"])
+			strip.set_controls(info["controls"], info["dimmed"])
 			var area := HudScript.film_strip_area(SAFE, cue, view)
 			strip.place_in(area)
 			await tree.process_frame
