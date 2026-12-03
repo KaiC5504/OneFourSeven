@@ -379,7 +379,7 @@ class SoloTest(CliTestCase):
             self.assertRegex(started["match_id"], r"^solo-3-\d+$")
         self.assertEqual([data["start"] for data in self.events("solo.started")], ["rack"] * 3)
         ended = self.events("solo.ended")
-        self.assertEqual([data["why"] for data in ended], ["cleared"] * 3)
+        self.assertEqual([data["why"] for data in ended], ["black"] * 3)
         for data in ended:
             self.assertGreaterEqual(data["points"], data["highest_break"])
 

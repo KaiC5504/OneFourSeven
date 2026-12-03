@@ -690,7 +690,7 @@ private:
                                     {"points", m_.frame.scores[0]},
                                     {"highest_break", m_.frame.stats[0].highest_break},
                                     {"strokes", m_.frame.strokes},
-                                    {"why", "cleared"}});
+                                    {"why", "black"}});
                 }
                 close_frame();
                 return true;
