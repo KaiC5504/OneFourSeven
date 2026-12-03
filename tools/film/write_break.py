@@ -15,17 +15,21 @@ and named.json.
 <films folder>/fit_hand.json holds what the fit is told by hand, by shot number: `object_heading_deg`
 (the potted ball's run read off the frames where the tracker could not follow it), `cushions` (every
 cushion the film shows the cue ball take, in order, where a cutaway's own camera shows what the
-overhead one missed, and `cushions_how` for one never measured), `speeds` (cue speeds to search from),
-`starts` (how many places the search sets out from, 4 unless given) and `remark` (a sentence for the
-fixture's note and the report).
+overhead one missed: a name, with `cushions_how` for one never measured, or {`cushion`, `r`,
+`after_first_ball_s`, `how`} for one measured by hand off that camera's frames), `speeds` (cue speeds
+to search from), `starts` (how many places the search sets out from, 4 unless given), `opening`
+({`tries`, `reach_m`, `seed`}: fitshot.fit_opening's search by trial for a shot that opens a pack) and
+`remark` (a sentence for the fixture's note and the report).
 
---only fits those shots and leaves the others' fixtures and their lines in fit.json as they are.
+--only fits those shots and leaves the others' fixtures and their lines in fit.json as they are. A
+refit that misses a required point or is loose, where the fit it would replace was neither, is not
+kept; --force writes it all the same.
 --judge fits no fixture: every fixture's strike is played again and judged, and the report rewritten.
 Either way each strike is also searched again with the film's speed into the first ball left out of
 the loss (fitshot.free_of_speed), for the report's pace finding only.
 
 usage: uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json
-           [--only=1,2,3] [--jobs=2] [--prefix=os97] [--out=DIR] [--report=FILE] [--judge]
+           [--only=1,2,3] [--jobs=2] [--prefix=os97] [--out=DIR] [--report=FILE] [--judge] [--force]
 """
 import json, math, re, sys
 from multiprocessing import Pool
@@ -43,6 +47,8 @@ SEEN_WORDS = {"all": "Seen whole.",
               "start and finish": "Seen at its start and finish only: the fit holds the pot, the balls and where the cue ball stops.",
               "start, finish and part of the run": "Seen at its start and finish and in part between: the fit holds what was seen."}
 STRIP_SIDES = {"touch right": "a touch of right", "touch left": "a touch of left"}
+OTHER_RAN_M = 0.002  # a ball that ran this far, in the film or in ours, is one the report lists
+OPENING_WHY = "so the other balls finish nearer the film's"
 
 
 def shot_files(folder, only=None):
@@ -79,6 +85,11 @@ def load(folder, n, path):
     if isinstance(hand.get("cushions"), list):
         d["hand_cushions"], d["hand_cushions_how"] = hand["cushions"], hand.get("cushions_how")
     return d
+
+
+def length(m):
+    """A distance in the notes' words: centimetres, millimetres under one."""
+    return "%.1f cm" % (m * 100) if m >= 0.00995 else "%.1f mm" % (m * 1000)
 
 
 def describe_strike(shot, x):
@@ -119,21 +130,27 @@ def note(shot, n, film_path, judged, moves, x, who, remark=""):
     if shot.first_i != shot.object:
         parts.append("The cue ball kisses the %s (ball %d) on its way to the %s: `first_ball`." % (
             shot.start[shot.first_i]["ball"], shot.first_i, ball))
+    by_hand = [c for c in shot.film_held if isinstance(c, fitshot.ByHand)]
     if not shot.first_seen:
-        parts.append("The strike is inside a cutaway, so no time is given.")
+        parts.append("The strike is inside a cutaway, so %s." % (
+            "the only time given is one measured by hand" if any(c[2] is not None for c in by_hand) else "no time is given"))
     if shot.stop_unseen:
         parts.append("The film ends with the cue ball still rolling: `last_seen` is its last place on film and there is "
                      "no stop to hold.")
-    if any(c[2] is None for c in shot.film_held):
+    if any(c[2] is None and not isinstance(c, fitshot.ByHand) for c in shot.film_held):
         parts.append("A cushion with `how` in place of a time is %s." % shot.unmeasured_how)
+    for c in by_hand:
+        parts.append("The %s cushion is measured by hand: its `how` says from what and how well." % c[0])
+    if shot.film_rest:
+        parts.append("`others` is where each other ball the film saw move came to rest.")
     if remark:
         parts.append(remark)
     said = against_edit(shot, x)
     if said:
         parts.append("Where the film and the edit differ the film wins: " + "; ".join(said) + ".")
     for mv in moves:
-        parts.append("The %s (ball %d) is moved %.1f cm from (%.4f, %.4f) to (%.4f, %.4f), within the measuring "
-                     "error, so the shot can be played." % (mv["ball"], mv["index"], mv["by_m"] * 100, *mv["from"], *mv["to"]))
+        parts.append("The %s (ball %d) is moved %s from (%.4f, %.4f) to (%.4f, %.4f), within the measuring error, %s." % (
+            mv["ball"], mv["index"], length(mv["by_m"]), *mv["from"], *mv["to"], mv.get("why") or "so the shot can be played"))
     if judged["required"]:
         parts.append("It misses the required points: " + "; ".join(judged["required"]) + ".")
     if judged["loose"]:
@@ -150,14 +167,18 @@ def measured_of(shot, judged):
         return [round(r[0], 3), round(r[1], 3)]
 
     cushions = []
-    for c, r, t in shot.film_held:
+    for held in shot.film_held:
+        c, r, t = held
+        by_hand = isinstance(held, fitshot.ByHand)
         cushions.append({"cushion": c})
         if r is not None:
             cushions[-1]["r"] = place(r)
-        if t is None:
-            cushions[-1]["how"] = shot.unmeasured_how
-        elif timed:
+        if t is not None and (timed or by_hand):
             cushions[-1]["t_s"] = round(t - t_first, 2)
+        if by_hand:
+            cushions[-1]["how"] = held.how
+        elif t is None:
+            cushions[-1]["how"] = shot.unmeasured_how
     measured = {"cushions": cushions}
     if shot.cannon:
         measured["cannon"] = {"ball": shot.start[shot.cannon_i]["ball"], "index": shot.cannon_i, "pack": sorted(shot.pack),
@@ -178,6 +199,8 @@ def measured_of(shot, judged):
     if shot.first_i != shot.object:
         measured["first_ball"] = shot.first_i
     measured["allowed_on_the_way"] = sorted(shot.touchable - shot.pack - {shot.object, shot.first_i})
+    if shot.film_rest:
+        measured["others"] = [{"ball": shot.start[i]["ball"], "index": i, "r": place(r)} for i, r in sorted(shot.film_rest.items())]
     measured["pocket"] = shot.pocket_name
     if judged["loose"]:
         measured["loose"] = judged["loose"]
@@ -251,8 +274,13 @@ def fixture(shot, result, moves, n, name, film_path, who, remark=""):
 def row_of(shot, n, name, strike, loss, info, judged, moves, rec):
     x = (strike["speed_m_s"], strike["tip_x"], strike["tip_y"])
     m = info.get("m") or {}
+    # every other ball that ran in the film or in ours: how far each ran and how far apart they rest (None: ours dropped)
+    others = [{"ball": shot.start[i]["ball"], "index": i, "ours_m": round(ours, 3), "film_m": round(film, 3),
+               "gap_m": None if gap == fitshot.INF else round(gap, 3)}
+              for i, gap, ours, film in info.get("others") or [] if max(ours, film) > OTHER_RAN_M or gap == fitshot.INF]
     return {"n": n, "name": name, "ball": shot.start[shot.object]["ball"], "pocket": shot.pocket_name, "seen": shot.seen,
-            "loss": loss, "terms": {k: round(t, 3) for k, t in info["terms"].items()},
+            "loss": loss, "terms": {k: round(t, 3) for k, t in info["terms"].items()}, "others": others,
+            "spins_on_s": round(shot.spins_on(rec), 2) if rec is not None else None,
             "stop_off": judged["stop_off"], "cushions_ok": judged["cushions_ok"], "ours": judged["ours"],
             "film": judged["film"], "all_ours": [c["cushion"] for c in m.get("cushions", [])],
             "all_film": [c[0] for c in shot.film_cushions], "required": judged["required"], "loose": judged["loose"],
@@ -276,15 +304,24 @@ def work(job):
     name = f"{prefix}_{n:02d}"
     try:
         hand = by_hand(folder, n)
-        shot = fitshot.Shot(path, tag=f"{prefix}{n:02d}", data=load(folder, n, path))
+        measured = shot = fitshot.Shot(path, tag=f"{prefix}{n:02d}", data=load(folder, n, path))
         if hand.get("speeds"):
             shot.seeds = lambda max_speed, given=hand["speeds"]: [min(float(s), max_speed) for s in given]
         if hand.get("starts"):
             shot.starts = int(hand["starts"])
-        shot, result, moves = shot.fit_moving()
+        shot, result, _ = shot.fit_moving()
         if result[3] is None:
             raise RuntimeError("the simulator refused every strike tried")
         result = shot.finish(None, result)
+        moves = shot.moves_from(measured)
+        opening = hand.get("opening")
+        if opening:
+            shot, result = shot.fit_opening(None, result, int(opening["tries"]), float(opening["reach_m"]), int(opening.get("seed", 1)))
+            before = {mv["index"] for mv in moves}
+            moves = shot.moves_from(measured)
+            for mv in moves:
+                if mv["index"] not in before:
+                    mv["why"] = OPENING_WHY
         fx, row = fixture(shot, result, moves, n, name, film_path_of(path), who, hand.get("remark", ""))
         row["decided"] = shot.decided(None, result[1], result[2])
         row["q"] = round(float(result[1][3]), 3)
@@ -327,7 +364,27 @@ def judge_again(job):
 
 
 def moved_words(moves):
-    return ", ".join("%s %d by %.1f cm" % (m["ball"], m["index"], m["by_m"] * 100) for m in moves) or "-"
+    return ", ".join("%s %d by %s" % (m["ball"], m["index"], length(m["by_m"])) for m in moves) or "-"
+
+
+def others_words(row):
+    """The furthest any other ball rests from the film's, for the table: `-` when none ran."""
+    others = row.get("others") or []
+    if not others:
+        return "-"
+    return "one drops" if any(o["gap_m"] is None for o in others) else "%.1f" % (max(o["gap_m"] for o in others) * 100)
+
+
+def worse_than_kept(row, old):
+    """Why a refit is not kept: it misses a required point, or is loose, where the fit it would replace
+    was neither. None when it may replace it."""
+    if not old or "error" in old or old.get("required") or old.get("loose"):
+        return None
+    if "error" in row:
+        return row["error"]
+    if row["required"]:
+        return "it misses the required points: " + "; ".join(row["required"])
+    return "it is loose: " + row["loose"]["why"] if row["loose"] else None
 
 
 def stop_words(row):
@@ -369,22 +426,31 @@ def report(rows, title):
            "where the power bar would stand (0 to 1). Stop off is the distance from the film's stop to ours. "
            "Cushions are read as C15 reads them: one wherever the cue ball's heading turns by 5 degrees or more, up "
            "to the cannon. A shot is loose when those cushions differ from the film's or it stops more than 15 cm "
-           "away. Decided says what fixed the strike: the film, the edit's labels where the film leaves a part open, "
-           "or the least spin where the edit names nothing.", "",
-           "| Shot | Ball | Pocket | Seen | Tip | Pace | Stop off (cm) | Cushions | Loose | Decided | Moved | Required |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           "away. Others is the furthest any other ball comes to rest from where the film's did (those the film saw "
+           "move, and those it did not, which should stay put): scored weakly, after the cue ball. Decided says what "
+           "fixed the strike: the film, the edit's labels where the film leaves a part open, or the least spin where "
+           "the edit names nothing. Moved is a ball put elsewhere than measured, within its measuring error.", "",
+           "| Shot | Ball | Pocket | Seen | Tip | Pace | Stop off (cm) | Cushions | Others (cm) | Loose | Decided | Moved | Required |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for row in rows:
         if "error" in row:
-            out.append(f"| {row['n']} | | | | | | | | | | | error: {row['error']} |")
+            out.append(f"| {row['n']} | | | | | | | | | | | | error: {row['error']} |")
             continue
         h, s, p = row["strike"]
         cushions = "matched: " + (", ".join(row["film"]) or "none") if row["cushions_ok"] else \
             "ours %s; film %s" % (", ".join(row["ours"]) or "none", ", ".join(row["film"]) or "none")
-        out.append("| %d | %s | %s | %s | %s | %.2f | %s | %s | %s | %s | %s | %s |" % (
+        out.append("| %d | %s | %s | %s | %s | %.2f | %s | %s | %s | %s | %s | %s | %s |" % (
             row["n"], row["ball"], row["pocket"].replace("_", " "), "whole" if row["seen"] == "all" else "in part",
-            strip_words(h, s), p, stop_words(row), cushions, "yes" if row["loose"] else "no", decided_words(row),
+            strip_words(h, s), p, stop_words(row), cushions, others_words(row), "yes" if row["loose"] else "no", decided_words(row),
             moved_words(row["moves"]), "; ".join(row["required"]) or "met"))
+    stops = [r["stop_off"] for r in good if r.get("stop_off") is not None]
+    gaps = [o["gap_m"] for r in good for o in r.get("others") or [] if o["gap_m"] is not None]
     loose = [r for r in good if r["loose"]]
+    if stops:
+        out += ["", "%d of %d meet the standard, %d %s loose; the stop is %.1f cm off at the median and %.1f at the worst%s." % (
+            len([r for r in good if not r["loose"] and not r["required"]]), len(rows), len(loose), "is" if len(loose) == 1 else "are",
+            median(stops) * 100, max(stops) * 100,
+            "; the furthest another ball rests from the film's is %.1f cm" % (max(gaps) * 100) if gaps else "")]
     out += ["", "## The loose shots", ""]
     if not loose:
         out.append("None: every shot takes the film's cushions and stops within 15 cm of the film's.")
@@ -394,6 +460,26 @@ def report(rows, title):
     remarks = [r for r in good if r.get("remark") and not r["loose"]]
     if remarks:
         out += ["", "## By hand", ""] + ["- **%d, the %s:** %s" % (r["n"], r["ball"], r["remark"]) for r in remarks]
+    ran = [r for r in good if r.get("others")]
+    out += ["", "## Where the other balls finish", ""]
+    if ran:
+        out += ["Every other ball that ran, in the film or in ours: how far ours ran, how far the film's did, and how far apart "
+                "the two come to rest. The film's rest is the shot file's `moved`; a ball it does not list did not move.", ""]
+    else:
+        out.append("No other ball ran, in the film or in ours.")
+    for r in ran:
+        said = ["the %s (ball %d) %s, the film's %s, and %s" % (
+            o["ball"], o["index"], "runs " + length(o["ours_m"]) if o["ours_m"] > OTHER_RAN_M else "stays put",
+            "runs " + length(o["film_m"]) if o["film_m"] > OTHER_RAN_M else "stays put",
+            "drops" if o["gap_m"] is None else "rests %s from it" % length(o["gap_m"])) for o in r["others"]]
+        out.append("- **%d, the %s:** %s.%s" % (r["n"], r["ball"], "; ".join(said), "" if (r.get("spins_on_s") or 0.0) < 1.0 else
+                                               " The cue ball goes on spinning on the spot for %.1f s after every ball has stopped." % r["spins_on_s"]))
+    moved = [(r, mv) for r in good for mv in r.get("moves") or []]
+    if moved:
+        out += ["", "## Balls moved within their measuring error", ""]
+        out += ["- **%d, the %s:** the %s (ball %d) %s, from (%.4f, %.4f) to (%.4f, %.4f), %s." % (
+            r["n"], r["ball"], mv["ball"], mv["index"], length(mv["by_m"]), *mv["from"], *mv["to"],
+            mv.get("why") or "so the shot can be played") for r, mv in moved]
     said = [r for r in good if r.get("against_edit")]
     if said:
         out += ["", "## Where the film overruled the edit", ""]
@@ -469,7 +555,7 @@ def main(argv):
     if len(args) != 2:
         sys.exit(__doc__)
     folder, break_path = Path(args[0]), Path(args[1])
-    only, jobs_n, prefix, out_dir, report_path, judge = None, 2, "os97", OUT, folder / "fit_report.md", False
+    only, jobs_n, prefix, out_dir, report_path, judge, force = None, 2, "os97", OUT, folder / "fit_report.md", False, "--force" in argv
     for a in argv:
         if a.startswith("--only="):
             only = {int(v) for v in a[7:].split(",")}
@@ -500,6 +586,10 @@ def main(argv):
         run = work
     with Pool(jobs_n) as pool:
         for n, (fx, row) in pool.imap_unordered(run, jobs):
+            why = None if judge or force else worse_than_kept(row, kept.get(n))
+            if why:
+                print("%2d  not kept (--force writes it all the same): %s" % (n, why), flush=True)
+                continue
             if fx is not None:
                 (out_dir / f"{fx['name']}.json").write_text(json.dumps(fx, indent=2) + "\n", encoding="utf-8", newline="\n")
             if "error" not in row or n not in kept:
