@@ -170,9 +170,8 @@ func _show(state: String) -> bool:
 		"result":
 			var attempt: Dictionary = shot["attempt"]
 			balls = attempt["after"]
-			var potted := String(attempt["ball"]) == String(shot["ball"])
-			var off_cm := roundi((attempt["stop"] as Vector2).distance_to(shot["stop"]) * 100.0)
-			info["result"] = "Potted · %d cm from his white" % off_cm if potted else "Missed"
+			info["result"] = FilmedShots.result_line(String(attempt["ball"]) == String(shot["ball"]), false,
+					(attempt["stop"] as Vector2).distance_to(shot["stop"]))
 			controls = PackedStringArray(["again", "show_me", "next", "watch", "close"])
 			full_table = true
 		"show_me":

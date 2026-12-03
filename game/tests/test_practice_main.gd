@@ -243,7 +243,7 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	main.skip_shot()
 	await _until_stopped(main)
 	state = main.harness_film_state()
-	check_eq(state["result"], "Missed", "the result line for an in-off")
+	check_eq([state["result"], state["strip"]["line"]], ["In-off", "In-off"], "the result line for an in-off")
 	attempts = _logged("film.attempt")
 	check(attempts.size() == 1 and attempts[0]["in_off"] == true, "logged as in off: %s" % [attempts])
 	var cue: Dictionary = main.harness_state()["balls"][int(main.harness_state()["cue_ball"])]

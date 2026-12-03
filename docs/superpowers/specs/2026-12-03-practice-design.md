@@ -166,8 +166,9 @@ player:
   tip words and the pace are hidden until Show me;
 - the full controls are live, with his guide setting.
 
-After his shot a result line: **Potted · 34 cm from his white**, or **Missed** (a pot counts
-only if the filmed ball goes in and the white stays on the table). Then:
+After his shot a result line: **Potted · 34 cm from his white**, **Missed**, or **In-off**
+whenever the white goes in (a pot counts only if the filmed ball goes in and the white stays on
+the table). Then:
 - **Again:** the position back, his cue as he left it;
 - **Show me:** the filmed strike plays with the strip and the dots, as when watching;
 - **Next:** the next shot, still his to play;

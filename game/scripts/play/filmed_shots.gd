@@ -260,17 +260,27 @@ func _judge(result: Dictionary) -> void:
 	potted = potted and not cue_potted
 	var data := {"set": _name, "n": _i + 1, "position": shot["position"], "shot_id": shot_id, "potted": potted,
 			"in_off": cue_potted}
-	_result = "Missed"
+	var off: Variant = null
 	if shot.has("stop") and not cue_potted and cue_stop != null:
-		var off := (cue_stop as Vector2).distance_to(shot["stop"])
+		off = (cue_stop as Vector2).distance_to(shot["stop"])
 		data["stop_m"] = off
-		if potted:
-			_result = "Potted · %d cm from his white" % roundi(off * 100.0)
-	elif potted:
-		_result = "Potted"
+	_result = result_line(potted, cue_potted, off)
 	Log.info("freetable", "film.attempt", data)
 	_phase = "after"
 	_emit_view()
+
+
+## The line after the player's attempt (design 6.3): "In-off" whenever the white went in, else
+## "Missed" unless the filmed ball went in, else "Potted" with how far the white stopped from the
+## film's (off_m in metres; null when there is no filmed stop to measure from).
+static func result_line(potted: bool, cue_potted: bool, off_m: Variant) -> String:
+	if cue_potted:
+		return "In-off"
+	if not potted:
+		return "Missed"
+	if not (off_m is float or off_m is int):
+		return "Potted"
+	return "Potted · %d cm from his white" % roundi(float(off_m) * 100.0)
 
 
 func _finish() -> void:
