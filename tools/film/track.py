@@ -94,6 +94,7 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
 """
 import json
 import math
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -1098,13 +1099,14 @@ def settle(video, fnd, shot, next_strike, fps):
     """The first frame from the cue ball's stop on in which no found ball is away from where it
     lies half a second later."""
     f = shot["stop"]
-    limit = min(next_strike - 3, f + int(8 * fps)) if next_strike else f + int(8 * fps)
+    limit = min(next_strike - 3, f + int(4 * fps)) if next_strike else f + int(4 * fps)
     while f + int(0.5 * fps) < limit:
-        now, later = fnd.find(video.frame(f)), fnd.find(video.frame(f + int(0.5 * fps)))
+        now, later = (fnd.find(video.frame(k)) for k in (f, f + int(0.5 * fps)))
         moving = False
         for b in now:
-            d = min((np.hypot(*(b["px"] - c["px"])) for c in later if c["ball"] == b["ball"]), default=None)
-            if d is not None and 0.8 < d < 60.0:
+            # by its outline only: a glove or a cuff is found by a bright spot, and moves
+            d = min((np.hypot(*(b["px"] - c["px"])) for c in later if c["ball"] == b["ball"] and c["how"] == "outline"), default=None)
+            if b["how"] == "outline" and d is not None and 0.8 < d < 60.0:
                 moving = True
         if not moving:
             return f
@@ -1113,7 +1115,7 @@ def settle(video, fnd, shot, next_strike, fps):
 
 
 def potted_colour(video, fnd, shot, fps):
-    """The colour a shot potted: one that stood on the table before the strike and is gone after the stop."""
+    """The colour a shot potted: one that stood on the table before the strike and is gone as the cue ball stops."""
     def present(frames):
         seen = {}
         for i in frames:
@@ -1122,7 +1124,8 @@ def potted_colour(video, fnd, shot, fps):
         return seen
 
     before = present([shot["strike"] - int(1.0 * fps), shot["strike"] - int(0.6 * fps), shot["strike"] - int(0.2 * fps)])
-    after = present([shot["stop"] + 3, shot["stop"] + int(0.4 * fps), shot["stop"] + int(0.8 * fps)])
+    # as the cue ball stops: the referee has it back on its spot soon after
+    after = present([shot["stop_cue"] - 3, shot["stop_cue"], shot["stop_cue"] + 3])
     gone = [c for c in VALUE if c != "red" and before.get(c, 0) >= 2 and after.get(c, 0) == 0]
     return gone[0] if len(gone) == 1 else None
 
@@ -1172,12 +1175,17 @@ def cmd_index(args, log):
         idx = np.nonzero(label == fr["pose"])[0]
         pos = scan_cue(video, idx, fnd, tag, log)
         found = strikes_and_stops(idx, pos)
+        kept_path = SCRATCH / f"settled_{tag}.json"
+        kept = json.loads(kept_path.read_text(encoding="utf-8")) if kept_path.exists() else {}
         for s, nxt in zip(found, found[1:] + [None]):
             s["framing"] = fr["id"]
             s["stop_cue"] = s["stop"]
-            if s["seen_stop"]:
-                s["stop"] = settle(video, fnd, s, nxt["strike"] if nxt else None, video.fps)
-            s["colour"] = potted_colour(video, fnd, s, video.fps) if s["seen_strike"] else None
+            key = f"{s['strike']} {s['stop']} {nxt['strike'] if nxt else None}"
+            if key not in kept:
+                kept[key] = [settle(video, fnd, s, nxt["strike"] if nxt else None, video.fps) if s["seen_stop"] else s["stop"],
+                             potted_colour(video, fnd, s, video.fps) if s["seen_strike"] else None]
+                kept_path.write_text(json.dumps(kept), encoding="utf-8")
+            s["stop"], s["colour"] = kept[key]
             log(f"shot {len(shots) + 1}: strike {video.time(s['strike'])} stop {video.time(s['stop'])} "
                 f"{'' if s['seen_strike'] else '(strike not seen) '}{'' if s['seen_stop'] else '(stop not seen) '}{s['colour'] or ''}")
             shots.append(s)
@@ -1243,6 +1251,11 @@ def rest_layout(video, fnd, frames):
         if len(c["all"]) < max(3.0, 0.25 * len(frames)):
             continue
         by_outline = [x for x in c["all"] if x["how"] == "outline"]
+        if len(by_outline) >= 3:
+            # the frames that show most of its outline: a head or an arm hides part of it in others
+            most = max(x["rays"] for x in by_outline)
+            clear = [x for x in by_outline if x["rays"] >= 0.85 * most]
+            by_outline = clear if len(clear) >= 3 else by_outline
         use = by_outline if len(by_outline) >= 3 else c["all"]
         px = np.median([x["px"] for x in use], axis=0)
         names = [x["ball"] for x in c["all"]]
@@ -1254,7 +1267,9 @@ def rest_layout(video, fnd, frames):
     balls.sort(key=lambda b: (b["how"] != "outline", -b["seen"]))
     kept = []
     for b in balls:
-        if all(np.hypot(*(b["xy"] - k["xy"])) > R for k in kept):
+        # there is one of each colour: a second, found only by a bright spot, is a cuff or a hand
+        twin = b["ball"] != "red" and b["how"] != "outline" and any(k["ball"] == b["ball"] for k in kept)
+        if not twin and all(np.hypot(*(b["xy"] - k["xy"])) > R for k in kept):
             kept.append(b)
     return kept
 
@@ -1265,7 +1280,7 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
     is moved by as much as the lit centre of the ball at rest stands off its outline's centre."""
     rx, ry = fnd.radii(start_px)
     pts, last, vel, gap = [], np.array(start_px, float), np.zeros(2), 1
-    offs, size0, stale = [], None, []
+    offs, size0, stale, struck = [], None, [], False
     for i in range(f0, f1 + 1):
         if i in skip:
             pts.append({"frame": i, "px": None})
@@ -1278,14 +1293,12 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
         cands = [c for c in every if streak_like(c) and not any(c is o for o in old)]
         pred = last + vel * min(gap, 3)
         rx, ry = fnd.radii(last)
-        # a ball at rest may be struck (to about 160 pixels a frame); one on its way only slows
+        # before the strike it may be struck (to about 160 pixels a frame); on its way it only
+        # slows, so however long it is out of sight it is no further than its pace takes it
         pace = np.hypot(*vel)
-        reach = 3.0 * rx + (170.0 if pace < 2.0 else 1.3 * pace) * gap
+        reach = 3.0 * rx + (1.3 * max(pace, 1.0) if struck else 170.0) * gap
         within = [c for c in cands if np.hypot(*(c["c"] - last)) <= reach]
         b = min(within, key=lambda c: np.hypot(*(c["c"] - pred)), default=None)
-        if b is None and gap > 5:
-            # lost for a while (a cutaway, a body in the way): the white ball, wherever it now is
-            b = pick_cue(cands, None, gap)
         if b is None:
             pts.append({"frame": i, "px": None})
             gap += 1
@@ -1309,6 +1322,12 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
             px, how = b["c"] + off * (rx, ry), "streak"
         pts.append({"frame": i, "px": px, "how": how, "long": max(b["w"] - (size0[0] if size0 else b["w"]), b["h"] - (size0[1] if size0 else b["h"]))})
         vel, last, gap = (px - last) / gap, px, 1
+        struck = struck or np.hypot(*(px - np.array(start_px, float))) > 0.5 * rx
+        # once it has run and lain still for a third of a second the shot's track is over: what
+        # moves there afterwards is the referee's glove
+        tail = [q["px"] for q in pts[-9:] if q["px"] is not None]
+        if len(tail) == 9 and np.hypot(*(tail[0] - np.array(start_px, float))) > 2.0 * rx and                 max(np.hypot(*(q - tail[-1])) for q in tail) < 0.6:
+            break
     return pts
 
 
@@ -1326,16 +1345,16 @@ def follow_ball(video, fnd, f_rest, f0, f1, ball, layout):
         m = fnd.axes(b["px"])
         cv2.ellipse(still, (int(round(b["px"][0])), int(round(b["px"][1]))), (int(abs(m[0, 0]) * 1.35) + 1, int(abs(m[1, 1]) * 1.5) + 1), 0, 0, 360, 1, -1)
     coloured = dcol[1] ** 2 + dcol[2] ** 2 >= 25.0 ** 2
+    if not coloured:
+        # the black has only its darkness to go by, and so has the shadow under every moving ball
+        return []
     out, last = [], np.array(px0, float)
     for i in range(f0 + 1, f1 + 1):
         ycc = fnd.ycc(video.frame(i))
         d = ycc - fnd.bg
-        if coloured:
-            # by its colour alone: in luma a dark ball is like every ball's shadow
-            like = (d[..., 1] * dcol[1] + d[..., 2] * dcol[2]) / (dcol[1] ** 2 + dcol[2] ** 2)
-        else:
-            like = Finder.likeness(d, dcol, col)
-        mask = ((like > (0.6 if coloured else 0.75)) & fnd.reach & (still == 0)).astype(np.uint8)
+        # by its colour alone: in luma a dark ball is like every ball's shadow
+        like = (d[..., 1] * dcol[1] + d[..., 2] * dcol[2]) / (dcol[1] ** 2 + dcol[2] ** 2)
+        mask = ((like > 0.6) & fnd.reach & (still == 0)).astype(np.uint8)
         n, _, stats, cents = cv2.connectedComponentsWithStats(mask)
         rx, ry = fnd.radii(last)
         best = None
@@ -1358,19 +1377,20 @@ def straight_run(xy, start):
     """How many of a struck ball's points lie on its first straight line: up to the first that
     turns more than 20 degrees off the line so far, speeds up, or is at a pocket (after which
     the finder would be following some other ball)."""
-    n = 0
-    for k in range(len(xy)):
-        step = xy[k] - (xy[k - 1] if k else start)
-        whole = xy[k] - start
-        if k >= 1:
-            before = xy[k - 1] - start
-            cos = float(whole @ before) / max(1e-9, np.hypot(*whole) * np.hypot(*before))
-            longer = np.hypot(*step) > 1.6 * max(np.hypot(*(xy[k - 1] - (xy[k - 2] if k > 1 else start))), 0.02)
-            if cos < math.cos(math.radians(20.0)) or np.hypot(*whole) < np.hypot(*before) or longer:
-                break
-        n = k + 1
-        if any(np.hypot(*(xy[k] - np.asarray(p))) < 0.11 for p in POCKETS.values()):
+    far = [k for k in range(len(xy)) if np.hypot(*(xy[k] - start)) > 0.05]
+    if not far:
+        return 0
+    n = far[0] + 1
+    for k in far[1:]:
+        # the line so far is read only from points far enough off for it to mean something
+        step, whole, before = xy[k] - xy[k - 1], xy[k] - start, xy[k - 1] - start
+        cos = float(whole @ before) / max(1e-9, np.hypot(*whole) * np.hypot(*before))
+        longer = k - 2 >= far[0] and np.hypot(*step) > 1.6 * max(np.hypot(*(xy[k - 1] - xy[k - 2])), 0.02)
+        if cos < math.cos(math.radians(20.0)) or np.hypot(*whole) < np.hypot(*before) or longer:
             break
+        if any(np.hypot(*(xy[k - 1] - np.asarray(p))) < 0.11 for p in POCKETS.values()):
+            break
+        n = k + 1
     return n
 
 
@@ -1488,7 +1508,7 @@ def read_events(t, xy, start, balls, object_i):
                 ev.update(kind="bend")
                 events.append(ev)
     stop = {"kind": "stop", "t": float(t[last]), "r": final}
-    if last > 0 and t[last] - t[last - 1] > 1.5 * float(np.min(np.diff(t))):
+    if last > 0 and t[last] - t[last - 1] > 1.5 * float(np.median(np.diff(t))):
         stop["note"] = (f"came to rest out of sight: last seen moving {t[last - 1]:.2f} s after the strike, "
                         f"first seen at rest at t (it stopped between the two)")
     events.append(stop)
@@ -1514,10 +1534,14 @@ def first_contact(t, xy, start, balls):
                     hit = (i, s, across)
         if hit is None:
             continue
+        # a point counts while the whole of its frame's travel is short of the ball: the frame
+        # the two meet in shows the cue ball part of the way round the corner
         gone = (xy[moving[n_use - 1]] - start) @ u
-        if best is None or gone <= hit[1] + 0.01:
+        step = gone - ((xy[moving[n_use - 2]] - start) @ u if n_use > 1 else 0.0)
+        clear = gone + 0.5 * step <= hit[1]
+        if best is None or clear:
             best = (hit, u, n_use)
-        if gone > hit[1] + 0.01:
+        if not clear:
             break
     if best is None:
         return None
@@ -1555,6 +1579,10 @@ def _pocket_for(start, heading):
         if best is None or off < best[1]:
             best = (name, off)
     return best
+
+
+# Two layouts of one ball differ by this much when a head or an arm hides a different part of it.
+MOVED_M = 0.008
 
 
 def measure_shot(video, index, n, log, pictures=None, hand=None):
@@ -1634,7 +1662,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     events += tail
 
     # after the stop: what lies where
-    after_frames = shown(np.linspace(stop_f + 2, min(next_strike - 2, stop_f + int(3 * fps)), 14))
+    # from the stop to the next strike: the referee and the player hide different balls at different times
+    after_frames = shown(sorted(set(int(v) for v in np.linspace(stop_f + 2, max(stop_f + 3, next_strike - 2), 24))))
     after = rest_layout(video, fnd, after_frames) if len(after_frames) >= 4 else []
     moved, potted, unmatched = [], [], list(range(len(after)))
 
@@ -1643,7 +1672,7 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
 
     for b in others:
         k = nearest(b)
-        if b is not obj and k is not None and np.hypot(*(after[k]["xy"] - b["xy"])) < 0.004:
+        if b is not obj and k is not None and np.hypot(*(after[k]["xy"] - b["xy"])) < MOVED_M:
             unmatched.remove(k)
             b["after"] = after[k]["xy"]
     if obj is not None:
@@ -1678,6 +1707,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         run = follow_ball(video, fnd, strike_f - 2, f_hit, min(stop_f + 4, f_hit + int(2.5 * fps)), obj, before)
         run_xy = cam.to_table(np.array([p["px"] for p in run]), R) if run else np.zeros((0, 2))
         keep = straight_run(run_xy, obj["xy"])
+        if os.environ.get("TRACK_DEBUG"):
+            log(f"object ball from frame {f_hit}: kept {keep} of " + " ".join(f"{p['frame']}:({a:.3f},{b:.3f})" for p, (a, b) in zip(run, run_xy)))
         run, run_xy = run[:keep], run_xy[:keep]
         heading, speed, seen_to = line, None, None
         if len(run) >= 2:
@@ -1696,7 +1727,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
                    "object_ball_speed": None if speed is None else round(speed, 2),
                    "note": f"The pocket is the one its line points at ({off:.1f} degrees off the pocket's middle); heading_out_deg is "
                            + ("from the ball's own blurred track over %d frames, to (%.2f, %.2f)" % (len(run), seen_to[0], seen_to[1]) if seen_to is not None
-                              else "the line of centres at contact, the ball itself not followed")
+                              else "the line of centres at contact, the ball itself not followed"
+                              + (" (the black cannot be told from the shadows of moving balls)" if obj["ball"] == "black" else ""))
                            + "; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."}
         if is_potted:
             dist = np.hypot(*(np.asarray(POCKETS[pocket]) - obj["xy"]))
@@ -1772,7 +1804,9 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
 
     after_c = None
     if hit:
-        w = (t > hit["t"]) & (t <= hit["t"] + 0.125)
+        # not the frame the two met in (its streak is part before, part after), nor past the next event
+        then = min([e["t"] for e in events if e["t"] is not None and e["t"] > hit["t"] and e["kind"] != "pot"], default=1e9)
+        w = (t > hit["t"] + 0.5 / fps) & (t <= hit["t"] + 0.125) & (t < then)
         if w.sum() >= 2:
             pts = np.vstack([hit["r"], xy[w]])
             d = pts[-1] - pts[0]
@@ -1811,7 +1845,7 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     out = {
         "n": n, "player": index.get("player", ""), "opponent": index.get("opponent", ""), "event": index.get("event", ""),
         "ball": entry["ball"], "seen": entry["seen"], "named": None,
-        "video_times": {"strike": round(t0, 3), "strike_frame": round(first_moving / fps, 2), "stop": round(t0 + stop_ev["t"], 2),
+        "video_times": {"strike": round(t0, 3), "strike_frame": round(math.ceil(t0 * fps - 1e-6) / fps, 2), "stop": round(t0 + stop_ev["t"], 2),
                         "all_at_rest": entry["stop_s"], "framing": fr["id"],
                         "cutaways": [[c["from_s"], c["to_s"]] for c in cutting],
                         "note": "Seconds into broadcast.mp4, 25 frames a second. strike is when the cue ball set off; "
@@ -1953,7 +1987,10 @@ def draw_shot(video, cam, fnd, folder, n, strike_f, stop_f, next_strike, before,
 
     lay(strike_f - 2, before, "1_before", f"shot {n}: before the strike (frame {strike_f - 2}); * = by the lamp's reflection or by hand")
     if after:
-        lay(min(next_strike - 2, stop_f + 30), after, "3_after", f"shot {n}: after the stop")
+        at = min(next_strike - 2, stop_f + 30)
+        while any(a <= at < b for a, b in cuts) and at < next_strike - 2:
+            at += 1
+        lay(at, after, "3_after", f"shot {n}: after the stop (frame {at})")
     img = video.frame(int(stop_f)).copy()
     draw_table(img, cam)
     px = np.array([p["px"] for p in seen_pts])

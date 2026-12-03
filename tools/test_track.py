@@ -198,6 +198,26 @@ class StrikeAndStop(unittest.TestCase):
         pos = np.array([a] * 20 + [[np.nan, np.nan]] * 10 + [a + 0.2] * 20)
         self.assertEqual(T.strikes_and_stops(list(range(50)), pos), [])
 
+    def test_the_cue_laid_beside_the_ball_is_not_a_shot(self):
+        # the white ferrule pulls the ball's lit centre a pixel and a half for half a second
+        a, b = np.array([400.0, 300.0]), np.array([700.0, 500.0])
+        run = [a + (b - a) * k / 10 for k in range(1, 10)]
+        pos = np.array([a] * 20 + [a + [1.5, 0.0]] * 12 + run + [b] * 20)
+        shots = T.strikes_and_stops(list(range(len(pos))), pos)
+        self.assertEqual(len(shots), 1)
+        self.assertEqual(shots[0]["strike"], 32)
+        self.assertTrue(shots[0]["seen_strike"])
+
+    def test_a_hand_is_not_taken_for_the_ball(self):
+        last = np.array([400.0, 300.0])
+        hand = {"c": np.array([470.0, 280.0]), "share": 3.4, "w": 6.5, "h": 5.3}
+        knuckle = {"c": np.array([480.0, 300.0]), "share": 0.58, "w": 1.9, "h": 1.7}
+        streak = {"c": np.array([330.0, 340.0]), "share": 1.3, "w": 2.6, "h": 2.4}
+        self.assertIsNone(T.pick_cue([hand], last, 1))
+        self.assertIs(T.pick_cue([hand, streak], last, 1), streak)
+        # a ball-shaped part of the hand that was there a frame ago is known by that
+        self.assertEqual(T.carried_on([hand, knuckle, streak], [np.array([480.5, 300.2])]), [knuckle])
+
 
 @unittest.skipUnless(HAVE, NEED)
 class Events(unittest.TestCase):
