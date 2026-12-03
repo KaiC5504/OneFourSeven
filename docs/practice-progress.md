@@ -237,7 +237,7 @@ No file appears in two rows of a wave. `main.gd` and `harness.gd` have one owner
 | `solo.rewind` | `match_id`, `kind`, `from_stroke`, `to_stroke` | retake, undo or redo |
 | `solo.ended` | `match_id`, `points`, `highest_break`, `strokes`, `why` | the black is potted, Restart or Quit |
 
-`match.started` and `rules.configured` gain `solo`. Filmed strikes log as strokes do, with
+`match.started` gains `solo`. Filmed strikes log as strokes do, with
 `strike_mode` `demo`.
 
 ## Rounds that differ
@@ -342,3 +342,23 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   beside the broadcast, the solo frame's rules and two-player judging against c636616, the
   screens. For the fix round already: the film folder's README and the positions README do not
   describe `fit.json`, `fit_hand.json` or the os97 fixtures; `targets.md` still titles C1-C14.
+- Check round, the screens (opus): no fault in Home, the menu, the lists, the solo screens or
+  the safe areas. Found: ten of the 36 hints cut off with an ellipsis in Your shot when the
+  island is on the right (`main._layout` kept the hidden view button's 202 units; the strip
+  preview did not, so its pictures had room the phone has not); the step-back chevron beside
+  "Back"; an in-off reading "Missed"; Watch a 147's top row of three heights; tip words in lower
+  case; "0 cm from his white". All in the fix round. Left as they are: gaps of 4 to 5 points
+  between buttons (older screens have 3 to 6), the PACE and BREAK captions, "FOUL 4" in a solo
+  frame (design 8: the match's call). For KaiC's eye on the phone: lines that step down to
+  11 point type.
+- Check round, the rules (opus): no fault in the solo frame's judging, clause by clause against
+  design 8. Two-player judging untouched: `match --frames 300 --seed 1` logs 81,165 lines
+  identical between bfe243c (the commit before this build) and HEAD, same frames digest, and
+  each build's referee agrees with the other's log. (main is c636616, M4 stage 1: older than
+  this build's base.) Loose ends, in the fix round: `rules.configured` never carried `solo`
+  (schema and docs corrected); `ofs_sim_cli match --solo` wrote `why` `cleared` where the game
+  writes `black`; tests for a rewind asked for mid-stroke, restart and quit mid-stroke, and the
+  touching ball in a solo frame. For KaiC: once the final black drops there is no rewind (the
+  summary offers Again and Back), as design 8's End says. The referee judges each decision
+  from its own frame and only counts the rewinds; that a rewind restores the right frame is
+  held by the Godot tests and `match --solo`'s own checks.
