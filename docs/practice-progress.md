@@ -379,3 +379,15 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   minutes; 26 shots cut to the pocket camera, 10 keep the full table. Unproven: every shot
   logged dropped frames (median 86 fps) with the PC at 65% from other agents; the phone's
   session log will say.
+- Check round, six shots by hand (2, 13, 14, 24, 32, 35; its own camera from landmarks, no
+  tracker): pockets, cushion order, balls touched and every place agree within its error (a
+  white to about 1.5 cm along the table, 3 mm across; its whites sit 8 to 13 mm towards baulk
+  of the tracker's, its own centring). Shot 13: the white does meet the top cushion, at y -0.21,
+  109.78 s (the motion reverses from 0.5 m/s in to 0.25 out within a frame); the shot file's
+  note was wrong, the fixture right. Shot 14: the white meets ball 14, then 10 at 117.88 s (the
+  file's "ball" event at 117.78 is no contact), then 11 at 118.14 (missing from the file); where
+  each red went was followed frame by frame. Shot 24: the film is as the fit says, the turn off
+  the first red 35.7 degrees (a free rolling ball turns about 32 at that cut); a lead: the pair
+  measures 53.4 mm apart, so the reds may touch. Shot 2's top cushion place is 1.2 cm off (the
+  leg out curves). All to the fix round, with the other balls' rest as a new weak term of the
+  fit (shots 1, 14, 24, 22, 11).
