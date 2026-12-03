@@ -115,6 +115,25 @@ record.
   `SoloSetup` (`chosen(start)`, `back`), `SoloSummary` (`again`, `back`); `ExhibitionSummary`
   serves a break's summary too.
 
+**As built in wave 1** (what `main.gd`'s owner wires to)
+- `FilmBreak.load_break(path, positions_dir)` and `from_practice(shots, positions_dir)` log
+  `film.error` themselves; a shot holds `n`, `position`, `ball`, `hint`, `balls`, `cue_ball`,
+  `strike`, `object_ball`, `pocket` ("" unmeasured) and `stop` (only when filmed). They read
+  fixtures through `Practice.load_one` and `Practice.read_json`.
+- `FilmedShots` runs its own `_process` while a pause is pending: nothing else calls `advance`.
+  At each step it emits `set_up`, `strip_changed`, `marks_changed`, then `play`. Modes: watching,
+  paused, yours, show_me, closed. A result carries no shot id, so a shot abandoned for the next
+  `set_up` is never reported; a refused filmed strike is reported as `shot_finished({"error":
+  why})`. At the end it emits `summary(info)` then `closed("summary")`; Again on the card is
+  `open(set, 1, true)`. After Show me the film's leave stays on the table until Again.
+- `ExhibitionSummary.open_break(info)` (`break_points`, `player`, `event`, `year`) shows a real
+  break and its second button emits `back_pressed`; Again still emits `again_pressed`, so the
+  wiring must know which form it opened. `PauseMenu.open(..., watching, solo)`: solo shows
+  Resume, Restart (`restart_pressed`), Settings, Quit. `Scoreboard.show_frame` takes its solo form
+  from `frame.solo`. Each new screen has `open()`, `close()`, `place_in(rect)`, `control(id)`;
+  `PracticeMenu.set_row_enabled(row, enabled, note)`, rows `pro_shots`, `break`, `watch_147`,
+  `solo`.
+
 **Harness commands** (`docs/harness.md`): `open_practice`, `practice_row`, `film_state`,
 `film_press`, `film_shot` (the player's strike at the shot in hand), `start_solo`, `solo_shot`,
 `solo_rewind`, `solo_state`.
@@ -225,9 +244,15 @@ is set up; rewind in a solo frame feeling instant.
 
 ## Ship
 
-The Windows build, and the phone through the Mac (`python scripts/mac.py phone`; the Mac
-muted, the phone on its Wi-Fi). The link server running so his session's logs reach the PC.
+The Windows build, and the phone through the Mac (`python scripts/mac.py phone`; the phone
+on its Wi-Fi). The link server running so his session's logs reach the PC.
 
 ## Log
 
 - 2026-12-03: design approved; this plan written.
+- 2026-12-03: contracts (8598fad). `scripts/mac.py` ported to the Mac's shared `mac-run` and
+  `mac-sign`; it no longer reads the Mac's volume (KaiC: the silence is our runs').
+- 2026-12-03, wave 1 merged so far: the break test, the edit's labels, the binding, the screens,
+  the filmed shots. Settled on the way: a cushion in `measured.cushions` needs a 5 degree turn
+  (the trump screw's third, glancing touch stays out); Selby's blue has no filmed stop, so it
+  shows no ring; a player's own pot does not add to the break count, only the filmed strike does.
