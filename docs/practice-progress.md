@@ -308,3 +308,17 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   (1.0883, 0.0263), and is turned into the foot red, (1.1724, -0.0074), which is the one
   potted; the file names the wrong red until the tracker honours `hand.object_ball.near` in a
   shot seen whole. Shots 5 and 9 are struck about 0.94 s and 0.74 s after their `strike_s`.
+- The tracker's second round (8c4ebe3): no event after the stop, `hand.not_met`, `hand.hidden`,
+  `hand.object_ball` in a shot seen whole, a black's own run followed, thin streaks taken. C15
+  takes `measured.first_ball` and `stop_unseen` (d49aa9b).
+- For the fit, from shots 13 to 20: a ball near a cushion aimed at the drop centre meets the
+  cushion before the mouth (13's red drops at -83 to -80.5 degrees, the drop-centre line is
+  -77.2; the black from its spot at 69.5 to 72.5). Shot 14: the black's own run measured 70.0,
+  the white then meets the reds at (1.088, 0.027) at 0.375 s and (1.002, 0.075) at 0.56 s
+  (`fitshot` maps both to one red by the white's place at contact); only the first is sure, and
+  the `moved` pairs inside the pack are nearest-place guesses. Shot 16's black was not followed:
+  its contact was set by hand on the 70 degree line the other blacks ran, so its cut is assumed,
+  not measured. Shot 18's top cushion is seen only from the side camera (no event in the file).
+  Shot 20's black: -70.1 by hand is better than the tracker's -68.7. Streak points before the
+  first ball sat 2 to 6 mm to one side in 16, 19 and 20 and were moved onto the straight line
+  by hand. Strikes read from the cutaways: 13 at 109.44 s, 15 at 129.44, 18 at 157.20.
