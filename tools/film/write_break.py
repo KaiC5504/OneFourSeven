@@ -141,6 +141,8 @@ def note(shot, n, film_path, judged, moves, x, who, remark=""):
         parts.append("A cushion with `how` in place of a time is %s." % shot.unmeasured_how)
     for c in by_hand:
         parts.append("The %s cushion is measured by hand: its `how` says from what and how well." % c[0])
+    if len(shot.film_balls) > 1:
+        parts.append("`met` is every ball the cue ball met after the first, in the film's order.")
     if shot.film_rest:
         parts.append("`others` is where each other ball the film saw move came to rest.")
     if remark:
@@ -185,6 +187,13 @@ def measured_of(shot, judged):
                               "r": place(shot.cannon["r"])}
         if timed:
             measured["cannon"]["t_s"] = round(shot.cannon["t"] - t_first, 2)
+    if len(shot.film_balls) > 1:
+        # the cannon is the last of them; C15 holds no order
+        measured["met"] = []
+        for i, r, t in shot.film_balls:
+            measured["met"].append({"ball": shot.start[i]["ball"], "index": i, "r": place(r)})
+            if timed:
+                measured["met"][-1]["t_s"] = round(t - t_first, 2)
     if shot.stop_unseen:
         r, t, v = shot.last_seen
         measured["stop_unseen"] = True

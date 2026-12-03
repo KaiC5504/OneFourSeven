@@ -398,6 +398,16 @@ class BreakScoring(unittest.TestCase):
         apart = math.hypot(second[0] - 1.2, second[1] + 0.2475) / fitshot.PLACE_M
         self.assertAlmostEqual(terms["places"], 2 * apart ** 2, places=6)
         self.assertAlmostEqual(terms["times"], 2.0, places=6)
+        # one of them never met by ours: a place, though ours passes where the film's met it
+        only = met(2, 2)
+        self.assertTrue(self.score(only, shot=both)[1]["ok"])
+        self.assertAlmostEqual(self.score(only, shot=both)[1]["terms"]["places"], 1.0, places=6)
+        # or as far as ours passes from there
+        away = record(layout=balls)
+        near = min(math.hypot(p[0] - second[0], p[1] - second[1]) for p in both.track(away, 0.4)) / fitshot.PLACE_M
+        self.assertGreater(near, 1.0)
+        self.assertAlmostEqual(self.score(away, shot=both)[1]["terms"]["places"], near ** 2, places=6)
+        self.assertAlmostEqual(self.score(away, shot=one)[1]["terms"]["places"], 0.0, places=9)
 
     def test_the_named_prior_and_the_least_spin(self):
         lim = 0.55
@@ -898,6 +908,23 @@ class TheOpening(unittest.TestCase):
         self.assertIs(got, shot)
         self.assertEqual(result[1], [2.3, 0.0, 0.0, 0.5])
 
+    def test_the_stop_is_kept_from_where_the_fit_left_it(self):
+        for off, keep in ((0.02, fitshot.STOP_KEEP_M), (0.08, 0.08)):
+            shot = self.made()
+            shot.stop_keep = 0.3
+            result = (0.0, [2.3, 0.0, 0.0, 0.5], {"stop_off": off}, shot.shoot_break(None, 2.3, 0.0, 0.0, 0.5))
+            got, _ = shot.fit_opening(None, result, 40, 0.003)
+            self.assertEqual((shot.stop_keep, got.stop_keep), (keep, keep))
+            self.assertIsNot(got, shot)
+
+    def test_a_ball_the_opening_does_not_need_moved_goes_back(self):
+        # a red lying against the cannon red is the cue ball's to meet too, and where it lies changes nothing here
+        shot = self.made(SHOT["balls"] + [{"ball": "red", "r": [1.26, -0.3]}])
+        got, (loss, x, info, rec) = self.open(shot)
+        self.assertLess(loss, 0.5)
+        self.assertEqual([m["index"] for m in got.moves_from(shot)], [2])
+        self.assertEqual(got.start[4]["r"], [1.26, -0.3])
+
     def test_a_cue_ball_left_spinning_chooses_between_openings_that_fit_as_well(self):
         shot = self.made(spin_above=0.0, flat=True)
         self.assertEqual(shot.spins_on(shot.sim(1.5, 0.005, 0.0, 2.3)), 1.5)
@@ -942,6 +969,7 @@ class FixtureWriter(unittest.TestCase):
         self.assertEqual((m["object_ball"], m["allowed_on_the_way"], m["pocket"]), (1, [], "middle_left"))
         self.assertEqual(m["others"], [{"ball": "red", "index": 2, "r": [1.1, -0.35]}])
         self.assertIn("into the left middle pocket", fx["note"])
+        self.assertNotIn("`met`", fx["note"])
         self.assertIn("`others` is where each other ball the film saw move came to rest.", fx["note"])
         self.assertIn("The red (ball 3) is moved 1.0 cm from (0.0500, 0.1200) to (0.0600, 0.1200), within the measuring "
                       "error, so the shot can be played.", fx["note"])
@@ -1090,6 +1118,11 @@ class FixtureWriter(unittest.TestCase):
         self.assertEqual(fx["measured"]["allowed_on_the_way"], [])
         self.assertIn("kisses the red (ball 3)", fx["note"])
         self.assertEqual(row["required"], [])
+        # the potted red and the cannon red, met in that order after the kiss
+        self.assertEqual(fx["measured"]["met"], [{"ball": "red", "index": 1, "r": [0.0, round(CONTACT[1], 3)], "t_s": 0.1},
+                                                 {"ball": "red", "index": 2, "r": [1.2, round(-0.2475, 3)], "t_s": 3.1}])
+        self.assertEqual(list(fx["measured"])[:3], ["cushions", "cannon", "met"])
+        self.assertIn("`met` is every ball the cue ball met after the first, in the film's order.", fx["note"])
         # struck inside a cutaway: the film's times count from nothing known, so none is written
         shot = made_shot(events=SHOT["events"][1:], seen="start, finish and part of the run")
         rec = record()

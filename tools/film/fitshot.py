@@ -56,7 +56,7 @@ OTHERS_WEIGHT, OTHERS_CAP = 0.1, 10.0
 # They are fitted after the cue ball: a second search is made when some ball rests further than
 # OTHERS_WORTH_M from the film's, and it may put the cue ball's stop no further from the film's than
 # STOP_KEEP_M, or than the first search left it.
-OTHERS_WORTH_M, STOP_KEEP_M, STOP_KEEP_STEP_M = 0.01, 0.05, 0.005
+OTHERS_WORTH_M, STOP_KEEP_M, STOP_KEEP_STEP_M = 0.01, 0.05, 0.002
 # fit_opening()'s trials: how far one moves the strike (a fraction of the speed, the tip offsets,
 # across the pot's range), and what a second of the cue ball spinning on the spot after every ball
 # has stopped costs, which only chooses between openings that fit as well.
@@ -1037,7 +1037,8 @@ class Shot:
                 if (timed or isinstance(self.film_cushions[k], ByHand)) and t is not None:
                     time += ((c["t"] - (t - self.t_first)) / TIME_S) ** 2
             # one ball of the cannon's pack met: any ball of the pack stands for it. Several met in
-            # turn (the frames say which): each is itself
+            # turn (the frames say which): each is itself, and one ours never meets costs as one met
+            # a place away, or as far as ours passes from where the film's met it
             several = sum(i in self.pack for i, _, _ in self.film_balls) > 1
             for i, r, t in self.film_balls:
                 group = self.pack if i in self.pack and not several else {i}
@@ -1047,6 +1048,9 @@ class Shot:
                     place += (math.hypot(p[0] - r[0], p[1] - r[1]) / PLACE_M) ** 2
                     if timed:
                         time += ((hit - m["t0"] - (t - self.t_first)) / TIME_S) ** 2
+                elif several:
+                    near = min(math.hypot(p[0] - r[0], p[1] - r[1]) for p in self.track(rec, m["t0"]))
+                    place += min(max(near / PLACE_M, 1.0), 10.0) ** 2
             terms["places"], terms["times"] = place, time
             film = self.film_path()
             if len(film):
@@ -1450,8 +1454,12 @@ class Shot:
         never beyond its measuring error), from the best so far, and is kept when it costs less:
         cost(), and a little for a cue ball left spinning on the spot. A strike is tried as a
         fixture holds it, its aim solved on this layout, so what is found is what the fixture
-        plays. Returns (shot, result); the same seed makes the same trials."""
+        plays. The cue ball's stop is kept as fit_break's second search keeps it, from where
+        `result` has it. At the end a ball whose move the opening does not need is put back.
+        Returns (shot, result); the same seed makes the same trials."""
         rng = random.Random(seed)
+        if result[2].get("stop_off") is not None:
+            self.stop_keep = max(result[2]["stop_off"], STOP_KEEP_M)
         max_speed = self.table()["max_cue_speed_m_s"]
         movable = sorted(self.touchable - {self.object, self.first_i})
         reach = {i: min(reach_m, self.error_of(i)) for i in movable}
@@ -1497,6 +1505,14 @@ class Shot:
             got = trial(new_x, new_aim, new_offsets)
             if got is not None and got[0] < best[0] - 1e-9:
                 best, x, aim, offsets = got, new_x, new_aim, new_offsets
+        # a ball the opening does not need moved goes back where it was measured
+        for i in sorted(movable, key=lambda i: -math.hypot(*offsets[i])):
+            if offsets[i] != (0.0, 0.0):
+                back = dict(offsets)
+                back[i] = (0.0, 0.0)
+                got = trial(x, aim, back)
+                if got is not None and got[0] <= best[0] + 1e-9:
+                    best, offsets = got, back
         return best[1], best[2]
 
     def judge(self, info):
