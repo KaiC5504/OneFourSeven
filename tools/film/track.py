@@ -1224,7 +1224,7 @@ def cmd_index(args, log):
     if hand:
         out["hand"] = hand
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     log(f"{len(out_shots)} shots, {len(framings)} framing(s), {len(cutaways)} cutaway(s) written to {out_path}")
 
 
@@ -2074,7 +2074,7 @@ def cmd_track(args, log):
     named = Path(args.index).parent / "named.json"
     if named.exists():
         out["named"] = next((s for s in json.loads(named.read_text(encoding="utf-8"))["shots"] if s["n"] == args.shot), None)
-    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     log(f"wrote {path}; pictures in {pictures}")
     for e in out["events"]:
         log(f"  {e['kind']:8s} t={e['t']} r={e['r']} {e.get('with', '')} {e.get('note', '')}")
