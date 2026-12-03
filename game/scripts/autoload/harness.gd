@@ -8,8 +8,8 @@ extends Node
 ## --harness-port=<port>. iOS launch arguments: -DemoScreen <name>, -DemoPosition <name>.
 ## Relative paths land under user://. A flag given twice keeps its last value. Every command
 ## logs harness.command. The scene's part is its harness_* hooks (main.gd): the screens, the free
-## table's positions and shots, a match's start, strokes, choices and summaries, the Practice menu
-## and the filmed shots.
+## table's positions and shots, a match's start, strokes, choices and summaries, the Practice menu,
+## the filmed shots and the solo frame.
 ##
 ## The channel (Windows only) listens on 127.0.0.1: newline-delimited JSON requests
 ## {"id", "cmd", "args"}, each answered {"id", "ok", "result" | "error"} in order, one at a time
@@ -27,6 +27,8 @@ const DEMO_SCREENS: Array[String] = ["pause", "frame_summary", "match_summary", 
 const DEMO_MATCH := {"best_of": 3, "first_breaker": "you", "seed": 147}
 const EXAMPLE_MATCH_PATH := "res://data/rules/example_match.json"
 const BREAKERS: Array[String] = ["random", "you", "computer"]
+const SOLO_STARTS: Array[String] = ["rack", "open"]
+const SOLO_REWINDS: Array[String] = ["retake", "undo", "redo", "restart"]
 const MATCH_LENGTHS: Array[int] = [1, 3, 5, 7, 9, 11]
 const STABLE_SECONDS := 1.0
 ## The longest a capture or open_screen waits for the camera to land.
@@ -56,7 +58,8 @@ const STRIKE_KEYS: Array[String] = ["aim_rad", "tip_x", "tip_y", "elevation_rad"
 const COMMANDS: Array[String] = ["ping", "load_position", "play_shot", "wait_idle", "set_setting", "dump_state",
 		"screenshot", "overlay", "input", "open_screen", "start_match", "start_exhibition", "watch", "match_state",
 		"match_shot", "match_choose", "match_wait", "match_autoplay", "match_pause", "match_continue", "open_practice",
-		"practice_row", "film_state", "film_press", "film_shot", "quit"]
+		"practice_row", "film_state", "film_press", "film_shot", "start_solo", "solo_shot", "solo_rewind", "solo_state",
+		"quit"]
 const OVERLAY_PATH := "Hud/Overlay"
 
 ## The scene commands act on; tests swap in a fake one.
@@ -676,6 +679,17 @@ func run_command(cmd: String, args: Dictionary) -> Dictionary:
 				outcome = _fail("control must be the name of one of the strip's controls, got %s" % JSON.stringify(args.get("control")))
 		"film_shot":
 			outcome = _film_shot(args)
+		"start_solo":
+			outcome = _start_solo(args)
+		"solo_shot":
+			outcome = _match_shot(args, "harness_solo_shot")
+		"solo_rewind":
+			if args.get("kind") is String and SOLO_REWINDS.has(args["kind"]):
+				outcome = _ask_scene("harness_solo_rewind", [args["kind"]])
+			else:
+				outcome = _fail("kind must be one of %s, got %s" % [", ".join(SOLO_REWINDS), JSON.stringify(args.get("kind"))])
+		"solo_state":
+			outcome = _ask_scene("harness_solo_state", [])
 		"quit":
 			_quitting = true
 			outcome = _ok("quitting")
@@ -697,6 +711,13 @@ func run_command(cmd: String, args: Dictionary) -> Dictionary:
 		logged = {"mode": film.get("mode"), "phase": film.get("phase"), "n": film.get("n"), "playing": film.get("playing")}
 		if cmd == "practice_row":
 			logged["screen"] = outcome["result"].get("screen")
+	elif (cmd == "solo_state" or cmd == "solo_rewind" or cmd == "start_solo") and outcome["ok"]:
+		# The whole frame would make every poll an enormous line.
+		var solo: Dictionary = outcome["result"]
+		logged = {}
+		for key: String in ["solo", "screen", "match_id", "table", "index", "size", "waiting", "blocked", "ended"]:
+			if solo.has(key):
+				logged[key] = solo[key]
 	_report(cmd, [_logged_args(cmd, args)], outcome["ok"], logged)
 	return outcome
 
@@ -931,15 +952,34 @@ func _start_exhibition(args: Dictionary) -> Dictionary:
 	return _ask_scene("harness_start_exhibition", [layout, args.get("fast", false), match_seed])
 
 
-## A row of the Practice menu ("pro_shots", "break", "watch_147", "solo"), and with `shot` that pro
-## shot (an index) from its list.
+## A row of the Practice menu ("pro_shots", "break", "watch_147", "solo"), with `shot` that pro
+## shot (an index) from its list, and with `start` that start of the solo frame from its choice.
 func _practice_row(args: Dictionary) -> Dictionary:
 	if not args.get("row") is String:
 		return _fail("row must be one of the Practice menu's rows, got %s" % JSON.stringify(args.get("row")))
 	var shot: Variant = _integer(args.get("shot", -1))
 	if shot == null or (args.has("shot") and shot < 0):
 		return _fail("shot must be a pro shot's index, 0 or more, got %s" % JSON.stringify(args.get("shot")))
-	return _ask_scene("harness_practice_row", [args["row"], shot])
+	var start: Variant = args.get("start", "")
+	if not start is String or (args.has("start") and not SOLO_STARTS.has(start)):
+		return _fail("start must be one of %s, got %s" % [", ".join(SOLO_STARTS), JSON.stringify(start)])
+	return _ask_scene("harness_practice_row", [args["row"], shot, start])
+
+
+## A solo frame from the rack or an open table, which `layout` may name.
+func _start_solo(args: Dictionary) -> Dictionary:
+	var start: Variant = args.get("start", "rack")
+	if not start is String or not SOLO_STARTS.has(start):
+		return _fail("start must be one of %s, got %s" % [", ".join(SOLO_STARTS), JSON.stringify(start)])
+	var layout: Variant = args.get("layout", "")
+	if not layout is String:
+		return _fail("layout must be an open table's name, got %s" % JSON.stringify(layout))
+	var match_seed: Variant = _integer(args.get("seed", -1))
+	if match_seed == null or (args.has("seed") and match_seed < 0):
+		return _fail("seed must be a whole number, 0 or more, got %s" % JSON.stringify(args.get("seed")))
+	if not args.get("fast", false) is bool:
+		return _fail("fast must be true or false, got %s" % JSON.stringify(args["fast"]))
+	return _ask_scene("harness_start_solo", [start, layout, match_seed, args.get("fast", false)])
 
 
 func _film_shot(args: Dictionary) -> Dictionary:
@@ -952,7 +992,9 @@ func _film_shot(args: Dictionary) -> Dictionary:
 	return _ask_scene("harness_film_shot", [strike])
 
 
-func _match_shot(args: Dictionary) -> Dictionary:
+## A stroke with its nomination and the in-hand cue ball's place, for `hook` (a match's, or a solo
+## frame's).
+func _match_shot(args: Dictionary, hook: String = "harness_match_shot") -> Dictionary:
 	var strike := {}
 	for key: String in STRIKE_KEYS:
 		var value: Variant = _finite(args.get(key))
@@ -970,7 +1012,7 @@ func _match_shot(args: Dictionary) -> Dictionary:
 		if x == null or y == null:
 			return _fail("cue must be [x, y] in core metres, got %s" % JSON.stringify(at))
 		cue = Vector2(x, y)
-	return _ask_scene("harness_match_shot", [strike, nominated, cue])
+	return _ask_scene(hook, [strike, nominated, cue])
 
 
 ## Answers once the match waits for the person (a stroke, a choice, a summary to leave).

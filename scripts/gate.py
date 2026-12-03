@@ -21,7 +21,8 @@ against itself and the four ladder pairings 300, and runs tools/opponent_report.
 --check stage2 on the reports, written to build/opponent/), the
 Godot tests (sync_data, --import, res://tests/run_tests.gd), a short headless run of the game
 whose session log must pass tools/check_logs.py with no app.error, the PC tools' tests
-and the workflow tests. The full gate adds a Windows export (build_windows.py --check). Lanes run
+and the workflow tests. The full gate adds, off CI, tools/play_practice.py (the Practice menu
+driven through the harness in the real game) and a Windows export (build_windows.py --check). Lanes run
 in parallel unless one depends on another.
 
 A full pass on a clean tree records the commit in `git rev-parse --git-path gate-passed`, so
@@ -409,6 +410,13 @@ def session_log_run() -> Result:
     return ok, output
 
 
+def practice_run() -> Result:
+    """The Practice menu end to end: every row, the filmed shots, a solo frame with rewinds, its log
+    checked and judged again (tools/play_practice.py)."""
+    return run([sys.executable, ROOT / "tools" / "play_practice.py", "--sim-cli", sim_cli(),
+                "--out", ROOT / "build" / "gate" / "practice"], timeout=2400)
+
+
 def python_tests(folder: str, env: Callable[[], dict] | None = None) -> Step:
     def lane() -> Result:
         if not (ROOT / folder).is_dir():
@@ -436,9 +444,14 @@ def lanes(quick: bool) -> list[Lane]:
         Lane("logs", [session_log_run], after=["godot"]),
     ]
     if not quick:
+        last = ["logs"]
+        if not on_ci():
+            # The real game through the harness, drawn off the screen: a runner has no display for it.
+            result.append(Lane("practice", [practice_run], after=["logs", "physics"]))
+            last = ["practice"]
         # Last: it imports and exports the same project the Godot lanes read.
         result.append(Lane("windows-export", [step([sys.executable, ROOT / "scripts" / "build_windows.py",
-                                                    "--check"], timeout=1800)], after=["logs"]))
+                                                    "--check"], timeout=1800)], after=last))
     return result
 
 

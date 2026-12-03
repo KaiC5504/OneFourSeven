@@ -6,7 +6,8 @@ extends Node3D
 ## free table adds edit mode. A match plays as MatchController says: whose stroke it is, ball in
 ## hand (spec 8.6), nomination (spec 8.7), the opponent's strokes and the views to watch them from
 ## (spec 10.5), the referee's calls and choices, pause and the summaries; no rule is worked out
-## here. Watch a 147 is a match the person only watches. The filmed shots (a real break, or the
+## here. Watch a 147 is a match the person only watches, and a solo frame (practice design 8) one
+## he plays alone, with the free table's Retake, Undo and Redo. The filmed shots (a real break, or the
 ## pro shots) play as FilmedShots says: this scene is its table, with the strip and the dotted
 ## path, which Watch a 147 shows too. Home's Practice opens the menu those are reached from, and
 ## leaving any of them returns to it. Also the harness's hooks (spec 16.5, docs/harness.md).
@@ -22,6 +23,8 @@ const TABLE := "table"
 const PRACTICE := "practice"
 const PRO_SHOTS := "pro_shots"
 const BREAK_SUMMARY := "break_summary"
+const SOLO_SETUP := "solo_setup"
+const SOLO_SUMMARY := "solo_summary"
 const MATCH_SETUP := "match_setup"
 const PAUSE := "pause"
 const FRAME_SUMMARY := "frame_summary"
@@ -56,9 +59,8 @@ const NO_SHOT_NOTICE := "That shot couldn't be set up"
 const BREAK_PATH := "res://data/breaks/osullivan_1997.json"
 const BREAK_NOTE := "Still being measured. Coming soon."
 const NO_PRO_SHOTS_NOTE := "The shots couldn't be loaded."
-## The solo frame is not on the screen yet: the wave that builds it turns this on and gives
-## _on_practice_row its start.
-const SOLO_BUILT := false
+## The solo frame's row can be chosen.
+const SOLO_BUILT := true
 const SOLO_NOTE := "Coming soon."
 ## Canvas units: the strip's width beside the scoreboard in Watch a 147, room for its longest words.
 const EXHIBITION_STRIP_WIDTH := 660.0
@@ -201,6 +203,12 @@ var _reader_due := ""
 ## The reader still thinking when its shot settled: {shot_id, aim_rad, version, mode, prefer}. Its
 ## pot turns the aim when it comes, if the aim and the table are as the settle left them.
 var _late := {}
+## The aim a solo frame's rewind put back while the cue ball is in hand: kept when it is confirmed
+## where it lies. NAN when there is none.
+var _kept_aim := NAN
+## A solo frame's rewind is on its way: the turn it starts takes its cue from the stroke put back,
+## not from the next-ball pick.
+var _rewinding := false
 
 @onready var _stage: Stage = $Stage
 @onready var _table: TableView = $Table
@@ -243,6 +251,8 @@ var _late := {}
 @onready var _strip: ShotStrip = $Hud/ShotStrip
 @onready var _practice_menu: PracticeMenu = $Hud/PracticeMenu
 @onready var _pro_list: ProShotsList = $Hud/ProShotsList
+@onready var _solo_setup: SoloSetup = $Hud/SoloSetup
+@onready var _solo_summary: SoloSummary = $Hud/SoloSummary
 
 
 func _ready() -> void:
@@ -326,6 +336,10 @@ func _ready() -> void:
 	_practice_menu.back.connect(_go_home)
 	_pro_list.chosen.connect(_open_pro_shot)
 	_pro_list.back.connect(_open_practice)
+	_solo_setup.chosen.connect(_start_solo)
+	_solo_setup.back.connect(_open_practice)
+	_solo_summary.again.connect(_restart_solo)
+	_solo_summary.back.connect(_leave_match)
 	_film.set_up.connect(_on_film_set_up)
 	_film.play.connect(_on_film_play)
 	_film.strip_changed.connect(_on_film_strip)
@@ -346,6 +360,8 @@ func _ready() -> void:
 	_match.match_ended.connect(func(match_state: Dictionary) -> void: _finished = match_state)
 	_match.stalled.connect(_on_stalled)
 	_match.exhibition_ended.connect(_on_exhibition_ended)
+	_match.history_changed.connect(_on_history_changed)
+	_match.solo_ended.connect(_on_solo_ended)
 	_show.strike_due.connect(func(_shot: Dictionary) -> void:
 		if _mode == FILM:
 			_play_film()
@@ -368,6 +384,7 @@ func _ready() -> void:
 	_pause.concede_match_confirmed.connect(_concede.bind(true))
 	_pause.claim_frame_confirmed.connect(_claim_frame)
 	_pause.quit_confirmed.connect(_quit_match)
+	_pause.restart_pressed.connect(_restart_solo)
 	_pause.settings_pressed.connect(_settings_panel.open)
 	_frame_summary.continue_pressed.connect(_on_continue)
 	_match_summary.home_pressed.connect(_on_summary_home)
@@ -420,19 +437,19 @@ func _process(delta: float) -> void:
 
 
 # Keyboard test aids (spec 8.8): R retake, Ctrl+Z undo, Ctrl+Y redo, Space shoots at the last power
-# in pull mode. F3 is the overlay's own. The history keys are the free table's; none acts under a
-# screen.
+# in pull mode. F3 is the overlay's own. The history keys are the free table's and a solo
+# frame's; none acts under a screen.
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventAction) or _settings_panel.visible:
 		return
 	if _screen != TABLE and _screen != MATCH and _screen != FILM:
 		return
-	var free := _mode == FREE_TABLE
-	if free and event.is_action_pressed("retake", false, true):
+	var rewinds := _mode == FREE_TABLE or (_solo_on() and _screen == MATCH)
+	if rewinds and event.is_action_pressed("retake", false, true):
 		retake()
-	elif free and event.is_action_pressed("undo", false, true):
+	elif rewinds and event.is_action_pressed("undo", false, true):
 		undo()
-	elif free and event.is_action_pressed("redo", false, true):
+	elif rewinds and event.is_action_pressed("redo", false, true):
 		redo()
 	elif event.is_action_pressed("shoot", false, true):
 		if _pull.is_visible_in_tree() and _setting_up():
@@ -574,7 +591,8 @@ func _strike(strike_mode: String, as_given: Dictionary = {}, given_id: String = 
 		_queue_refresh()
 		return ""
 	if _mode == MATCH:
-		_match.shot_started(shot_id)
+		# A solo frame's rewind gives the cue back as it was struck.
+		_match.shot_started(shot_id, setup.snapshot() if _match.is_solo() else {})
 		# The cue ball is no longer in hand.
 		if _placer.covered_rect().has_area():
 			_placer.end()
@@ -869,7 +887,7 @@ func _settle_match() -> void:
 	_preselect()
 	_refresh()
 	# A frame or an exhibition that ended keeps the whole table behind its summary.
-	if not _frame_summary.visible and not _exhibition_summary.visible:
+	if not _frame_summary.visible and not _exhibition_summary.visible and not _solo_summary.visible:
 		_rig.hold(false)
 
 
@@ -1042,9 +1060,8 @@ func _set_playing(on: bool) -> void:
 		_bar.button(id).disabled = on
 	_refresh_pause()
 	if on:
-		_bar.set_history(false, false, false)
-	else:
-		_bar.set_history(_free.can_undo(), _free.can_redo(), _free.can_retake())
+		_kept_aim = NAN
+	_show_history()
 
 
 static func _potted(record: OfsShotRecord) -> Array:
@@ -1186,27 +1203,53 @@ func _on_table_changed(balls: Array[Dictionary], _cue_ball: int, reason: StringN
 	_queue_refresh()
 
 
-func _on_history_changed(can_undo: bool, can_redo: bool, can_retake: bool) -> void:
+# The free table's history, or a solo frame's.
+func _on_history_changed(_can_undo: bool, _can_redo: bool, _can_retake: bool) -> void:
 	if not _playing:
-		_bar.set_history(can_undo, can_redo, can_retake)
+		_show_history()
 		# Redo coming or going changes the bar's width, which the camera keeps the pockets clear of.
 		_layout()
 
 
+## The bar's Retake, Undo and Redo as the table's history has them now: a solo frame's while one
+## is on the table, else the free table's; none while a shot plays.
+func _show_history() -> void:
+	if _playing:
+		_bar.set_history(false, false, false)
+	elif _solo_on():
+		_bar.set_history(_match.can_undo(), _match.can_redo(), _match.can_retake())
+	else:
+		_bar.set_history(_free.can_undo(), _free.can_redo(), _free.can_retake())
+
+
+## Retake, undo or redo on the free table, or in a solo frame, where the referee's state comes
+## back with the balls (MatchController): the cue goes back on the controls as the stroke played
+## next from there was struck.
 func _history(action: String) -> void:
-	if _playing or _mode != FREE_TABLE:
+	var solo := _solo_on()
+	if _playing or (_mode != FREE_TABLE and not solo):
 		return
+	_kept_aim = NAN
+	var was := int(_match.solo_state().get("index", -1))
+	_rewinding = solo
 	var snapshot: Dictionary
 	match action:
 		"retake":
-			snapshot = _free.retake()
+			snapshot = _match.retake() if solo else _free.retake()
 		"undo":
-			snapshot = _free.undo()
+			snapshot = _match.undo() if solo else _free.undo()
 		"redo":
-			snapshot = _free.redo()
+			snapshot = _match.redo() if solo else _free.redo()
+	_rewinding = false
 	_audio.stop_all()
 	if snapshot.is_empty():
-		if action == "redo" and _free.can_retake():
+		if solo and int(_match.solo_state().get("index", -1)) != was:
+			# Redone to the latest stroke's result: spin as it left it, and the aim as any turn starts.
+			setup.after_shot(bool(Settings.get_value("reset_spin_after_shot")))
+			if not _match.placing():
+				_turn_to_next()
+			_preselect()
+		elif not solo and action == "redo" and _free.can_retake():
 			# Redone to the latest shot's result: spin as that shot left it.
 			setup.after_shot(bool(Settings.get_value("reset_spin_after_shot")))
 		return
@@ -1215,6 +1258,11 @@ func _history(action: String) -> void:
 	var mode := String(Settings.get_value("strike_mode"))
 	if setup.strike_mode != mode:
 		setup.set_strike_mode(mode)
+	if solo:
+		# The colour the cue is on again is named again, as the aim names one.
+		_preselect()
+		if _match.placing():
+			_kept_aim = setup.aim_rad
 
 
 func _choose_setup(setup_name: String) -> void:
@@ -1228,6 +1276,7 @@ func _open_practice() -> void:
 	_show_home_table()
 	_home.close()
 	_pro_list.close()
+	_solo_setup.close()
 	_refresh_practice_rows()
 	_practice_menu.open()
 	_set_screen(PRACTICE)
@@ -1238,6 +1287,7 @@ func _open_pro_shots() -> void:
 	_show_home_table()
 	_home.close()
 	_practice_menu.close()
+	_solo_setup.close()
 	_load_pro_shots()
 	_pro_list.open()
 	_set_screen(PRO_SHOTS)
@@ -1291,8 +1341,81 @@ func _on_practice_row(row: String) -> void:
 		"watch_147":
 			_watch_147()
 		"solo":
-			# Off until SOLO_BUILT: the row can't be chosen.
-			pass
+			_open_solo_setup()
+
+
+## The solo frame's start choice (practice design 8), where the menu was.
+func _open_solo_setup() -> void:
+	_show_home_table()
+	_home.close()
+	_practice_menu.close()
+	_pro_list.close()
+	_solo_setup.open()
+	_set_screen(SOLO_SETUP)
+
+
+## A solo frame from the full rack ("rack") or an open table ("open"), as the start choice gives
+## it; `more` (layout, seed) and fast are the harness's. Leaving it returns to the Practice menu.
+## False, the person told and the screen as it was, when it can't start.
+func _start_solo(start: String, more: Dictionary = {}, fast: bool = false) -> bool:
+	var config := {"solo": true, "start": start}
+	config.merge(more)
+	if not _start_match(config, false, fast):
+		return false
+	_return_to = PRACTICE
+	return true
+
+
+func _solo_on() -> bool:
+	return _mode == MATCH and _match.is_solo()
+
+
+## The solo frame again from the same start and table: the pause menu's Restart and the summary's
+## Again. Through _start_match the frame would be logged as quit, not restarted.
+func _restart_solo() -> void:
+	if not _solo_on():
+		Log.warn("app", "app.error", {"kind": "message", "message":
+				"main: Restart with no solo frame on the table (mode \"%s\", screen \"%s\"); ignored" % [_mode, _screen]})
+		return
+	var dropped := _playing
+	_end_shot_now()
+	if not _match.restart():
+		# MatchController has logged why. A frame whose stroke was just dropped can't go on.
+		_show_notice(NO_MATCH_NOTICE)
+		if dropped:
+			_pause.close()
+			_leave_match()
+		return
+	_pause.close()
+	_solo_summary.close()
+	_hold_match(false)
+	_referee.clear()
+	_hide_notice()
+	setup.last_stroke_speed_m_s = 0.0
+	setup.restore({"tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0, "speed_m_s": 0.0, "power": 0.0})
+	_set_screen(MATCH)
+	_apply_mode()
+	_rig.reset_view()
+	_sync_match_ui()
+	_preselect()
+	_rig.hold(false)
+
+
+## A solo frame ended at the final black: its summary over the whole table, as a frame's.
+func _on_solo_ended(summary: Dictionary) -> void:
+	if _mode != MATCH:
+		return
+	_pause.close()
+	_hold_match(false)
+	_hide_notice()
+	_referee.clear()
+	_solo_summary.show_summary(summary)
+	_set_screen(SOLO_SUMMARY)
+	_show_scoreboard()
+	_show_bar()
+	_rig.hold(true)
+	_rig.show_broadcast()
+	_sync_match_ui()
 
 
 func _open_pro_shot(index: int) -> void:
@@ -1311,6 +1434,7 @@ func _open_film(film_set: Dictionary, at: int, watching: bool) -> bool:
 	_home.close()
 	_practice_menu.close()
 	_pro_list.close()
+	_solo_setup.close()
 	if _free_setup.is_empty():
 		_free_setup = setup.snapshot()
 		_free_setup.erase("strike_mode")
@@ -2025,6 +2149,10 @@ func _layout() -> void:
 		var board_left := top_row.end.x + HudScript.GAP
 		board_area = Rect2(board_left, safe.position.y, maxf(cue_left - 2.0 * HudScript.GAP - WatchButton.SIZE.x
 				- board_left, 0.0), safe.size.y)
+	elif _solo_on():
+		# Centred as in a match while it fits beside the rewind buttons, else right of them.
+		var bar_end := (rects["bar"] as Rect2).end.x + HudScript.GAP - Scoreboard.EDGE_MARGIN
+		board_area = Rect2(bar_end, safe.position.y, 2.0 * maxf(safe.get_center().x - bar_end, 0.0), safe.size.y)
 	# A match's pieces: the scoreboard at the top centre, the referee's line under it, the choice
 	# strip and the cue placer along the bottom between the spin ball and the power cue.
 	_scoreboard.place_in(board_area)
@@ -2049,6 +2177,8 @@ func _layout() -> void:
 				controls.append(Rect2(_watch.position, _watch.size))
 				if _watching_147:
 					controls.append(top_row)
+				elif _match.is_solo():
+					controls.append(rects["bar"])
 			elif key == "bar" and _mode == FILM:
 				controls.append(top_row)
 			elif key != "wheel" or with_wheel:
@@ -2139,13 +2269,15 @@ func _mode_screen() -> String:
 		return PRACTICE
 	if _pro_list.visible:
 		return PRO_SHOTS
+	if _solo_setup.visible:
+		return SOLO_SETUP
 	return HOME
 
 
 ## Shows what the mode has on the table and hides the rest.
 func _apply_mode() -> void:
-	var free := _mode == FREE_TABLE
-	_bar.visible = free
+	_show_bar()
+	_show_history()
 	_show_scoreboard()
 	# Behind Home nothing is tappable.
 	_gestures.set_enabled(_mode != HOME)
@@ -2161,6 +2293,7 @@ func _apply_mode() -> void:
 func _go_home() -> void:
 	_practice_menu.close()
 	_pro_list.close()
+	_solo_setup.close()
 	# Before the table is laid out: the view is fitted between Home's name and its buttons.
 	_home.open()
 	_show_home_table()
@@ -2207,6 +2340,7 @@ func _enter_free_table() -> void:
 	_home.close()
 	_practice_menu.close()
 	_pro_list.close()
+	_solo_setup.close()
 	_match_setup.close()
 	_mode = FREE_TABLE
 	_set_screen(TABLE)
@@ -2225,6 +2359,7 @@ func _open_match_setup() -> void:
 	_home.close()
 	_practice_menu.close()
 	_pro_list.close()
+	_solo_setup.close()
 	# Empty when the levels could not be configured: the row hides and the stand-in plays.
 	_match_setup.set_levels(_match.levels())
 	_match_setup.open()
@@ -2287,11 +2422,13 @@ func _start_match(config: Dictionary, autoplay: bool = false, fast: bool = false
 	_home.close()
 	_practice_menu.close()
 	_pro_list.close()
+	_solo_setup.close()
 	_match_setup.close()
 	_pause.close()
 	_frame_summary.close()
 	_match_summary.close()
 	_exhibition_summary.close()
+	_solo_summary.close()
 	_hide_notice()
 	_hide_marks()
 	_finished = {}
@@ -2338,6 +2475,8 @@ func _close_match() -> void:
 	_frame_summary.close()
 	_match_summary.close()
 	_exhibition_summary.close()
+	_solo_summary.close()
+	_kept_aim = NAN
 	_referee.clear()
 	_choices.dismiss()
 	if _placer.covered_rect().has_area():
@@ -2483,6 +2622,14 @@ func _on_match_table_changed(balls: Array[Dictionary], _cue_ball: int, reason: S
 	_cue_dragging = false
 	_tap_over = -1
 	_balls.sync(balls)
+	if reason == &"retake" or reason == &"undo" or reason == &"redo":
+		# A solo frame's rewind: what was said of the stroke taken back is stale, and so is a pick
+		# still being thought about.
+		_referee.clear()
+		_hide_notice()
+		_end_late("table changed")
+		_reader_asked = false
+		reader.cancel()
 	_queue_refresh()
 
 
@@ -2510,11 +2657,13 @@ func _on_turn_started(player: int, person: bool) -> void:
 	if person:
 		_set_watch("cue", "turn")
 		_take_back_cue()
-		# After a stroke the settle turns the aim, to log where; any other turn starts here.
-		if not _playing and not _match.placing():
+		# After a stroke the settle turns the aim, to log where, and a rewind puts its own cue back;
+		# any other turn starts here.
+		if not _playing and not _match.placing() and not _rewinding:
 			_turn_to_next()
 	_sync_match_ui()
-	_preselect()
+	if not _rewinding:
+		_preselect()
 	_refresh_pause()
 
 
@@ -2740,6 +2889,7 @@ func _find_placing_view() -> void:
 
 
 func _on_cue_dropped(xy: Vector2) -> void:
+	_kept_aim = NAN
 	# MatchController logs a refusal; the cue ball goes back where the referee has it.
 	if not _match.place_cue(xy):
 		_balls.sync(_match.balls)
@@ -2748,7 +2898,12 @@ func _on_cue_dropped(xy: Vector2) -> void:
 
 func _on_cue_confirmed() -> void:
 	_match.confirm_cue()
-	_turn_to_next()
+	if is_nan(_kept_aim):
+		_turn_to_next()
+	else:
+		# Retaken and left where it was placed: the cue as that stroke was struck.
+		setup.set_aim(_kept_aim)
+		_kept_aim = NAN
 	_sync_match_ui()
 	_preselect()
 
@@ -2762,7 +2917,8 @@ func _open_pause() -> void:
 	if _screen != MATCH:
 		return
 	_hide_notice()
-	_pause.open(_offers("concede_frame"), _offers("concede_match"), _offers("claim_frame"), _match.is_exhibition())
+	_pause.open(_offers("concede_frame"), _offers("concede_match"), _offers("claim_frame"), _match.is_exhibition(),
+			_match.is_solo())
 	_hold_match(true)
 	_set_screen(PAUSE)
 
@@ -2907,7 +3063,14 @@ func _start_exhibition(table: int, fast: bool = false, match_seed: int = -1) -> 
 ## The scoreboard shows in a match but not under a summary, where its last state would be stale.
 func _show_scoreboard() -> void:
 	_scoreboard.visible = _mode == MATCH and not _frame_summary.visible and not _match_summary.visible \
-			and not _exhibition_summary.visible
+			and not _exhibition_summary.visible and not _solo_summary.visible
+
+
+## The free table's bar; in a solo frame its rewind buttons alone, and not under the summary.
+func _show_bar() -> void:
+	var solo := _solo_on()
+	_bar.set_rewind_only(solo)
+	_bar.visible = _mode == FREE_TABLE or (solo and not _solo_summary.visible)
 
 
 ## The frame summary's Continue: the next frame, or after the last one the match's summary. False
@@ -3126,10 +3289,13 @@ func harness_match_state() -> Dictionary:
 
 
 ## What the match waits for as the screen shows it: the last frame's summary stands before the
-## match's, which MatchController already waits on; an exhibition's summary once it has ended.
+## match's, which MatchController already waits on; an exhibition's summary once it has ended, and
+## a solo frame's.
 func _shown_waiting() -> String:
 	if _exhibition_summary.visible and not _exhibition_summary.is_real_break():
 		return EXHIBITION_SUMMARY
+	if _solo_summary.visible:
+		return SOLO_SUMMARY
 	if _frame_summary.visible:
 		return FRAME_SUMMARY
 	if _match_summary.visible:
@@ -3200,7 +3366,7 @@ func harness_match_waiting() -> Dictionary:
 		return {"error": "no match is on the table"}
 	var waiting := _shown_waiting()
 	return {"waiting": waiting, "person": not _playing and not _lining_up
-			and ["shot", "choice", "frame_summary", "match_summary", EXHIBITION_SUMMARY, "stalled"].has(waiting)}
+			and ["shot", "choice", "frame_summary", "match_summary", EXHIBITION_SUMMARY, SOLO_SUMMARY, "stalled"].has(waiting)}
 
 
 func harness_match_autoplay(on: bool, fast: bool) -> Dictionary:
@@ -3229,8 +3395,8 @@ func harness_match_pause(on: bool) -> Dictionary:
 
 
 ## From a frame summary on to the next frame (or the match's summary), from a match's summary
-## Home, from an exhibition's or a break's where it was started (the Practice menu). {"screen"}, or
-## {"error"} when none shows.
+## Home, from an exhibition's, a break's or a solo frame's where it was started (the Practice
+## menu). {"screen"}, or {"error"} when none shows.
 func harness_match_continue() -> Dictionary:
 	if _frame_summary.visible:
 		if not _on_continue():
@@ -3239,6 +3405,8 @@ func harness_match_continue() -> Dictionary:
 		_on_summary_home()
 	elif _exhibition_summary.visible:
 		_on_summary_back()
+	elif _solo_summary.visible:
+		_solo_summary.control("back").pressed.emit()
 	else:
 		return {"error": "no summary is showing (screen \"%s\")" % _screen}
 	return {"screen": _screen}
@@ -3257,16 +3425,17 @@ func harness_open_practice() -> Dictionary:
 
 ## Chooses a row of the Practice menu as a tap does, opening the menu first when it is not up:
 ## "pro_shots" (with `shot` 0 or more, that pro shot from its list too), "break", "watch_147" or
-## "solo". {"screen", "film": harness_film_state()}, or {"error"} for a row that can't be chosen
-## or did not open.
-func harness_practice_row(row: String, shot: int = -1) -> Dictionary:
+## "solo" (with `start` "rack" or "open", that start from its choice too). {"screen", "film":
+## harness_film_state(), "solo": harness_solo_state()}, or {"error"} for a row that can't be
+## chosen or did not open.
+func harness_practice_row(row: String, shot: int = -1, start: String = "") -> Dictionary:
 	if not PracticeMenu.ROWS.has(row):
 		return {"error": "no row \"%s\"; rows are %s" % [row, ", ".join(PracticeMenu.ROWS)]}
 	harness_open_practice()
 	if not _practice_menu.is_row_enabled(row):
 		return {"error": "the row \"%s\" can't be chosen: %s" % [row, _practice_menu.texts()[row]["line"]]}
 	_practice_menu.control(row).pressed.emit()
-	var wanted := {"pro_shots": PRO_SHOTS, "break": FILM, "watch_147": MATCH}
+	var wanted := {"pro_shots": PRO_SHOTS, "break": FILM, "watch_147": MATCH, "solo": SOLO_SETUP}
 	if wanted.has(row) and _screen != wanted[row]:
 		return {"error": "the row \"%s\" did not open (screen \"%s\"); film.error or app.error in the log says why"
 				% [row, _screen]}
@@ -3277,7 +3446,108 @@ func harness_practice_row(row: String, shot: int = -1) -> Dictionary:
 		button.pressed.emit()
 		if _screen != FILM:
 			return {"error": "pro shot %d did not open (screen \"%s\"); film.error in the log says why" % [shot, _screen]}
-	return {"screen": _screen, "film": harness_film_state()}
+	if row == "solo" and not start.is_empty():
+		var choice := _solo_setup.control(start)
+		if choice == null or start == "back":
+			return {"error": "no start \"%s\"; a solo frame starts from %s" % [start, " or ".join(SoloSetup.STARTS)]}
+		choice.pressed.emit()
+		if not _solo_on():
+			return {"error": "the solo frame did not start from \"%s\": %s; app.error in the log says more" % [start, _refusal()]}
+	return {"screen": _screen, "film": harness_film_state(), "solo": harness_solo_state()}
+
+
+## Starts a solo frame as the start choice does: `start` "rack" or "open", for an open table
+## `layout` (a name from the engine's exhibitions(); "" draws one), match_seed below 0 leaves the
+## seed to the frame, fast skips every stroke's playback. harness_solo_state(), or {"error"}.
+func harness_start_solo(start: String, layout: String, match_seed: int, fast: bool) -> Dictionary:
+	var more := {}
+	if not layout.is_empty():
+		more["layout"] = layout
+	if match_seed >= 0:
+		more["seed"] = match_seed
+	if not _start_solo(start, more, fast):
+		return {"error": "the solo frame did not start: %s; app.error in the log says more" % _refusal()}
+	return harness_solo_state()
+
+
+## The player's stroke in a solo frame, as harness_match_shot plays one: the in-hand cue ball put
+## at `cue` and confirmed, `nominated` declared, the strike exactly as given. {"shot_id"}, or
+## {"error"}.
+func harness_solo_shot(strike: Dictionary, nominated: String, cue: Variant) -> Dictionary:
+	if not _solo_on():
+		return {"error": "no solo frame is on the table (screen \"%s\")" % _screen}
+	if _screen != MATCH:
+		return {"error": "the solo frame is under \"%s\"" % _screen}
+	return harness_match_shot(strike, nominated, cue)
+
+
+## "retake", "undo" or "redo" as the rewind buttons take them, or "restart": the pause menu's
+## Restart, confirmed, when the menu is up, and the summary's Again. harness_solo_state() after
+## it, or {"error"} for one not on offer or refused.
+func harness_solo_rewind(kind: String) -> Dictionary:
+	if not _solo_on():
+		return {"error": "no solo frame is on the table (screen \"%s\")" % _screen}
+	if kind == "restart":
+		var id := _match.match_id()
+		if _solo_summary.visible:
+			_solo_summary.control("again").pressed.emit()
+		elif _screen == PAUSE:
+			_pause.button("restart").pressed.emit()
+			_pause.button("confirm").pressed.emit()
+		else:
+			return {"error": "Restart is in the pause menu (match_pause) and on the summary; the screen is \"%s\"" % _screen}
+		if _match.match_id() == id:
+			return {"error": "the frame was not restarted: %s" % _refusal()}
+		return harness_solo_state()
+	if not ["retake", "undo", "redo"].has(kind):
+		return {"error": "kind must be retake, undo, redo or restart, got \"%s\"" % kind}
+	var button := _bar.button(kind)
+	if _screen != MATCH or not button.is_visible_in_tree() or button.disabled:
+		return {"error": "%s is not on offer (screen \"%s\"%s, state %d of %d)" % [kind, _screen,
+				", a shot is playing" if _playing else "", int(_match.solo_state()["index"]) + 1,
+				int(_match.solo_state()["size"])]}
+	var index := int(_match.solo_state()["index"])
+	button.pressed.emit()
+	if int(_match.solo_state()["index"]) == index:
+		return {"error": "%s changed nothing: %s" % [kind, _refusal()]}
+	return harness_solo_state()
+
+
+## A solo frame as the harness sees it: MatchController.solo_state() ({"solo": false} with none
+## on) and "screen"; with one on also "match_id", "frame" (the frame view), "waiting", "blocked",
+## "placing", "nominated", "nominations", "playing", and what shows: "scoreboard"
+## (Scoreboard.texts(), {} while hidden), "referee" (the line's words), "buttons" (retake, undo
+## and redo: whether each can be pressed), "placer" (the cue-ball placer is up), "ring" (the
+## nomination ring), "controls_shown" (the spin ball and power bar) and "shown_summary"
+## (SoloSummary.texts(), {} while none shows).
+func harness_solo_state() -> Dictionary:
+	var state := _match.solo_state()
+	state["screen"] = _screen
+	if not _solo_on():
+		state["solo"] = false
+		return state
+	var buttons := {}
+	for id: String in ["retake", "undo", "redo"]:
+		var button := _bar.button(id)
+		buttons[id] = button.is_visible_in_tree() and not button.disabled
+	state.merge({
+		"match_id": _match.match_id(),
+		"frame": _match.frame(),
+		"waiting": _shown_waiting(),
+		"blocked": _match.strike_blocked(),
+		"placing": _match.placing(),
+		"nominated": _match.nominated(),
+		"nominations": _match.nominations(),
+		"playing": _playing,
+		"scoreboard": _scoreboard.texts() if _scoreboard.visible else {},
+		"referee": _referee.text(),
+		"buttons": buttons,
+		"placer": _placer.is_placing(),
+		"ring": _nomination.is_marking(),
+		"controls_shown": _spin.visible,
+		"shown_summary": _solo_summary.texts() if _solo_summary.visible else {},
+	})
+	return state
 
 
 ## The filmed shots screen: FilmedShots.state(), and what shows: "strip" (ShotStrip.shown(), {}
@@ -3339,7 +3609,8 @@ func harness_film_shot(strike: Dictionary) -> Dictionary:
 
 
 ## The game's own part of the state dump: screen, mode, balls, shot setup, settings, last shot,
-## the filmed shots (FilmedShots.state()) and the match (MatchController.harness_state()).
+## the filmed shots (FilmedShots.state()), the match (MatchController.harness_state()) and the
+## solo frame (MatchController.solo_state()).
 func harness_state() -> Dictionary:
 	var shot := setup.snapshot()
 	shot["elevation_min_rad"] = setup.elevation_min_rad
@@ -3358,6 +3629,7 @@ func harness_state() -> Dictionary:
 		"break": int(_match.frame().get("break_points", 0)) if _mode == MATCH else _cycle.shown_break,
 		"film": _film.state(),
 		"match": harness_match_state(),
+		"solo": _match.solo_state(),
 	}
 
 

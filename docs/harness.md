@@ -100,15 +100,19 @@ with Harness(resolution="1912x880", extra_args=["--no-link"]) as game:
 | `match_state` | | `MatchController.harness_state()`: `active`, `match_id`, `frame` (the frame view), `match`, `nominated`, `placing`, `blocked`, `autoplay`, `waiting` (as `match_wait`'s: what the screen shows), `level` (the opponent's level id, `""` for the stand-in), `exhibition` (Watch a 147 is on), `thinking` (a level is choosing its stroke), `watch` (the view of the opponent's turn: `cue`, `above` or `round`) |
 | `match_shot` | a strike as `play_shot`'s, `nominated` (a colour, optional), `cue` `[x, y]` (optional, when the cue ball is in hand) | `{"shot_id"}`: the person's stroke exactly as given. The in-hand cue ball is put at `cue`, or left where it is, and confirmed; without `nominated` the aim line declares as it does for a player. A place the engine refuses is an error with its `last_error()` |
 | `match_choose` | `kind` (a decision name offered: `play`, `play_again`, `replace`, ...) | `{"kind"}`; an error with what is offered and why it was refused: not offered, closed (`match.refused`'s why, such as a stroke in play), or the engine's refusal with its `last_error()` |
-| `match_wait` | `timeout_s` (default 30) | `{"waiting", "waited_s"}` once the match waits for the person: `shot`, `choice`, `frame_summary`, `match_summary` or `exhibition_summary`, as the screen shows it, or `stalled` when the stand-in could not play (the pause menu is up; resuming asks it once more) (after the last frame, `frame_summary` until `match_continue` brings the match's; a conceded match goes straight to `match_summary`); an error at the timeout or with no match on the table |
+| `match_wait` | `timeout_s` (default 30) | `{"waiting", "waited_s"}` once the match waits for the person: `shot`, `choice`, `frame_summary`, `match_summary`, `exhibition_summary` or, at the end of a solo frame, `solo_summary`, as the screen shows it, or `stalled` when the stand-in could not play (the pause menu is up; resuming asks it once more) (after the last frame, `frame_summary` until `match_continue` brings the match's; a conceded match goes straight to `match_summary`); an error at the timeout or with no match on the table |
 | `match_autoplay` | `on`, `fast` (default false) | `{"on", "fast"}`: the stand-in plays the person's strokes and choices too; `fast` skips each stroke's playback and every wait |
 | `match_pause` | `on` | `{"on", "can_concede", "can_concede_match", "can_claim"}`: opens the pause menu as the scoreboard's button does, or resumes from it. While it is up the opponent waits; `match_choose` with `concede_frame`, `concede_match` or `claim_frame` takes it from there when the engine offers it. In an exhibition all three are false and a concession or claim is refused. An error unless the match's own screen (to open) or the menu (to resume) is showing |
-| `match_continue` | | `{"screen"}`: from a frame summary to the next frame (after the last, to the match summary), from the match summary to Home, from the exhibition summary or a break's to the Practice menu. When the engine refuses the next frame the match is left and the answer is `{"error": "next frame refused: <last_error()>"}` |
+| `match_continue` | | `{"screen"}`: from a frame summary to the next frame (after the last, to the match summary), from the match summary to Home, from the exhibition summary, a break's or a solo frame's (its Back) to the Practice menu. When the engine refuses the next frame the match is left and the answer is `{"error": "next frame refused: <last_error()>"}` |
 | `open_practice` | | `{"screen", "rows"}`: the Practice menu, as Home's Practice opens it, once the camera has landed; `rows` is `{row: {name, line, enabled}}` for `pro_shots`, `break`, `watch_147` and `solo` (`line` is the note of a row that can't be chosen). A match on the table is left for it |
-| `practice_row` | `row` (`pro_shots`, `break`, `watch_147` or `solo`), `shot` (with `pro_shots`: a pro shot's index, from 0) | `{"screen", "film"}` (`film` as `film_state`): the row chosen as a tap chooses it, the menu opened first when it is not up. `pro_shots` opens the list, and with `shot` that shot as the player's; `break` opens the break, watched from its first shot; `watch_147` starts Watch a 147. An error for a row that is off (with its note) or that did not open |
+| `practice_row` | `row` (`pro_shots`, `break`, `watch_147` or `solo`), `shot` (with `pro_shots`: a pro shot's index, from 0), `start` (with `solo`: `rack` or `open`) | `{"screen", "film", "solo"}` (`film` as `film_state`, `solo` as `solo_state`): the row chosen as a tap chooses it, the menu opened first when it is not up. `pro_shots` opens the list, and with `shot` that shot as the player's; `break` opens the break, watched from its first shot; `watch_147` starts Watch a 147; `solo` opens the solo frame's start choice (`screen` `solo_setup`), and with `start` begins the frame from it. An error for a row that is off (with its note) or that did not open |
 | `film_state` | | the filmed shots' screen: `FilmedShots.state()` (`open`, `set`, `mode` (`closed`, `watching`, `paused`, `yours`, `show_me`), `phase` (`ready`, `moving`, `done`, `after`), `n`, `of`, `position`, `controls`, `break_points`, `result`, `reveal`, `wait_s`, `why`) and what shows: `strip` (`title`, `line`, `tip_dot`, `tip` `[x, y]`, `pace`, `break`, `controls`; `{}` while hidden), `dots` and `potted_dots` (how many dots mark the white's path and the potted ball's), `ring` (`[x, y]` in core metres, or null), `view` (the view button shows), `controls_shown` (the player's spin ball and power bar show), `cued`, `playing`, `summary` (a break's summary's lines, `[]` while none shows) |
 | `film_press` | `control`: one of the strip's (`back`, `pause`, `resume`, `forward`, `your_shot`, `watch`, `again`, `show_me`, `next`, `close`), or under a break's summary `again` or `back` | the state after it, as `film_state`; an error for a control not on offer now |
 | `film_shot` | a strike as `play_shot`'s | `{"shot_id"}`: the player's own shot on the filmed shots' screen, exactly as given; an error unless the shot is his to play (`mode` `yours`, nothing playing) |
+| `start_solo` | `start` (`rack`, the default, or `open`), `layout` (with `open`: a table's name from `core/data/exhibitions.json`; without it the seed draws one), `seed` (optional), `fast` (default false) | the frame as `solo_state` has it: a solo frame as its start choice begins one, from any screen, left for the Practice menu. `fast` skips every stroke's playback, so a stroke is judged before `solo_shot` answers. An error saying why when the frame did not start |
+| `solo_shot` | as `match_shot`: a strike, `nominated` (optional), `cue` `[x, y]` (optional, when the cue ball is in hand) | `{"shot_id"}`: the player's stroke in a solo frame exactly as given, the in-hand cue ball placed and confirmed first. An error with no solo frame on the table or with the frame under the pause menu or its summary |
+| `solo_rewind` | `kind`: `retake`, `undo`, `redo` or `restart` | the frame after it, as `solo_state`: the rewind button pressed as a tap presses it, so an error unless the button shows and is enabled (none is while a stroke plays or after the last black), or when it changed nothing. `restart` is the pause menu's Restart, confirmed, when the menu is up (`match_pause`), and the summary's Again; an error from the frame's own screen |
+| `solo_state` | | `MatchController.solo_state()` and `screen`: `{"solo": false, "screen"}` with no solo frame on, else `solo`, `start`, `table` (the open table's name, `""` from the rack), `index` and `size` (where the frame stands in its rewind history), `can_retake`, `can_undo`, `can_redo`, `ended` (`""` while it is played, then `solo.ended`'s `why`), `summary` (the frame's figures once it has ended), and `match_id`, `frame` (the frame view), `waiting` (as `match_wait`'s), `blocked`, `placing`, `nominated`, `nominations`, `playing`, and what shows: `scoreboard` (`name`, `points`, `break`, `on`, `highest_break`, `remaining`; `{}` while hidden), `referee` (the line's words), `buttons` (`retake`, `undo`, `redo`: whether each can be pressed), `placer` (the cue-ball placer is up), `ring` (the nomination ring), `controls_shown` and `shown_summary` (the summary's figures as shown, `{}` while none shows) |
 | `quit` | | `"quitting"`, then the game exits |
 
 `load_position` with `balls` takes the game's ball list, `[{"ball": "red", "index": 3, "x":
@@ -120,7 +124,7 @@ or the fixtures' form with `"r": [x, y]`; `cue_ball` is the cue ball's position 
 idle) and `balls` (`name`, `ball`, `index`, `position` [x, y, height] in core metres), overlaid
 by the game's own state (`harness_state()` in `main.gd`: screen, mode, ball list, shot setup,
 settings, last shot, camera, break, `film`, which is `FilmedShots.state()` as `film_state` has
-it, and `match`, what `match_state` answers).
+it, `match`, what `match_state` answers, and `solo`, which is `MatchController.solo_state()`).
 
 | Field | What |
 | --- | --- |
@@ -128,7 +132,7 @@ it, and `match`, what `match_state` answers).
 | `camera.pitch_deg`, `camera.zoom_scale` | the aiming camera's tilt and zoom (spec 8.5) |
 | `camera.view` | `aim` (behind the cue ball, including the swoop back to it), `shot` (a shot holds the camera: still behind the cue ball for the stroke, then cut to the full-table view), `pocket` (the shot cycle's camera behind the pocket of the first object ball to drop) or `overview` |
 | `break` | the running break as the counter shows it: the shot's pots count up as they drop, and it is 0 after a shot that pots nothing or the cue ball, a retake, undo, redo, setup, edit mode or `load_position`. In a match, the frame's break as the scoreboard shows it |
-| `screen` | `home`, `practice` (the Practice menu), `pro_shots` (their list), `film` (the filmed shots), `break_summary`, `match_setup`, `table`, `match`, `pause`, `frame_summary`, `match_summary` or `exhibition_summary`, as `screen.changed` logged it |
+| `screen` | `home`, `practice` (the Practice menu), `pro_shots` (their list), `film` (the filmed shots), `break_summary`, `solo_setup` (the solo frame's start choice), `match_setup`, `table`, `match`, `pause`, `frame_summary`, `match_summary`, `exhibition_summary` or `solo_summary`, as `screen.changed` logged it |
 | `mode` | `home`, `free_table`, `match` or `film`: whose balls are on the table (`balls`, `cue_ball`). The Practice menu and the pro shots' list stand over Home's table |
 
 `wait_idle` returns once the shot has settled, as the camera starts swooping back behind the cue
@@ -160,6 +164,46 @@ menu from a break. `open_screen` leaves the filmed shots for Home, the free tabl
 setup. Watch a 147 started by `practice_row` or `start_exhibition` is watched with `match_wait`
 as before; each of its strokes is on the strip, which `film_state`'s `strip` and `dots` read
 there too.
+
+### A solo frame
+
+The menu's fourth row is a frame alone at the table, played on the match's screen with the free
+table's Retake, Undo and Redo. A red, a named colour, the stroke taken back, the frame left:
+
+```
+{"cmd": "start_solo", "args": {"start": "open", "seed": 147, "fast": true}}
+{"cmd": "solo_shot", "args": {"aim_rad": 0.4, "tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0, "speed_m_s": 2.0}}
+{"cmd": "solo_shot", "args": {"nominated": "blue", "aim_rad": 1.2, "tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0, "speed_m_s": 2.0}}
+{"cmd": "solo_rewind", "args": {"kind": "retake"}}
+{"cmd": "solo_state"}
+{"cmd": "open_practice"}
+```
+
+A solo frame is a match as the channel sees it, so the match's commands work in it: `match_shot`
+is `solo_shot` without the check that the frame is a solo one, and either places the in-hand cue
+ball with `cue` (a place outside the D is refused, as in a match) and names the colour with
+`nominated`; `match_state` and `match_wait` read it (`match_wait` answers `shot`, then
+`solo_summary` after the last black); `match_pause` opens its pause menu, where `solo_rewind`
+with `restart` is Restart; `match_continue` is the summary's Back, and `open_practice` or
+`open_screen` leaves the frame as Quit does. There is nobody to choose against: `match_choose`,
+`match_autoplay` and `watch` have nothing to do in it. After a rewind the frame stands where the
+stroke was played from, so a ball in hand is to be placed again (`placing` true) and the colour
+is the one the aim put back names.
+
+`python tools/play_practice.py` drives the whole menu this way (`--seed`, `--slow`,
+`--resolution`, `--out`, `--timeout`, `--sim-cli`, `--keep-log`): it opens each row, steps
+through the pro shots, plays one with the film's strike and has it shown, watches a real break
+to its summary and takes three of its shots (while the break's file has no shots the row is off,
+and it says so), watches the 147's first strokes, and plays a solo frame from an open table: a
+red, a named colour, a foul that is retaken, undone and redone, an in-off with the cue ball placed
+after it, and on to the final black. It has no simulator of its own: it tries a stroke in the
+game and retakes the one that did not do what it wanted, so its log holds hundreds of rewinds.
+It saves a picture of each screen to `--out` (default `build/play-practice`, the run's own user
+folder under it), then checks the session log as `play_match.py` does: the schema, no
+`app.error` or `rules.invalid`, and `ofs_sim_cli referee` (`--sim-cli`, `$OFS_SIM_CLI` or the
+build's) judging every `rules.decision` again, the rewinds followed. Exit 0 only when every part
+passed; `--keep-log` copies the log to `--out`. It hides its own window and takes about a
+minute while the break has no shots to watch.
 
 ### A match
 
