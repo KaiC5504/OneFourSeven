@@ -1,21 +1,27 @@
 extends Node3D
-## The table, in one of three modes (spec 11.1): Home, where the app opens; the free table (spec
-## 12.1, 8); and a match (spec 9, 11). All three share the table, balls and cue, one ShotSetup
-## every control writes, and the shot from strike to playback and its cycle (spec 8.5: the pocket
-## camera, the points, the break, the aim turned to the next ball). The free table adds edit mode
-## and the practice shots (spec 12.1). A match plays as MatchController says: whose stroke it is,
-## ball in hand (spec 8.6), nomination (spec 8.7), the opponent's strokes and the views to watch
-## them from (spec 10.5), the referee's calls and choices, pause and the summaries; no rule is
-## worked out here. Watch a 147 is a match the person only watches. Also the harness's hooks
-## (spec 16.5, docs/harness.md).
+## The table, in one of four modes (spec 11.1): Home, where the app opens; the free table (spec
+## 12.1, 8); a match (spec 9, 11); and the filmed shots (practice design 6). All share the table,
+## balls and cue, one ShotSetup every control writes, and the shot from strike to playback and its
+## cycle (spec 8.5: the pocket camera, the points, the break, the aim turned to the next ball). The
+## free table adds edit mode. A match plays as MatchController says: whose stroke it is, ball in
+## hand (spec 8.6), nomination (spec 8.7), the opponent's strokes and the views to watch them from
+## (spec 10.5), the referee's calls and choices, pause and the summaries; no rule is worked out
+## here. Watch a 147 is a match the person only watches. The filmed shots (a real break, or the
+## pro shots) play as FilmedShots says: this scene is its table, with the strip and the dotted
+## path, which Watch a 147 shows too. Home's Practice opens the menu those are reached from, and
+## leaving any of them returns to it. Also the harness's hooks (spec 16.5, docs/harness.md).
 
 const HudScript := preload("res://scripts/hud.gd")
 ## The modes, as a shot's log context names them.
 const HOME := "home"
 const FREE_TABLE := "free_table"
 const MATCH := "match"
+const FILM := "film"
 ## The screens that are not a mode's own, as screen.changed names them; the free table's is TABLE.
 const TABLE := "table"
+const PRACTICE := "practice"
+const PRO_SHOTS := "pro_shots"
+const BREAK_SUMMARY := "break_summary"
 const MATCH_SETUP := "match_setup"
 const PAUSE := "pause"
 const FRAME_SUMMARY := "frame_summary"
@@ -23,7 +29,7 @@ const MATCH_SUMMARY := "match_summary"
 const EXHIBITION_SUMMARY := "exhibition_summary"
 const LAYOUT := "full_rack"
 const HARNESS_STRIKE := "harness"
-## A practice shot shown as filmed.
+## A filmed shot played as filmed.
 const DEMO_STRIKE := "demo"
 ## A stroke the stand-in chose: the opponent's, or the person's while it plays for them.
 const OPPONENT_STRIKE := "opponent"
@@ -44,6 +50,18 @@ const HOME_MARGIN_STEP := 16.0
 const HOME_MARGIN_MAX := 0.4
 const NOMINATE_NOTICE := "Tap a colour to nominate it"
 const NO_MATCH_NOTICE := "The match couldn't be started"
+const NO_FILM_NOTICE := "Those shots couldn't be opened"
+const NO_SHOT_NOTICE := "That shot couldn't be set up"
+## The break of the Practice menu's second row.
+const BREAK_PATH := "res://data/breaks/osullivan_1997.json"
+const BREAK_NOTE := "Still being measured. Coming soon."
+const NO_PRO_SHOTS_NOTE := "The shots couldn't be loaded."
+## The solo frame is not on the screen yet: the wave that builds it turns this on and gives
+## _on_practice_row its start.
+const SOLO_BUILT := false
+const SOLO_NOTE := "Coming soon."
+## Canvas units: the strip's width beside the scoreboard in Watch a 147, room for its longest words.
+const EXHIBITION_STRIP_WIDTH := 660.0
 const STALLED_NOTICE := "The match can't go on"
 ## What the person is told of the opponent's choice, where the table alone doesn't show it.
 const OPPONENT_CHOSE := {
@@ -110,10 +128,36 @@ var _break_pill := Label.new()
 var _break_band := Rect2()
 var _break_centre_x := 0.0
 var _pot_warned := false
-var _practices: Array[Dictionary] = []
-## The practice shot the strip is showing: its place in _practices, or -1.
-var _practice := -1
-var _strip := PracticeStrip.new()
+## The break the Practice menu's row opens; tests give another.
+var break_path := BREAK_PATH
+## Scales the cue's stand and feathers before a filmed strike; 0 strikes at once (tests).
+var film_pace := 1.0
+## The filmed shots' table: the balls on it, the cue ball's place among them and a number that
+## changes whenever they do.
+var _film_balls: Array[Dictionary] = []
+var _film_cue := 0
+var _film_version := 0
+## The set open on the filmed shots screen, and the pro shots once they have been asked for.
+var _film_set := {}
+var _pro_set := {}
+var _pro_loaded := false
+## The shot FilmedShots last had set up, and why it can't be played ("" when it can).
+var _film_shot := {}
+var _film_problem := ""
+## The playing shot is a filmed strike, not the player's.
+var _film_demo := false
+## The dotted path of the shot in hand (ShotMarks.of), worked out when first drawn.
+var _film_paths := {}
+## The filmed shots are being left: FilmedShots' closed signal goes nowhere.
+var _film_leaving := false
+## A filmed strike is on the table with its cue on the line, not yet struck.
+var _film_cued := false
+## The break file last found missing, logged once.
+var _break_missing := ""
+## Watch a 147 is on the table or under its summary: the strip has its place beside the scoreboard.
+var _watching_147 := false
+## Where leaving the match on the table goes: HOME, or PRACTICE for one started from its menu.
+var _return_to := HOME
 ## The opponent's stroke while its cue stands on the line and feathers (_show).
 var _opponent := {}
 var _lining_up := false
@@ -194,6 +238,11 @@ var _late := {}
 @onready var _show: OpponentShow = $OpponentShow
 @onready var _watch: WatchButton = $Hud/WatchButton
 @onready var _exhibition_summary: ExhibitionSummary = $Hud/ExhibitionSummary
+@onready var _film: FilmedShots = $FilmedShots
+@onready var _dots: PathDots = $PathDots
+@onready var _strip: ShotStrip = $Hud/ShotStrip
+@onready var _practice_menu: PracticeMenu = $Hud/PracticeMenu
+@onready var _pro_list: ProShotsList = $Hud/ProShotsList
 
 
 func _ready() -> void:
@@ -272,7 +321,18 @@ func _ready() -> void:
 	_home.play_pressed.connect(_open_match_setup)
 	_home.free_table_pressed.connect(_enter_free_table)
 	_home.settings_pressed.connect(_settings_panel.open)
-	_home.watch_pressed.connect(_watch_147)
+	_home.practice_pressed.connect(_open_practice)
+	_practice_menu.chosen.connect(_on_practice_row)
+	_practice_menu.back.connect(_go_home)
+	_pro_list.chosen.connect(_open_pro_shot)
+	_pro_list.back.connect(_open_practice)
+	_film.set_up.connect(_on_film_set_up)
+	_film.play.connect(_on_film_play)
+	_film.strip_changed.connect(_on_film_strip)
+	_film.marks_changed.connect(_on_film_marks)
+	_film.summary.connect(_on_film_summary)
+	_film.closed.connect(_on_film_closed)
+	_strip.pressed.connect(_on_strip_pressed)
 	_match_setup.start_pressed.connect(_start_match)
 	_match_setup.back_pressed.connect(_go_home)
 	_match.table_changed.connect(_on_match_table_changed)
@@ -286,11 +346,16 @@ func _ready() -> void:
 	_match.match_ended.connect(func(match_state: Dictionary) -> void: _finished = match_state)
 	_match.stalled.connect(_on_stalled)
 	_match.exhibition_ended.connect(_on_exhibition_ended)
-	_show.strike_due.connect(func(_shot: Dictionary) -> void: _play_opponent())
+	_show.strike_due.connect(func(_shot: Dictionary) -> void:
+		if _mode == FILM:
+			_play_film()
+		else:
+			_play_opponent())
 	_watch.view_chosen.connect(_set_watch.bind("button"))
 	_rig.watch_changed.connect(_on_watch_changed)
-	_exhibition_summary.again_pressed.connect(_watch_147)
+	_exhibition_summary.again_pressed.connect(_on_summary_again)
 	_exhibition_summary.home_pressed.connect(_leave_match)
+	_exhibition_summary.back_pressed.connect(_on_summary_back)
 	_scoreboard.auto_place = false
 	_scoreboard.pause_pressed.connect(_open_pause)
 	_choices.chosen.connect(_on_chosen)
@@ -310,7 +375,6 @@ func _ready() -> void:
 	_build_selection()
 	_build_notice()
 	_build_break_pill()
-	_build_practice()
 	get_viewport().size_changed.connect(_layout)
 	var poll := Timer.new()
 	poll.wait_time = SAFE_AREA_POLL_SECONDS
@@ -361,7 +425,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventAction) or _settings_panel.visible:
 		return
-	if _screen != TABLE and _screen != MATCH:
+	if _screen != TABLE and _screen != MATCH and _screen != FILM:
 		return
 	var free := _mode == FREE_TABLE
 	if free and event.is_action_pressed("retake", false, true):
@@ -411,19 +475,34 @@ func skip_shot() -> void:
 
 
 ## The balls on the table, the cue ball's place among them and a number that changes whenever they
-## do: the match's while one is on the table, else the free table's.
+## do: the match's while one is on the table, the filmed shots' on their screen, else the free
+## table's.
 func _table_balls() -> Array[Dictionary]:
-	return _match.balls if _mode == MATCH else _free.balls
+	match _mode:
+		MATCH:
+			return _match.balls
+		FILM:
+			return _film_balls
+	return _free.balls
 
 
 func _table_cue() -> int:
-	return _match.cue_ball if _mode == MATCH else _free.cue_ball
+	match _mode:
+		MATCH:
+			return _match.cue_ball
+		FILM:
+			return _film_cue
+	return _free.cue_ball
 
 
-# The guides tell one table from another by this number alone, and the two tables count apart: odd
-# for a match, even for the free table.
+# The guides tell one table from another by this number alone, and the three tables count apart.
 func _table_version() -> int:
-	return 2 * _match.version() + 1 if _mode == MATCH else 2 * _free.version()
+	match _mode:
+		MATCH:
+			return 3 * _match.version() + 1
+		FILM:
+			return 3 * _film_version + 2
+	return 3 * _free.version()
 
 
 ## The person is setting up a stroke: the cue is theirs to aim and the controls are live.
@@ -435,6 +514,8 @@ func _setting_up() -> bool:
 			return not _free.edit_mode
 		MATCH:
 			return SETTING_UP.has(_match.strike_blocked())
+		FILM:
+			return _film_yours() and not _lining_up
 	return false
 
 
@@ -455,12 +536,15 @@ func _may_strike(strike_mode: String) -> bool:
 				_show_notice(NOMINATE_NOTICE)
 				_queue_refresh()
 			return blocked.is_empty()
+		FILM:
+			# The filmed strike goes when its cue show says; the player's own while the shot is his.
+			return _film_problem.is_empty() and (strike_mode == DEMO_STRIKE or _setting_up())
 	return false
 
 
 ## Logs, simulates and starts playing the shot set up; its id, or "" when none could start.
-## strike_mode is what the logs call the way it was struck: stroke (Push), pull, harness, demo, or
-## in a match opponent and autoplay. as_given, when not empty, is the strike to play in place of
+## strike_mode is what the logs call the way it was struck: stroke (Push), pull, harness, demo (a
+## filmed strike), or in a match opponent and autoplay. as_given, when not empty, is the strike to play in place of
 ## the setup's own; given_id the id the shot was already logged under (the stand-in's).
 func _strike(strike_mode: String, as_given: Dictionary = {}, given_id: String = "") -> String:
 	if _playing or not _may_strike(strike_mode):
@@ -495,8 +579,9 @@ func _strike(strike_mode: String, as_given: Dictionary = {}, given_id: String = 
 		if _placer.covered_rect().has_area():
 			_placer.end()
 			_layout()
-	else:
+	elif _mode == FREE_TABLE:
 		_free.shot_started(setup.snapshot(), shot_id)
+	_film_demo = _mode == FILM and strike_mode == DEMO_STRIKE
 	# An aim set this frame (a harness shot) would otherwise leave the camera held where it was, or
 	# where an ease to it had got to.
 	_flush_refresh()
@@ -534,13 +619,8 @@ func _strike(strike_mode: String, as_given: Dictionary = {}, given_id: String = 
 
 ## Chooses the camera sequence for the shot about to play (spec 8.5), logs it and starts it.
 func _start_cycle(playback: ShotPlayback, shot_id: String, strike: Dictionary) -> void:
-	# A practice shot is played for what the cue ball does after the pot; a stroke watched from above
-	# or walking round is watched whole from there.
-	var whole := ""
-	if _practice >= 0 and _mode == FREE_TABLE:
-		whole = "practice"
-	elif _rig.watch() != "cue":
-		whole = "watching"
+	# A stroke watched from above or walking round is watched whole from there.
+	var whole := "watching" if _rig.watch() != "cue" else ""
 	var rules := {}
 	if _mode == MATCH:
 		var frame := _match.frame()
@@ -578,7 +658,8 @@ func _worth_to_striker(balls: Array[Dictionary], cue_ball: int, on: Dictionary) 
 
 ## Starts the reader on the position the shot will leave the person, while it plays: the pick at
 ## the return is the pot it would play (_turn_to_next). Nothing is asked with "aim_next_ball" off,
-## in an exhibition, or when the stroke leaves the opponent, or a choice, to come next. Called at
+## in an exhibition, of a filmed strike that is only watched, or when the stroke leaves the
+## opponent, or a choice, to come next. Called at
 ## the end of the strike's frame, or at the settle when that comes first; shot_id no longer due
 ## is dropped.
 func _ask_reader(record: OfsShotRecord, shot_id: String) -> void:
@@ -607,14 +688,14 @@ func _ask_reader(record: OfsShotRecord, shot_id: String) -> void:
 ## him nothing to aim at. In a match the referee says, before anything is judged.
 func _left_to_person(record: OfsShotRecord) -> Dictionary:
 	if _mode != MATCH:
-		if bool(_plan.get("cue_potted", false)):
+		if bool(_plan.get("cue_potted", false)) or (_film_demo and _film.mode() != "show_me"):
 			return {}
 		var after: Array[Dictionary] = []
 		for entry: Variant in record.final_balls():
 			if int((entry as Dictionary).get("pocket", -1)) < 0:
 				after.append(entry)
 		var on := ShotCycle.on_of(ShotCycle.prefer_after(_plan, after), after)
-		return {} if on.is_empty() else {"balls": record.final_balls(), "cue_ball": _free.cue_ball, "on": on}
+		return {} if on.is_empty() else {"balls": record.final_balls(), "cue_ball": _table_cue(), "on": on}
 	if _match.is_exhibition() or _match.autoplay or _match.engine == null or not _match.engine.has_method("judge_preview"):
 		return {}
 	var preview: Variant = _match.engine.judge_preview(record, {"nominated": _match.nominated()})
@@ -689,7 +770,8 @@ func _on_pot(event: Dictionary) -> void:
 	if index == _table_cue() or _mode == MATCH:
 		return
 	var pocket := int(event.get("body", -1))
-	var ball: Dictionary = _free.balls[index] if index >= 0 and index < _free.balls.size() else {}
+	var balls := _table_balls()
+	var ball: Dictionary = balls[index] if index >= 0 and index < balls.size() else {}
 	var value := int(ShotCycle.VALUES.get(String(ball.get("ball", "")), 0))
 	if value <= 0 or pocket < 0 or pocket >= _pockets.size():
 		if not _pot_warned:
@@ -731,6 +813,9 @@ func _settle() -> void:
 	if _mode == MATCH:
 		_settle_match()
 		return
+	if _mode == FILM:
+		_settle_film()
+		return
 	var final_balls := _record.final_balls()
 	_record = null
 	var index := _free.history_index()
@@ -765,6 +850,8 @@ func _settle_match() -> void:
 	result.merge(_cycle.end_shot())
 	# The counter is the free table's; a match's break is on the scoreboard.
 	_cycle.reset_break()
+	# The path a watched 147's stroke was to take has been taken.
+	_dots.clear()
 	if _unjudged:
 		_set_playing(false)
 		return
@@ -809,7 +896,7 @@ func _turn_to_next() -> Dictionary:
 			why = "late"
 		else:
 			why = "failed"
-	var prefer := "any" if _mode == MATCH else _cycle.prefer(_free.balls)
+	var prefer := "any" if _mode == MATCH else _cycle.prefer(_table_balls())
 	var chosen: Variant = {}
 	if not answer.is_empty():
 		var pick := _reader_pick(answer, prefer)
@@ -820,7 +907,7 @@ func _turn_to_next() -> Dictionary:
 		if _mode == MATCH:
 			chosen = choose_among.call(_match.balls, _match.cue_ball, _on_places())
 		else:
-			chosen = choose_next.call(_free.balls, _free.cue_ball, prefer)
+			chosen = choose_next.call(_table_balls(), _table_cue(), prefer)
 	var out := _aim_at(chosen, prefer)
 	out["next_by"] = by
 	out["next_by_why"] = why
@@ -933,7 +1020,7 @@ func _position_left() -> Dictionary:
 		var frame_on: Variant = _match.frame().get("on")
 		on = frame_on if frame_on is Dictionary else {}
 	else:
-		on = ShotCycle.on_of(_cycle.prefer(_free.balls), _free.balls)
+		on = ShotCycle.on_of(_cycle.prefer(_table_balls()), _table_balls())
 	if on.is_empty():
 		return {}
 	var read := reader.read(_table_balls(), _table_cue(), on)
@@ -951,9 +1038,8 @@ func _set_playing(on: bool) -> void:
 	_update_aim_enabled()
 	_show_controls()
 	_mark_nominated()
-	for id: String in ["edit", "rack", "empty", "practice", "overview", "home"]:
+	for id: String in ["edit", "rack", "empty", "overview", "home"]:
 		_bar.button(id).disabled = on
-	_strip.set_busy(on)
 	_refresh_pause()
 	if on:
 		_bar.set_history(false, false, false)
@@ -1003,8 +1089,9 @@ func _refresh() -> void:
 	var cue_xy := _cue_xy()
 	if not _playing:
 		_update_elevation_min()
-	# A cue shows for the person setting up a stroke and for the opponent's on its line.
-	var cued := _setting_up() or _lining_up
+	# A cue shows for the person setting up a stroke, for the opponent's on its line and for a
+	# filmed strike standing ready.
+	var cued := _setting_up() or _lining_up or _film_cued
 	_rig.set_cue_elevation(setup.effective_elevation() if cued or _playing else 0.0)
 	if _mode == MATCH and _placer.is_placing():
 		# Still while the cue ball is dragged about under it.
@@ -1020,7 +1107,7 @@ func _refresh() -> void:
 			_cue.set_pose(cue_xy, setup.aim_rad, setup.effective_elevation(), Vector2(setup.tip_x, setup.tip_y),
 					_backswing_m)
 			_cue.clear_of(_rig.camera().global_position)
-			if _lining_up:
+			if _lining_up or _film_cued:
 				_guides.hide_all()
 			else:
 				_guides.show_for(balls, cue_ball, setup, _guide_level(), _table_version())
@@ -1084,7 +1171,7 @@ func _on_setting_changed(key: String, value: Variant) -> void:
 
 func _on_table_changed(balls: Array[Dictionary], _cue_ball: int, reason: StringName) -> void:
 	_abort_drag()
-	if _mode != MATCH:
+	if _mode == FREE_TABLE or _mode == HOME:
 		_balls.sync(balls)
 	# Only a shot carries the break on; a retake, undo, redo, setup or edit starts again.
 	if reason != &"shot":
@@ -1102,7 +1189,7 @@ func _on_table_changed(balls: Array[Dictionary], _cue_ball: int, reason: StringN
 func _on_history_changed(can_undo: bool, can_redo: bool, can_retake: bool) -> void:
 	if not _playing:
 		_bar.set_history(can_undo, can_redo, can_retake)
-		# Redo coming or going changes the bar's width, which the practice strip sits against.
+		# Redo coming or going changes the bar's width, which the camera keeps the pockets clear of.
 		_layout()
 
 
@@ -1132,74 +1219,451 @@ func _history(action: String) -> void:
 
 func _choose_setup(setup_name: String) -> void:
 	if not _playing and _mode == FREE_TABLE:
-		end_practice()
 		_free.load_setup(setup_name)
 
 
-## Puts practice shot `index` (its place in the menu) on the table with the aim on its line and
-## shows its strip, entering the free table from Home. False when a shot is playing, a match is on
-## or the position can't be set up.
-func start_practice(index: int) -> bool:
-	if _playing or _mode == MATCH or index < 0 or index >= _practices.size():
+## Home's Practice (practice design 5): the menu, over Home's view of the table. Whatever was on
+## the table is left for it.
+func _open_practice() -> void:
+	_show_home_table()
+	_home.close()
+	_pro_list.close()
+	_refresh_practice_rows()
+	_practice_menu.open()
+	_set_screen(PRACTICE)
+
+
+## The pro shots' list (practice design 6.4), where the menu was.
+func _open_pro_shots() -> void:
+	_show_home_table()
+	_home.close()
+	_practice_menu.close()
+	_load_pro_shots()
+	_pro_list.open()
+	_set_screen(PRO_SHOTS)
+
+
+## Which rows can be chosen, decided from the data each time the menu opens: the break once its
+## file has shots, the pro shots while any loaded, the solo frame once it is built.
+func _refresh_practice_rows() -> void:
+	_load_pro_shots()
+	var pro := not _pro_set.has("error")
+	_practice_menu.set_row_enabled("pro_shots", pro, "" if pro else NO_PRO_SHOTS_NOTE)
+	var filmed := _break_has_shots()
+	_practice_menu.set_row_enabled("break", filmed, "" if filmed else BREAK_NOTE)
+	_practice_menu.set_row_enabled("solo", SOLO_BUILT, "" if SOLO_BUILT else SOLO_NOTE)
+
+
+func _break_has_shots() -> bool:
+	var file: Variant = Practice.read_json(break_path)
+	if not file is Dictionary:
+		if _break_missing != break_path:
+			_break_missing = break_path
+			Log.warn("app", "app.error", {"kind": "message", "file": break_path, "message":
+					"main: the break %s is missing or not a JSON object (scripts/sync_data.py copies it from core/data/breaks); its row is off"
+					% break_path})
 		return false
-	_enter_free_table()
-	if not _set_up_practice(_practices[index]):
-		return false
-	_practice = index
-	var shot := _practices[index]
-	_strip.set_shot(shot["title"], shot["hint"], Practice.cue_text(shot["strike"],
-			Physics.param("max_cue_speed_m_s", 10.0), Physics.param("miscue_limit", 0.55)))
-	_strip.visible = true
-	_layout()
-	return true
+	var shots: Variant = (file as Dictionary).get("shots")
+	return shots is Array and not (shots as Array).is_empty()
 
 
-## The practice position back on the table and the aim on its line; spin and power stay.
-func practice_again() -> bool:
-	if _playing or _practice < 0 or _mode != FREE_TABLE:
-		return false
-	return _set_up_practice(_practices[_practice])
-
-
-## Plays the practice shot as filmed; its shot id, or "" when it couldn't start. The setup is left
-## as the player would set it for the same shot, so a retake hands them the filmed cue.
-func show_practice() -> String:
-	if not practice_again():
-		return ""
-	var strike: Dictionary = _practices[_practice]["strike"]
-	var speed := float(strike["speed_m_s"])
-	setup.set_tip(float(strike["tip_x"]), float(strike["tip_y"]))
-	setup.set_elevation(float(strike["elevation_rad"]))
-	setup.set_speed(speed, PullControl.power_for_speed(speed, Physics.param("max_cue_speed_m_s", 10.0)))
-	setup.wander_rad = 0.0
-	return _strike(DEMO_STRIKE, strike)
-
-
-func end_practice() -> void:
-	if _practice < 0:
+# Once, when the menu first opens: the nine fixtures are not read at launch.
+func _load_pro_shots() -> void:
+	if _pro_loaded:
 		return
-	_practice = -1
-	_strip.visible = false
-	_layout()
+	_pro_loaded = true
+	# FilmBreak logs film.error for a shot it leaves out, and when none is left.
+	_pro_set = FilmBreak.from_practice(Practice.load_all())
+	var titles := PackedStringArray()
+	if not _pro_set.has("error"):
+		for shot: Dictionary in _pro_set["shots"]:
+			titles.append(str(shot.get("title", "")))
+	_pro_list.set_shots(titles)
 
 
-func _set_up_practice(shot: Dictionary) -> bool:
-	if _free.edit_mode:
-		_free.set_edit_mode(false)
-	var balls: Array[Dictionary] = shot["balls"]
-	var cue_ball := int(shot["cue_ball"])
-	if not (_free.cue_ball == cue_ball and Practice.same_balls(_free.balls, balls)) 			and not _free.load_position(String(shot["position"]), balls, cue_ball):
-		# FreeTable has logged why.
-		_show_notice("That practice shot couldn't be set up")
+func _on_practice_row(row: String) -> void:
+	Log.info("ui", "practice.opened", {"row": row})
+	match row:
+		"pro_shots":
+			_open_pro_shots()
+		"break":
+			_open_film(FilmBreak.load_break(break_path), 1, true)
+		"watch_147":
+			_watch_147()
+		"solo":
+			# Off until SOLO_BUILT: the row can't be chosen.
+			pass
+
+
+func _open_pro_shot(index: int) -> void:
+	_open_film(_pro_set, index + 1, false)
+
+
+## Opens `film_set` (FilmBreak's) on the filmed shots screen at shot `at` (from 1), watched or the
+## player's. False, the person told and the menu it was chosen from back, when it can't be opened;
+## film.error says why.
+func _open_film(film_set: Dictionary, at: int, watching: bool) -> bool:
+	if film_set.has("error"):
+		_show_notice(NO_FILM_NOTICE)
 		return false
+	if _mode != HOME:
+		_show_home_table()
+	_home.close()
+	_practice_menu.close()
+	_pro_list.close()
+	if _free_setup.is_empty():
+		_free_setup = setup.snapshot()
+		_free_setup.erase("strike_mode")
+		_free_setup["pace"] = setup.last_stroke_speed_m_s
+	# As a match starts: centre ball, the cue as low as it goes and the opening power.
+	setup.last_stroke_speed_m_s = 0.0
+	setup.restore({"tip_x": 0.0, "tip_y": 0.0, "elevation_rad": 0.0, "speed_m_s": 0.0, "power": 0.0})
+	_film_set = film_set
+	_film_balls = []
+	_film_cue = 0
+	_film_version += 1
+	_mode = FILM
+	_set_screen(FILM)
+	_apply_mode()
+	_film.open(film_set, at, watching)
+	# A set FilmedShots refused has closed at once, and _on_film_closed has left the screen.
+	return _mode == FILM
+
+
+func _film_yours() -> bool:
+	return _mode == FILM and _film.mode() == "yours"
+
+
+## FilmedShots wants `shot` on the table, watched ("watch", "show_me") or the player's ("yours"):
+## a shot playing or lining up is dropped unreported, the balls go to the filmed position and the
+## camera cuts behind the white. Watched, the filmed strike goes on the controls, which hide (the
+## strip says it); his, the aim is on the pot's line and the cue is as he left it.
+func _on_film_set_up(shot: Dictionary, how: String) -> void:
+	_end_shot_now()
+	_cancel_lineup()
+	_end_late("table changed")
+	_audio.stop_all()
+	_reset_break()
+	_film_shot = shot
+	_film_paths = {}
+	_film_cued = false
+	_film_problem = _film_table(shot)
+	if not _film_problem.is_empty():
+		_show_notice(NO_SHOT_NOTICE)
+		# A watched shot is reported when FilmedShots asks for its strike; film.error says which.
+		if how == "yours":
+			_film.shot_finished({"error": "its position can't be put on the table: " + _film_problem})
+		return
 	var strike: Dictionary = shot["strike"]
-	var aim := float(strike["aim_rad"])
-	if bool(Settings.get_value("allow_for_side")):
-		# What the player points at: the allowance for side turns it into the filmed aim.
-		aim = Practice.player_aim(Physics.predict, _free.balls, _free.cue_ball, strike,
-				Physics.min_cue_elevation(_free.balls, _free.cue_ball, strike))
-	setup.set_aim(aim)
-	return true
+	if how == "yours":
+		_set_watch("cue", "turn")
+		_take_back_cue()
+		var aim := float(strike["aim_rad"])
+		if bool(Settings.get_value("allow_for_side")):
+			# What the player points at: the allowance for side turns it into the filmed aim.
+			aim = Practice.player_aim(Physics.predict, _film_balls, _film_cue, strike,
+					Physics.min_cue_elevation(_film_balls, _film_cue, strike))
+		setup.set_aim(aim)
+	else:
+		if _person_setup.is_empty():
+			_person_setup = setup.snapshot()
+			_person_setup.erase("strike_mode")
+			_person_setup["pace"] = setup.last_stroke_speed_m_s
+		_set_up(strike)
+		_film_cued = true
+	_rig.reset_view()
+	_refresh()
+	_rig.cut_to_cue()
+
+
+## Puts `shot`'s balls on the filmed shots' table; why not, when they are no table.
+func _film_table(shot: Dictionary) -> String:
+	var balls: Array[Dictionary] = []
+	for entry: Variant in shot.get("balls", []):
+		if not entry is Dictionary:
+			return "a ball entry is %s, not a Dictionary" % type_string(typeof(entry))
+		balls.append((entry as Dictionary).duplicate())
+	var cue_ball := int(shot.get("cue_ball", -1))
+	var problems := FreeTable.ball_list_problems(balls, cue_ball)
+	if problems.is_empty():
+		problems = FreeTable.off_table_problems(balls)
+	if not problems.is_empty():
+		return "; ".join(problems)
+	_film_balls = balls
+	_film_cue = cue_ball
+	_film_version += 1
+	_balls.sync(balls)
+	return ""
+
+
+## FilmedShots wants the shot's filmed strike played: the cue stands, feathers and goes through as
+## the opponent's does (OpponentShow), then the strike is played exactly.
+func _on_film_play(shot: Dictionary) -> void:
+	if not _film_problem.is_empty():
+		_film.shot_finished({"error": "its position can't be put on the table: " + _film_problem})
+		return
+	_opponent = {"strike": shot["strike"]}
+	_lining_up = true
+	_film_cued = false
+	_sync_film_ui()
+	if film_pace <= 0.0:
+		_play_film()
+		return
+	_show.begin(_opponent, film_pace, Physics.param("max_cue_speed_m_s", 10.0))
+	Perf.set_active(&"opponent_show", true)
+	set_process(true)
+
+
+func _play_film() -> void:
+	var shot := _opponent
+	_cancel_lineup()
+	if shot.is_empty() or _mode != FILM:
+		return
+	if _strike(DEMO_STRIKE, shot["strike"]).is_empty():
+		# The binding has logged shot.rejected; FilmedShots logs which shot it was.
+		_sync_film_ui()
+		_film.shot_finished({"error": "the filmed strike was not played: %s" % Physics.last_error()})
+
+
+## A shot on the filmed shots' table has stopped: the table is as it left the balls, FilmedShots
+## is told (the pots as places among the balls struck, the cue ball's stop, an in-off), and after
+## a shot of the player's, or one shown at his asking, the aim turns to the next ball and the
+## camera swoops back. A shot he only watches keeps the full-table view until the next is set up.
+func _settle_film() -> void:
+	var record := _record
+	_record = null
+	var demo := _film_demo
+	var result := {"shot_id": _shot_id}
+	result.merge(_cycle.end_shot())
+	if _unjudged:
+		_set_playing(false)
+		return
+	var finals := record.final_balls()
+	var report := {"demo": demo, "shot_id": _shot_id, "cue_potted": false}
+	var potted: Array[int] = []
+	for i in finals.size():
+		var ball: Dictionary = finals[i]
+		if int(ball.get("pocket", -1)) >= 0:
+			if i == _film_cue:
+				report["cue_potted"] = true
+			else:
+				potted.append(i)
+		elif i == _film_cue:
+			report["cue_stop"] = Vector2(float(ball["x"]), float(ball["y"]))
+	report["potted"] = potted
+	_film_take(finals)
+	var yours := _film.mode() == "yours" or _film.mode() == "show_me"
+	if yours:
+		if demo:
+			_take_back_cue()
+		else:
+			setup.after_shot(bool(Settings.get_value("reset_spin_after_shot")))
+		# Before the camera moves, so the swoop lands on the new aim.
+		result.merge(_turn_to_next())
+		result.merge(_position_left())
+	else:
+		result["next_ball"] = ""
+		result["next_reason"] = "watching"
+	Log.info("shot", "shot.result", result)
+	_keep_result(result)
+	_set_playing(false)
+	if yours:
+		# A strike shown at his asking may have been watched from above.
+		_set_watch("cue", "turn")
+		_rig.reset_view()
+		_refresh()
+		_rig.hold(false)
+	else:
+		_refresh()
+	_film.shot_finished(report)
+
+
+## The filmed shots' table as a shot leaves it: the potted balls gone, a potted cue ball back in
+## the D where the free table would put it.
+func _film_take(final_balls: Array) -> void:
+	var after: Array[Dictionary] = []
+	var cue := -1
+	var cue_potted := false
+	for entry: Variant in final_balls:
+		var ball: Dictionary = entry
+		var is_cue := String(ball.get("ball", "")) == "cue"
+		if int(ball.get("pocket", -1)) >= 0:
+			if not is_cue:
+				continue
+			cue_potted = true
+		if is_cue:
+			cue = after.size()
+		after.append({"ball": String(ball.get("ball", "")), "index": int(ball.get("index", 0)),
+				"x": float(ball.get("x", NAN)), "y": float(ball.get("y", NAN))})
+	if cue_potted:
+		var spot: Dictionary = FreeTable._return_spot(after, cue)
+		after[cue]["x"] = spot["x"]
+		after[cue]["y"] = spot["y"]
+	_film_balls = after
+	_film_cue = cue
+	_film_version += 1
+	_balls.sync(after)
+
+
+func _on_film_strip(info: Dictionary) -> void:
+	_strip.show_shot(info)
+	var controls: Variant = info.get("controls")
+	_strip.set_controls(controls if controls is PackedStringArray else PackedStringArray())
+	_sync_film_ui()
+
+
+func _on_strip_pressed(control: String) -> void:
+	if _mode == FILM:
+		_film.press(control)
+
+
+## The dots FilmedShots asks for: the filmed strike's path (the white's, and the potted ball's to
+## its pocket) and the ring where the film's white stopped.
+func _on_film_marks(marks: Dictionary) -> void:
+	var ring: Variant = marks.get("ring")
+	if not ring is Vector2:
+		_dots.clear()
+	if bool(marks.get("path", false)) and _film_problem.is_empty():
+		var paths := _film_dots(_film_shot)
+		_dots.show_path(paths["cue"], paths["potted"])
+	else:
+		_dots.show_path(PackedVector2Array(), PackedVector2Array())
+	if ring is Vector2:
+		_dots.show_ring(ring)
+
+
+# Predicted once for the shot in hand, from its own position: the table may have moved on.
+func _film_dots(shot: Dictionary) -> Dictionary:
+	if _film_paths.is_empty():
+		var balls: Array[Dictionary] = []
+		balls.assign(shot["balls"])
+		_film_paths = _predicted_paths(balls, int(shot["cue_ball"]), shot["strike"], int(shot["object_ball"]),
+				"shot %s (%s) of %s" % [shot.get("n"), shot.get("position"), _film_set.get("set")])
+	return _film_paths
+
+
+## ShotMarks.of for `strike` played on `balls`; no dots, with app.error saying for what, when the
+## strike can't be predicted.
+func _predicted_paths(balls: Array[Dictionary], cue_ball: int, strike: Dictionary, object_ball: int,
+		what: String) -> Dictionary:
+	var record: Variant = Physics.predict(balls, cue_ball, strike)
+	if not record is OfsShotRecord:
+		Log.warn("app", "app.error", {"kind": "message", "message":
+				"main: no dotted path for %s: its strike %s would not predict (%s)" % [what, JSON.stringify(strike),
+				Physics.last_error()]})
+		return {"cue": PackedVector2Array(), "potted": PackedVector2Array(), "index": -1, "ball": ""}
+	return ShotMarks.of(record, cue_ball, object_ball, _pockets)
+
+
+## A break watched to its end: its summary over the whole table, with Again and Back.
+func _on_film_summary(info: Dictionary) -> void:
+	_end_shot_now()
+	_cancel_lineup()
+	_film_cued = false
+	_hide_marks()
+	_hide_notice()
+	_exhibition_summary.open_break({"break_points": info.get("points", 0), "player": info.get("player", ""),
+			"event": info.get("event", ""), "year": info.get("year", 0)})
+	_set_screen(BREAK_SUMMARY)
+	_set_watch("cue", "turn")
+	_rig.hold(true)
+	_rig.show_broadcast()
+	_sync_film_ui()
+
+
+## The filmed shots were left by their Back (the pro shots for their list, a break for the menu)
+## or could not go on. A break's summary stands until its own buttons are pressed.
+func _on_film_closed(why: String) -> void:
+	if _film_leaving or why == "summary" or _mode != FILM:
+		return
+	if str(_film_set.get("set", "")) == FilmBreak.PRO_SHOTS:
+		_open_pro_shots()
+	else:
+		_open_practice()
+	if why != "back":
+		# FilmedShots has logged film.error.
+		_show_notice(NO_FILM_NOTICE)
+
+
+func _on_summary_again() -> void:
+	if not _exhibition_summary.is_real_break():
+		_watch_147()
+	elif _mode == FILM:
+		_exhibition_summary.close()
+		_set_screen(FILM)
+		_film.open(_film_set, 1, true)
+
+
+## Back on a summary: from a break's or Watch a 147's to the Practice menu.
+func _on_summary_back() -> void:
+	if _exhibition_summary.is_real_break():
+		_open_practice()
+	else:
+		_leave_match()
+
+
+## Takes the filmed shots off the table: a shot playing is dropped unreported, the sequence is
+## closed (film.closed, as by Back) and nothing of the screen is left. The caller says what is on
+## the table next.
+func _close_film() -> void:
+	if _mode != FILM:
+		return
+	_end_shot_now()
+	_cancel_lineup()
+	if bool(_film.state()["open"]):
+		_film_leaving = true
+		_film.press("close")
+		_film_leaving = false
+	_exhibition_summary.close()
+	_hide_marks()
+	_film_cued = false
+	_film_set = {}
+	_film_shot = {}
+	_film_paths = {}
+	_film_problem = ""
+
+
+## Puts on screen what the filmed shots' state asks for: the shot controls while the shot is the
+## player's, the view button while he watches, who may aim.
+func _sync_film_ui() -> void:
+	if _mode != FILM:
+		return
+	if _film_yours():
+		_set_watch("cue", "turn")
+	_show_watch()
+	_show_controls()
+	_update_aim_enabled()
+	_layout()
+	_queue_refresh()
+
+
+## The strip and the dots off the screen.
+func _hide_marks() -> void:
+	if _strip.visible:
+		_strip.visible = false
+	_dots.clear()
+
+
+## Watch a 147 (practice design 6.5): the stroke about to be played on the strip (its number, the
+## ball, the tip and the pace) and its path in dots.
+func _show_stroke(shot: Dictionary) -> void:
+	var strike: Dictionary = shot["strike"]
+	var paths := _predicted_paths(_match.balls, _match.cue_ball, strike, -1,
+			"the 147's stroke %s" % shot.get("shot_id", ""))
+	var ball := String(paths["ball"])
+	if ball.is_empty():
+		# It pots nothing: the ball it plays at.
+		var why: Variant = shot.get("why")
+		ball = str((why as Dictionary).get("target", "")).get_slice(" ", 0) if why is Dictionary else ""
+	var limit := Physics.param("miscue_limit", 0.55)
+	var tip := Vector2(float(strike["tip_x"]), float(strike["tip_y"]))
+	_strip.show_shot({"number": int(_match.frame().get("strokes", 0)) + 1, "ball": ball,
+			"tip": tip / limit if limit > 0.0 else tip,
+			"pace": PullControl.power_for_speed(float(strike["speed_m_s"]), Physics.param("max_cue_speed_m_s", 10.0)),
+			"reveal": true, "break_points": -1})
+	_strip.set_controls(PackedStringArray())
+	_dots.clear()
+	_dots.show_path(paths["cue"], paths["potted"])
 
 
 func _on_edit_mode_changed(on: bool) -> void:
@@ -1220,25 +1684,29 @@ func _on_edit_mode_changed(on: bool) -> void:
 ## while a stroke is to be played or is playing, and are the person's only while the stroke is:
 ## the opponent's stroke shows on them dimmed, taking no touch, as while any shot plays. While the
 ## opponent thinks or chooses there is no stroke of its to show, and the person's would be stale.
-## Watch a 147 shows only the spin ball and the power bar, its stroke's.
+## Watch a 147 and a filmed strike show none: the strip says the stroke. On the filmed shots'
+## screen they are the player's while the shot is.
 func _show_controls() -> void:
 	var editing := _mode == FREE_TABLE and _free.edit_mode
-	var watching := _mode == MATCH and _match.is_exhibition()
 	var shown := false
 	match _mode:
 		FREE_TABLE:
 			shown = not editing
+		FILM:
+			shown = _film_yours()
 		MATCH:
 			var blocked := _match.strike_blocked()
-			if watching or blocked == "opponent":
+			if _match.is_exhibition():
+				shown = false
+			elif blocked == "opponent":
 				shown = _playing or _lining_up
 			else:
 				shown = _playing or STROKE_ON.has(blocked)
 	# The opponent's power is shown on the power bar whatever the person strikes with.
-	var pull := watching or setup.strike_mode == ShotSetup.PULL or _pull.shown_power() >= 0.0
+	var pull := setup.strike_mode == ShotSetup.PULL or _pull.shown_power() >= 0.0
 	_spin.visible = shown
-	_elevation.visible = shown and not watching
-	_wheel.visible = shown and not watching and bool(Settings.get_value("fine_tune_wheel"))
+	_elevation.visible = shown
+	_wheel.visible = shown and bool(Settings.get_value("fine_tune_wheel"))
 	_stroke.visible = shown and not pull
 	_pull.visible = shown and pull
 	_palette.visible = editing
@@ -1464,25 +1932,10 @@ func _build_break_pill() -> void:
 	$Hud.add_child(_break_pill)
 
 
-func _build_practice() -> void:
-	_strip.name = "PracticeStrip"
-	$Hud.add_child(_strip)
-	# Under the bar, so its open menu covers the strip.
-	$Hud.move_child(_strip, _bar.get_index())
-	_strip.show_pressed.connect(show_practice)
-	_strip.again_pressed.connect(practice_again)
-	_strip.close_pressed.connect(end_practice)
-	_practices = Practice.load_all()
-	var titles: Array[String] = []
-	for shot in _practices:
-		titles.append(String(shot["title"]))
-	_bar.set_practices(titles)
-	_bar.practice_chosen.connect(start_practice)
-
-
 func _show_break() -> void:
 	var value := _cycle.shown_break
-	if value <= 0:
+	# On the filmed shots' screen the strip counts the break.
+	if value <= 0 or _mode == FILM:
 		_break_pill.visible = false
 		return
 	var text := BREAK_TEXT % value
@@ -1551,17 +2004,35 @@ func _layout() -> void:
 	if _break_pill.visible:
 		_place_break()
 	_overlay.clear_right = safe.end.x - (rects["cue"] as Rect2).position.x
+	# Along the top, left of the power cue: the filmed shots' strip with the view button at its
+	# right end, or in Watch a 147 the stroke's strip, then the scoreboard, then the view button.
+	var cue_left := (rects["cue"] as Rect2).position.x
+	var top_left := safe.position + Vector2(HudScript.EDGE, HudScript.EDGE)
+	var top_room := cue_left - HudScript.GAP - top_left.x
+	var board_area := safe
+	var watch_area := Rect2(safe.position, Vector2(cue_left - HudScript.GAP + WatchButton.EDGE_MARGIN - safe.position.x,
+			safe.size.y))
+	var top_row := Rect2()
+	if _mode == FILM:
+		_strip.place_in(Rect2(top_left, Vector2(top_room - WatchButton.SIZE.x - HudScript.GAP, 0.0)))
+		# One rectangle whatever the strip's buttons make its width, so the view is the same shot
+		# after shot.
+		top_row = Rect2(top_left, Vector2(top_room, _strip.size.y))
+		watch_area.position.y += (top_row.size.y - WatchButton.SIZE.y) / 2.0
+	elif _watching_147:
+		_strip.place_in(Rect2(top_left, Vector2(EXHIBITION_STRIP_WIDTH, 0.0)))
+		top_row = _strip.covered_rect()
+		var board_left := top_row.end.x + HudScript.GAP
+		board_area = Rect2(board_left, safe.position.y, maxf(cue_left - 2.0 * HudScript.GAP - WatchButton.SIZE.x
+				- board_left, 0.0), safe.size.y)
 	# A match's pieces: the scoreboard at the top centre, the referee's line under it, the choice
 	# strip and the cue placer along the bottom between the spin ball and the power cue.
-	_scoreboard.place_in(safe)
+	_scoreboard.place_in(board_area)
 	var under := _scoreboard.covered_rect().end.y + HudScript.LINE_GAP
-	_referee.place_in(Rect2(safe.position.x, under, safe.size.x, HudScript.LINE_HEIGHT))
+	_referee.place_in(Rect2(board_area.position.x, under, board_area.size.x, HudScript.LINE_HEIGHT))
 	_choices.place_in(rects["centre"])
 	_placer.place_in(rects["centre"])
-	# Top right, left of the power cue, level with the scoreboard.
-	var cue_left := (rects["cue"] as Rect2).position.x
-	_watch.place_in(Rect2(safe.position, Vector2(cue_left - HudScript.GAP + WatchButton.EDGE_MARGIN - safe.position.x,
-			safe.size.y)))
+	_watch.place_in(watch_area)
 	# What the full-table view keeps the pockets clear of: the controls that show while a shot
 	# plays. A match has its scoreboard where the free table has its bar, with the referee's line
 	# under it whether one shows or not, so the view is the same shot after shot. Home has its name.
@@ -1576,22 +2047,27 @@ func _layout() -> void:
 				controls.append(board)
 				# Whether it shows or not, so the view is the same shot after shot.
 				controls.append(Rect2(_watch.position, _watch.size))
+				if _watching_147:
+					controls.append(top_row)
+			elif key == "bar" and _mode == FILM:
+				controls.append(top_row)
 			elif key != "wheel" or with_wheel:
 				controls.append(rects[key])
 	var notice_y := safe.position.y + HudScript.EDGE
 	if _mode == MATCH:
 		notice_y = under + HudScript.LINE_HEIGHT + HudScript.GAP
-	if _strip.visible:
-		var bar: Rect2 = rects["bar"]
-		var left := bar.end.x + HudScript.GAP
-		_strip.place_in(Rect2(left, bar.position.y, (rects["cue"] as Rect2).position.x - HudScript.GAP - left, bar.size.y))
-		controls.append(Rect2(_strip.position, _strip.size))
-		notice_y = _strip.position.y + _strip.size.y + HudScript.GAP
+	elif _mode == FILM:
+		notice_y = top_row.end.y + HudScript.GAP
 	_rig.set_safe_area(safe)
 	_rig.keep_clear(controls)
-	# The aiming view of a match centres below the scoreboard and the referee's line, so the far end
-	# of the table is not under them.
-	_rig.set_aim_top(under + HudScript.LINE_HEIGHT if _mode == MATCH else 0.0)
+	# The aiming view of a match centres below the scoreboard and the referee's line, and the filmed
+	# shots' below their strip, so the far end of the table is not under them.
+	var aim_top := 0.0
+	if _mode == MATCH:
+		aim_top = under + HudScript.LINE_HEIGHT
+	elif _mode == FILM:
+		aim_top = top_row.end.y
+	_rig.set_aim_top(aim_top)
 	var notice_at := Vector2(safe.get_center().x - _notice.size.x / 2.0, notice_y).round()
 	if _notice.position != notice_at:
 		_notice.position = notice_at
@@ -1657,6 +2133,12 @@ func _mode_screen() -> String:
 			return TABLE
 		MATCH:
 			return MATCH
+		FILM:
+			return FILM
+	if _practice_menu.visible:
+		return PRACTICE
+	if _pro_list.visible:
+		return PRO_SHOTS
 	return HOME
 
 
@@ -1664,7 +2146,6 @@ func _mode_screen() -> String:
 func _apply_mode() -> void:
 	var free := _mode == FREE_TABLE
 	_bar.visible = free
-	_strip.visible = free and _practice >= 0
 	_show_scoreboard()
 	# Behind Home nothing is tappable.
 	_gestures.set_enabled(_mode != HOME)
@@ -1678,22 +2159,40 @@ func _apply_mode() -> void:
 ## Home (spec 11.1): the free table's balls from the full-table view, with nothing over them but
 ## the Home screen.
 func _go_home() -> void:
+	_practice_menu.close()
+	_pro_list.close()
+	# Before the table is laid out: the view is fitted between Home's name and its buttons.
+	_home.open()
+	_show_home_table()
+	_set_screen(HOME)
+
+
+## Home's view of the table, which the Practice menu stands over too: whatever was on the table is
+## left, and the free table's balls show from the full-table view.
+func _show_home_table() -> void:
 	_end_shot_now()
 	_abort_drag()
 	if _free.edit_mode:
 		_free.set_edit_mode(false)
 	_bar.close_menu()
 	_match_setup.close()
+	_close_film()
 	_mode = HOME
 	_close_match()
 	_reset_break()
 	_audio.stop_all()
 	_balls.sync(_free.balls)
-	_home.open()
-	_set_screen(HOME)
 	_apply_mode()
 	_rig.hold(true)
 	_rig.show_broadcast()
+
+
+## Off a match's table to where the match was started from: Home, or the Practice menu.
+func _go_back() -> void:
+	if _return_to == PRACTICE:
+		_open_practice()
+	else:
+		_go_home()
 
 
 ## The free table as it was left (spec 12.1); the camera comes down behind the cue ball.
@@ -1702,8 +2201,12 @@ func _enter_free_table() -> void:
 		return
 	if _mode == MATCH:
 		_leave_match()
+	elif _mode == FILM:
+		_show_home_table()
 	_close_match()
 	_home.close()
+	_practice_menu.close()
+	_pro_list.close()
 	_match_setup.close()
 	_mode = FREE_TABLE
 	_set_screen(TABLE)
@@ -1716,10 +2219,12 @@ func _enter_free_table() -> void:
 func _open_match_setup() -> void:
 	if _mode == MATCH:
 		_leave_match()
-	elif _mode == FREE_TABLE:
+	elif _mode != HOME:
 		_go_home()
 	_close_match()
 	_home.close()
+	_practice_menu.close()
+	_pro_list.close()
 	# Empty when the levels could not be configured: the row hides and the stand-in plays.
 	_match_setup.set_levels(_match.levels())
 	_match_setup.open()
@@ -1736,6 +2241,7 @@ func _start_match(config: Dictionary, autoplay: bool = false, fast: bool = false
 	var from := _mode
 	_end_shot_now()
 	_cancel_lineup()
+	_close_film()
 	_starting = true
 	# One still on is left here, so that autoplay is not handed its turn.
 	_match.abandon()
@@ -1758,28 +2264,36 @@ func _start_match(config: Dictionary, autoplay: bool = false, fast: bool = false
 	_fast = fast
 	# The match's first signals find its balls on the table.
 	_mode = MATCH
+	_watching_147 = config.has("exhibition")
 	var started := _match.start(config)
 	_starting = false
 	if not started:
 		# MatchController has logged why.
 		_mode = from
+		_watching_147 = false
 		if from == MATCH:
 			_go_home()
+		elif from == FILM:
+			_open_practice()
 		else:
 			_close_match()
 		_show_notice(NO_MATCH_NOTICE)
 		return false
+	_return_to = HOME
 	if _free.edit_mode:
 		_free.set_edit_mode(false)
 	_bar.close_menu()
 	_reset_break()
 	_home.close()
+	_practice_menu.close()
+	_pro_list.close()
 	_match_setup.close()
 	_pause.close()
 	_frame_summary.close()
 	_match_summary.close()
 	_exhibition_summary.close()
 	_hide_notice()
+	_hide_marks()
 	_finished = {}
 	_set_screen(MATCH)
 	_apply_mode()
@@ -1790,13 +2304,22 @@ func _start_match(config: Dictionary, autoplay: bool = false, fast: bool = false
 	return true
 
 
-## Leaves the match, finished or not (spec 11.2: nothing is kept), for Home.
+## Leaves the match, finished or not (spec 11.2: nothing is kept), for Home, or for the Practice
+## menu when it was started there.
 func _leave_match() -> void:
+	if _mode == FILM:
+		# A summary or the pause menu the harness showed over the filmed shots, which go on.
+		_pause.close()
+		_frame_summary.close()
+		_match_summary.close()
+		_exhibition_summary.close()
+		_set_screen(FILM)
+		return
 	_end_shot_now()
-	# With a match to leave, its &"ended" brings Home.
+	# With a match to leave, its &"ended" brings Home or the menu.
 	_match.abandon()
 	if _mode == MATCH:
-		_go_home()
+		_go_back()
 	else:
 		# A summary or the pause menu the harness showed, with no match behind it.
 		_close_match()
@@ -1809,6 +2332,8 @@ func _close_match() -> void:
 	_cancel_lineup()
 	_hold_match(false)
 	_hide_notice()
+	_hide_marks()
+	_watching_147 = false
 	_pause.close()
 	_frame_summary.close()
 	_match_summary.close()
@@ -1837,11 +2362,11 @@ func _close_match() -> void:
 
 
 ## Ends a shot that is playing, at once. The free table keeps its result; a match's is dropped
-## unjudged, for the match is being left.
+## unjudged, for the match is being left, and a filmed shot's unreported, for another is set up.
 func _end_shot_now() -> void:
 	if not _playing:
 		return
-	_unjudged = _mode == MATCH
+	_unjudged = _mode == MATCH or _mode == FILM
 	skip_shot()
 	_unjudged = false
 
@@ -1908,10 +2433,13 @@ func _sync_match_ui() -> void:
 
 
 ## The view button (spec 10.5): while the opponent is at the table in a match, deciding after a
-## foul included, and all through Watch a 147.
+## foul included, all through Watch a 147, and on the filmed shots' screen while a filmed strike
+## is watched.
 func _show_watch() -> void:
 	var deciding := _match.waiting() == "opponent" and not _match.autoplay
 	var shown := _mode == MATCH and _match.is_active() and (_match.is_exhibition() or _opponent_turn or deciding)
+	if _mode == FILM:
+		shown = ["watching", "paused", "show_me"].has(_film.mode())
 	if _watch.visible != shown:
 		_watch.visible = shown
 
@@ -1948,7 +2476,7 @@ func _on_match_table_changed(balls: Array[Dictionary], _cue_ball: int, reason: S
 	if reason == &"ended":
 		# An exhibition's summary stands over the table it was left on.
 		if _mode == MATCH and not _starting and not _exhibition_summary.visible:
-			_go_home()
+			_go_back()
 		return
 	if _mode != MATCH:
 		return
@@ -2017,8 +2545,9 @@ func _on_opponent_chose(kind: String) -> void:
 
 ## The opponent's stroke (spec 10.5): its cue ball placed and its colour declared as it says, its
 ## strike put on the controls so the cue shows on the line with the camera behind it and the
-## dimmed spin ball and power bar show it, then its cue stands, feathers and goes through
-## (OpponentShow) and it is struck exactly as given under the id its decision was logged with.
+## dimmed spin ball and power bar show it (in Watch a 147 the strip, with its path in dots), then
+## its cue stands, feathers and goes through (OpponentShow) and it is struck exactly as given
+## under the id its decision was logged with.
 func _on_opponent_ready(shot: Dictionary) -> void:
 	var strike: Variant = shot.get("strike")
 	var problem := ""
@@ -2064,6 +2593,8 @@ func _on_opponent_ready(shot: Dictionary) -> void:
 	_pull.show_power(PullControl.power_for_speed(float(strike["speed_m_s"]), max_speed))
 	if shot.has("think"):
 		_overlay.set_think(str(shot.get("level", "")), shot["think"])
+	if _match.is_exhibition():
+		_show_stroke(shot)
 	_sync_match_ui()
 	if _fast or _match.pace <= 0.0:
 		_play_opponent()
@@ -2330,10 +2861,11 @@ func _on_exhibition_ended(result: Dictionary) -> void:
 	_pause.close()
 	_hold_match(false)
 	_hide_notice()
+	_hide_marks()
 	_referee.clear()
 	_opponent_turn = false
 	_set_watch("cue", "turn")
-	_exhibition_summary.open(result)
+	_exhibition_summary.open(result, true)
 	_set_screen(EXHIBITION_SUMMARY)
 	_show_scoreboard()
 	_rig.hold(true)
@@ -2341,8 +2873,9 @@ func _on_exhibition_ended(result: Dictionary) -> void:
 	_sync_match_ui()
 
 
-## Home's Watch a 147, and the summary's Again: the 147 at one of the exhibition tables, another
-## than last time when there is more than one. False, the person told, when it can't start.
+## The Practice menu's Watch a 147, and the summary's Again: the 147 at one of the exhibition
+## tables, another than last time when there is more than one. Leaving it returns to the menu.
+## False, the person told, when it can't start.
 func _watch_147() -> bool:
 	var tables := 0
 	if _match.ensure_engine():
@@ -2365,7 +2898,10 @@ func _start_exhibition(table: int, fast: bool = false, match_seed: int = -1) -> 
 	var config := {"exhibition": table, "level": EXHIBITION_LEVEL}
 	if match_seed >= 0:
 		config["seed"] = match_seed
-	return _start_match(config, false, fast)
+	if not _start_match(config, false, fast):
+		return false
+	_return_to = PRACTICE
+	return true
 
 
 ## The scoreboard shows in a match but not under a summary, where its last state would be stale.
@@ -2489,9 +3025,10 @@ func _warn_out_of_range(strike: Dictionary, command: String = "play_shot") -> vo
 
 
 ## True while a shot is playing, a ball is still dropping into a pocket, or the shot cycle's camera
-## has yet to hold the full-table view (spec 8.5).
+## has yet to hold the full-table view (spec 8.5); on the filmed shots' screen also while a filmed
+## strike's cue is on the line or the next watched shot is about to come.
 func harness_busy() -> bool:
-	return _playing
+	return _playing or (_mode == FILM and (_lining_up or float(_film.state()["wait_s"]) > 0.0))
 
 
 ## True while the camera is on its way somewhere: down from Home, back from a shot.
@@ -2511,9 +3048,11 @@ func harness_refusal() -> String:
 func harness_open_screen(screen: String) -> bool:
 	match screen:
 		HOME:
+			# Home itself, also from a match the Practice menu started.
+			_return_to = HOME
 			if _mode == MATCH:
 				_leave_match()
-			else:
+			if _screen != HOME:
 				_go_home()
 		MATCH_SETUP:
 			_open_match_setup()
@@ -2540,7 +3079,7 @@ func harness_demo_screen(screen: String, match_state: Dictionary) -> bool:
 		MATCH_SUMMARY:
 			_match_summary.show_summary(match_state, PERSON)
 		EXHIBITION_SUMMARY:
-			_exhibition_summary.open({"break_points": 147, "maximum": true, "why": "maximum"})
+			_exhibition_summary.open({"break_points": 147, "maximum": true, "why": "maximum"}, true)
 		_:
 			_harness_refused("demo screen", "no demo of \"%s\"; known: pause, frame_summary, match_summary, exhibition_summary"
 					% screen)
@@ -2589,7 +3128,7 @@ func harness_match_state() -> Dictionary:
 ## What the match waits for as the screen shows it: the last frame's summary stands before the
 ## match's, which MatchController already waits on; an exhibition's summary once it has ended.
 func _shown_waiting() -> String:
-	if _exhibition_summary.visible:
+	if _exhibition_summary.visible and not _exhibition_summary.is_real_break():
 		return EXHIBITION_SUMMARY
 	if _frame_summary.visible:
 		return FRAME_SUMMARY
@@ -2689,8 +3228,9 @@ func harness_match_pause(on: bool) -> Dictionary:
 			"can_claim": _pause.button("claim_frame").visible}
 
 
-## From a frame summary on to the next frame (or the match's summary), from a match's or an
-## exhibition's summary Home. {"screen"}, or {"error"} when none shows.
+## From a frame summary on to the next frame (or the match's summary), from a match's summary
+## Home, from an exhibition's or a break's where it was started (the Practice menu). {"screen"}, or
+## {"error"} when none shows.
 func harness_match_continue() -> Dictionary:
 	if _frame_summary.visible:
 		if not _on_continue():
@@ -2698,14 +3238,108 @@ func harness_match_continue() -> Dictionary:
 	elif _match_summary.visible:
 		_on_summary_home()
 	elif _exhibition_summary.visible:
-		_leave_match()
+		_on_summary_back()
 	else:
 		return {"error": "no summary is showing (screen \"%s\")" % _screen}
 	return {"screen": _screen}
 
 
-## The game's own part of the state dump: screen, mode, balls, shot setup, settings, last shot, and
-## the match (MatchController.harness_state()).
+## Opens the Practice menu as Home's button does; a match on the table is left for it. {"screen",
+## "rows": PracticeMenu.texts()}.
+func harness_open_practice() -> Dictionary:
+	if _mode == MATCH:
+		_return_to = PRACTICE
+		_leave_match()
+	if _screen != PRACTICE:
+		_open_practice()
+	return {"screen": _screen, "rows": _practice_menu.texts()}
+
+
+## Chooses a row of the Practice menu as a tap does, opening the menu first when it is not up:
+## "pro_shots" (with `shot` 0 or more, that pro shot from its list too), "break", "watch_147" or
+## "solo". {"screen", "film": harness_film_state()}, or {"error"} for a row that can't be chosen
+## or did not open.
+func harness_practice_row(row: String, shot: int = -1) -> Dictionary:
+	if not PracticeMenu.ROWS.has(row):
+		return {"error": "no row \"%s\"; rows are %s" % [row, ", ".join(PracticeMenu.ROWS)]}
+	harness_open_practice()
+	if not _practice_menu.is_row_enabled(row):
+		return {"error": "the row \"%s\" can't be chosen: %s" % [row, _practice_menu.texts()[row]["line"]]}
+	_practice_menu.control(row).pressed.emit()
+	var wanted := {"pro_shots": PRO_SHOTS, "break": FILM, "watch_147": MATCH}
+	if wanted.has(row) and _screen != wanted[row]:
+		return {"error": "the row \"%s\" did not open (screen \"%s\"); film.error or app.error in the log says why"
+				% [row, _screen]}
+	if row == "pro_shots" and shot >= 0:
+		var button := _pro_list.control("shot_%d" % shot)
+		if button == null:
+			return {"error": "no pro shot %d; there are %d" % [shot, _pro_list.titles().size()]}
+		button.pressed.emit()
+		if _screen != FILM:
+			return {"error": "pro shot %d did not open (screen \"%s\"); film.error in the log says why" % [shot, _screen]}
+	return {"screen": _screen, "film": harness_film_state()}
+
+
+## The filmed shots screen: FilmedShots.state(), and what shows: "strip" (ShotStrip.shown(), {}
+## while hidden), "dots" and "potted_dots" (how many of each), "ring" ([x, y] or null), "view"
+## (whether the view button shows), "controls_shown" (the player's spin ball and power bar),
+## "cued" (a cue is on the table), "playing", and "summary" (a break's summary's words, [] while
+## none).
+func harness_film_state() -> Dictionary:
+	var state := _film.state()
+	var strip := {}
+	if _strip.visible:
+		strip = _strip.shown()
+		var tip: Vector2 = strip["tip"]
+		strip["tip"] = [tip.x, tip.y]
+	var marks := _dots.shown()
+	var ring: Variant = marks["ring"]
+	state["strip"] = strip
+	state["dots"] = (marks["dots"] as PackedVector2Array).size()
+	state["potted_dots"] = (marks["potted"] as PackedVector2Array).size()
+	state["ring"] = [(ring as Vector2).x, (ring as Vector2).y] if ring is Vector2 else null
+	state["view"] = _watch.visible
+	state["controls_shown"] = _spin.visible
+	state["cued"] = _cue.visible
+	state["playing"] = _playing
+	state["summary"] = _exhibition_summary.texts() if _screen == BREAK_SUMMARY else PackedStringArray()
+	return state
+
+
+## Presses a control of the strip ("back", "pause", "resume", "forward", "your_shot", "watch",
+## "again", "show_me", "next", "close"), or under a break's summary its "again" or "back", as a tap
+## does. harness_film_state() after it, or {"error"} for one not on offer.
+func harness_film_press(control: String) -> Dictionary:
+	if _screen == BREAK_SUMMARY:
+		var button := _exhibition_summary.control(control) as Button
+		if button == null or not button.visible:
+			return {"error": "the break's summary has no \"%s\"; it has again and back" % control}
+		button.pressed.emit()
+	elif _mode != FILM or not _strip.visible:
+		return {"error": "the filmed shots are not on screen (screen \"%s\")" % _screen}
+	elif not _strip.shown_controls().has(control):
+		return {"error": "\"%s\" is not on the strip now; it has %s" % [control, ", ".join(_strip.shown_controls())]}
+	else:
+		_strip.button(control).pressed.emit()
+	return harness_film_state()
+
+
+## The player's shot on the filmed shots' screen, exactly as given. {"shot_id"}, or {"error"} when
+## the shot is not his to play.
+func harness_film_shot(strike: Dictionary) -> Dictionary:
+	if not _film_yours() or not _setting_up():
+		return {"error": "no shot is the player's to play (screen \"%s\", filmed shots %s %s%s)" % [_screen,
+				_film.mode(), _film.state()["phase"], ", a shot is playing" if _playing else ""]}
+	_warn_out_of_range(strike, "film_shot")
+	_set_up(strike)
+	var shot_id := _strike(HARNESS_STRIKE)
+	if shot_id.is_empty():
+		return {"error": "the shot was refused; shot.rejected says if the physics refused it"}
+	return {"shot_id": shot_id}
+
+
+## The game's own part of the state dump: screen, mode, balls, shot setup, settings, last shot,
+## the filmed shots (FilmedShots.state()) and the match (MatchController.harness_state()).
 func harness_state() -> Dictionary:
 	var shot := setup.snapshot()
 	shot["elevation_min_rad"] = setup.elevation_min_rad
@@ -2722,7 +3356,7 @@ func harness_state() -> Dictionary:
 		"last_shot": _last_shot.duplicate(true),
 		"camera": {"pitch_deg": _rig.pitch_deg(), "zoom_scale": _rig.zoom_scale(), "view": _rig.view_name()},
 		"break": int(_match.frame().get("break_points", 0)) if _mode == MATCH else _cycle.shown_break,
-		"practice": String(_practices[_practice]["position"]) if _practice >= 0 else "",
+		"film": _film.state(),
 		"match": harness_match_state(),
 	}
 

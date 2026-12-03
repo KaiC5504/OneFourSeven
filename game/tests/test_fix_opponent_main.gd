@@ -52,7 +52,8 @@ func test_watching_a_147_the_scoreboard_follows_its_break_and_a_match_clears_it(
 	var main: MainScript = await _spawn(_frame(1, {"break_points": 0}))
 	var board: Scoreboard = main.get_node("Hud/Scoreboard")
 	_engine.opponent_shots.append(_level_shot(THEIRS, "maximum"))
-	(main.get_node("Hud/HomeScreen") as HomeScreen).button("watch").pressed.emit()
+	(main.get_node("Hud/HomeScreen") as HomeScreen).button("practice").pressed.emit()
+	(main.get_node("Hud/PracticeMenu") as PracticeMenu).control("watch_147").pressed.emit()
 	var m: MatchController = main.get_node("Match")
 	m.pace = 0.0
 	check(board.is_exhibition(), "the scoreboard is the exhibition's")
@@ -75,11 +76,10 @@ func test_watching_a_147_the_scoreboard_follows_its_break_and_a_match_clears_it(
 	await _finish(main)
 
 
-func test_an_exhibitions_spin_and_power_show_as_it_lines_up_and_plays_and_nothing_else() -> void:
+func test_an_exhibitions_spin_and_power_show_on_the_strip_and_no_control_shows() -> void:
 	var main: MainScript = await _spawn(_frame(1))
 	var hud := main.get_node("Hud")
-	var spin: SpinWidget = hud.get_node("SpinWidget")
-	var pull: PullControl = hud.get_node("PullCue")
+	var strip: ShotStrip = hud.get_node("ShotStrip")
 	_engine.opponent_shots.append(_level_shot(THEIRS, "maximum"))
 	_engine.think_polls = 4
 	main.harness_start_exhibition(0, false)
@@ -87,18 +87,17 @@ func test_an_exhibitions_spin_and_power_show_as_it_lines_up_and_plays_and_nothin
 	m.pace = 0.3
 	_check_shown(main, [], "while the 147 thinks")
 	await _until(func() -> bool: return main._lining_up, "the 147's cue on its line")
-	_check_shown(main, ["SpinWidget", "PullCue"], "as it lines up")
-	check_eq(Vector2(spin.get("_tip")), Vector2(0.2, -0.3), "the spin ball shows its tip")
-	check_near(pull.shown_power(), PullControl.power_for_speed(2.5, Physics.param("max_cue_speed_m_s", 10.0)), 1e-9,
-			"the power bar its power")
-	for control: Control in [spin, pull]:
-		check(control.mouse_filter == Control.MOUSE_FILTER_IGNORE and control.modulate.a < 1.0,
-				"%s dimmed, taking no touch" % control.name)
+	_check_shown(main, [], "as it lines up")
+	check(strip.visible and strip.shown()["tip_dot"] == true, "the strip shows the stroke")
+	check((strip.shown()["tip"] as Vector2).is_equal_approx(Vector2(0.2, -0.3) / Physics.param("miscue_limit", 0.55)),
+			"its tip: %s" % [strip.shown()["tip"]])
+	check_near(strip.shown()["pace"], PullControl.power_for_speed(2.5, Physics.param("max_cue_speed_m_s", 10.0)), 1e-9,
+			"and its power")
 	check(not (hud.get_node("CuePlacer") as CuePlacer).is_placing(), "no placer")
 	check(not (main.get_node("AimControl") as AimControl).enabled, "no aiming")
 	check_eq(m.nominations(), [] as Array[String], "nothing to nominate")
 	await _until(main.is_playing, "its strike")
-	_check_shown(main, ["SpinWidget", "PullCue"], "as it plays")
+	_check_shown(main, [], "as it plays")
 	_engine.judgements.append(_judged(_frame(1, {"break_points": 1})))
 	_engine.opponent_shots.append(_level_shot(THEIRS, "maximum"))
 	main.skip_shot()

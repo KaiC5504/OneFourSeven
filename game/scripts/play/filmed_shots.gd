@@ -165,6 +165,11 @@ func advance(delta: float) -> void:
 		_next()
 
 
+## closed, watching, paused, yours or show_me.
+func mode() -> String:
+	return _mode
+
+
 func state() -> Dictionary:
 	var in_hand := _mode != "closed" and _i >= 0 and _i < _shots.size()
 	return {"open": _mode != "closed", "set": _name, "mode": _mode, "why": _closed_why,

@@ -587,6 +587,14 @@ func is_held() -> bool:
 	return _held
 
 
+## Behind the cue ball of the last follow() at once, a shot's hold released with no swoop and any
+## move under way dropped: a new position has been put on the table.
+func cut_to_cue() -> void:
+	_held = false
+	_stop_ease()
+	_show(_target_cue, _target_aim, _target_elevation)
+
+
 ## Cuts, with no blend, to `pose` (pocket_pose) while a shot holds the camera.
 func show_pocket(pose: Transform3D) -> void:
 	if not _held:

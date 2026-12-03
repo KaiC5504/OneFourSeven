@@ -57,16 +57,17 @@ func test_home_buttons_emit_their_signals() -> void:
 	var home := HomeScreen.new()
 	var got: Array = []
 	home.play_pressed.connect(func() -> void: got.append("play"))
+	home.practice_pressed.connect(func() -> void: got.append("practice"))
 	home.free_table_pressed.connect(func() -> void: got.append("free_table"))
-	home.watch_pressed.connect(func() -> void: got.append("watch"))
 	home.settings_pressed.connect(func() -> void: got.append("settings"))
-	for id: String in ["play", "free_table", "watch", "settings"]:
+	for id: String in ["play", "practice", "free_table", "settings"]:
 		home.button(id).pressed.emit()
-	check_eq(got, ["play", "free_table", "watch", "settings"], "signals")
-	check_eq([home.button("play").text, home.button("free_table").text, home.button("watch").text,
-			home.button("settings").text], ["Play", "Free table", "Watch a 147", "Settings"], "the buttons' words")
-	check_eq((home.button("watch").get_theme_stylebox("normal") as StyleBoxFlat).bg_color, HomeScreen.BUTTON_FILL,
-			"Watch a 147 is not the primary button")
+	check_eq(got, ["play", "practice", "free_table", "settings"], "signals")
+	check_eq([home.button("play").text, home.button("practice").text, home.button("free_table").text,
+			home.button("settings").text], ["Play", "Practice", "Free table", "Settings"], "the buttons' words")
+	check_eq((home.button("practice").get_theme_stylebox("normal") as StyleBoxFlat).bg_color, HomeScreen.BUTTON_FILL,
+			"Practice is not the primary button")
+	check(home.button("watch") == null, "Watch a 147 has left Home for the Practice menu")
 	check(_says(home, "One Four Seven"), "the game's name")
 	check(home.button("stats") == null, "no Stats button before M5")
 	home.open()
@@ -234,7 +235,7 @@ func test_home_has_four_buttons_along_the_bottom() -> void:
 		await tree.process_frame
 		var row := (home.get_node("Buttons") as Control).get_global_rect()
 		check(safe.encloses(row), "%s: the row is inside: %s" % [safe, row])
-		var ids: Array[String] = ["play", "free_table", "watch", "settings"]
+		var ids: Array[String] = ["play", "practice", "free_table", "settings"]
 		for id in ids:
 			var rect := home.button(id).get_global_rect()
 			check(row.encloses(rect) and safe.encloses(rect), "%s: %s is inside the row: %s" % [safe, id, rect])

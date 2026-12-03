@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/view/stage.gd" id="3_stage"]
@@ -36,6 +36,11 @@
 [ext_resource type="Script" path="res://scripts/match/opponent_show.gd" id="35_show"]
 [ext_resource type="Script" path="res://scripts/match/hud/watch_button.gd" id="36_watch"]
 [ext_resource type="Script" path="res://scripts/ui/screens/exhibition_summary.gd" id="37_exhibition"]
+[ext_resource type="Script" path="res://scripts/view/path_dots.gd" id="38_dots"]
+[ext_resource type="Script" path="res://scripts/play/filmed_shots.gd" id="39_film"]
+[ext_resource type="Script" path="res://scripts/ui/shot_strip.gd" id="40_strip"]
+[ext_resource type="Script" path="res://scripts/ui/screens/practice_menu.gd" id="41_practice"]
+[ext_resource type="Script" path="res://scripts/ui/screens/pro_shots_list.gd" id="42_pro"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -58,6 +63,9 @@ script = ExtResource("6_cue")
 
 [node name="Guides" type="Node3D" parent="."]
 script = ExtResource("7_guides")
+
+[node name="PathDots" type="Node3D" parent="."]
+script = ExtResource("38_dots")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("8_rig")
@@ -91,6 +99,9 @@ script = ExtResource("25_nomination")
 
 [node name="OpponentShow" type="Node" parent="."]
 script = ExtResource("35_show")
+
+[node name="FilmedShots" type="Node" parent="."]
+script = ExtResource("39_film")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
@@ -139,8 +150,18 @@ script = ExtResource("29_placer")
 visible = false
 script = ExtResource("36_watch")
 
+[node name="ShotStrip" type="PanelContainer" parent="Hud"]
+visible = false
+script = ExtResource("40_strip")
+
 [node name="HomeScreen" type="Control" parent="Hud"]
 script = ExtResource("30_home")
+
+[node name="PracticeMenu" type="Control" parent="Hud"]
+script = ExtResource("41_practice")
+
+[node name="ProShotsList" type="Control" parent="Hud"]
+script = ExtResource("42_pro")
 
 [node name="MatchSetupScreen" type="Control" parent="Hud"]
 script = ExtResource("31_setup")

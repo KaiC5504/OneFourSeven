@@ -6,7 +6,8 @@ extends Control
 
 signal again_pressed
 signal home_pressed
-## A real break's summary has Back where the computer's has Home.
+## A real break's summary has Back where the computer's has Home; so has the computer's when it
+## was opened to go back (Watch a 147 from the Practice menu).
 signal back_pressed
 
 const Kit := preload("res://scripts/ui/screens/screen_kit.gd")
@@ -23,6 +24,7 @@ var _maximum: Label
 var _maker: Label
 var _leave: Button
 var _real_break := false
+var _goes_back := false
 var _controls := {}
 var _card: PanelContainer
 
@@ -38,7 +40,8 @@ func _ready() -> void:
 
 
 ## result: {break_points: int, maximum: bool, why: "maximum" | "missed" | "fouled" | "left"}.
-func open(result: Dictionary) -> void:
+## goes_back: its second button is Back (back_pressed) rather than Home.
+func open(result: Dictionary, goes_back: bool = false) -> void:
 	var missing: Array[String] = []
 	var points := Kit.number(result, "result", ["break_points"], missing)
 	var maximum: bool = result.get("maximum") == true
@@ -47,7 +50,7 @@ func open(result: Dictionary) -> void:
 	Kit.report_missing("ExhibitionSummary", missing)
 	_headline.text = Kit.number_text(points) if maximum else "Break %s" % Kit.number_text(points)
 	_maximum.visible = maximum
-	_set_real_break(false)
+	_set_form(false, goes_back)
 	visible = true
 	_auto_place()
 
@@ -76,7 +79,7 @@ func open_break(info: Dictionary) -> void:
 	_headline.text = Kit.number_text(points)
 	_maximum.visible = false
 	_maker.text = SEPARATOR.join(parts)
-	_set_real_break(true)
+	_set_form(true, true)
 	visible = true
 	_auto_place()
 
@@ -85,7 +88,7 @@ func close() -> void:
 	visible = false
 
 
-## "again", and "home" for the computer's break or "back" for a real one.
+## "again", and "home" or, for a real break or one opened to go back, "back".
 func control(id: String) -> Control:
 	return _controls.get(id)
 
@@ -142,17 +145,18 @@ func _build() -> void:
 	footer.add_child(again)
 
 
-func _set_real_break(real: bool) -> void:
+func _set_form(real: bool, goes_back: bool) -> void:
 	_real_break = real
+	_goes_back = goes_back
 	_maker.visible = real and not _maker.text.is_empty()
-	_leave.text = "Back" if real else "Home"
+	_leave.text = "Back" if goes_back else "Home"
 	_controls.erase("home")
 	_controls.erase("back")
-	_controls["back" if real else "home"] = _leave
+	_controls["back" if goes_back else "home"] = _leave
 
 
 func _on_leave() -> void:
-	if _real_break:
+	if _goes_back:
 		back_pressed.emit()
 	else:
 		home_pressed.emit()
