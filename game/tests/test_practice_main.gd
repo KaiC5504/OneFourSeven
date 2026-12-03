@@ -6,6 +6,7 @@ extends TestCase
 
 const MainScript := preload("res://scripts/main.gd")
 const HarnessScript := preload("res://scripts/autoload/harness.gd")
+const HudScript := preload("res://scripts/hud.gd")
 const SAMPLE := "res://tests/data/film_break_sample.json"
 const TEMP_DIR := "user://test_practice_main"
 const TRUMP := "film_trump_screw_left"
@@ -168,6 +169,9 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	check(state["ring"] != null and Vector2(state["ring"][0], state["ring"][1]).distance_to(stop) < 1e-4,
 			"a ring where the film's white stopped: %s" % [state["ring"]])
 	check(state["controls_shown"] and state["cued"] and not state["view"], "his controls and his cue, no view button")
+	var cue_left := (hud.get_node("PullCue") as Control).position.x
+	check_eq(strip.covered_rect().end.x, cue_left - HudScript.GAP,
+			"the strip takes the view button's room up to the power cue")
 	_check_shown(main, ["SpinWidget", "ElevationControl", "StrokeCue"], "his shot")
 	check(aim.enabled and (hud.get_node("SpinWidget") as Control).mouse_filter == Control.MOUSE_FILTER_STOP, "live")
 	check((main.get_node("Guides/AimLine") as Node3D).visible, "with his guides")
@@ -264,6 +268,8 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	check(state["ring"] != null, "the ring stays")
 	_check_shown(main, [], "while the filmed strike plays")
 	check(state["view"] and not aim.enabled, "the view button, no aiming")
+	var view := hud.get_node("WatchButton") as Control
+	check_eq(strip.covered_rect().end.x, view.position.x - HudScript.GAP, "the strip ends short of the view button")
 	inputs = _logged("shot.input")
 	check(inputs.size() == 1 and inputs[0]["strike_mode"] == "demo" and inputs[0]["mode"] == "film", "logged as a demo: %s" % [inputs])
 	var simulated := _logged("shot.simulated")

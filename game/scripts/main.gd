@@ -2128,8 +2128,9 @@ func _layout() -> void:
 	if _break_pill.visible:
 		_place_break()
 	_overlay.clear_right = safe.end.x - (rects["cue"] as Rect2).position.x
-	# Along the top, left of the power cue: the filmed shots' strip with the view button at its
-	# right end, or in Watch a 147 the stroke's strip, then the scoreboard, then the view button.
+	# Along the top, left of the power cue: the filmed shots' strip with the view button, when it
+	# shows, at its right end, or in Watch a 147 the stroke's strip, then the scoreboard, then the
+	# view button.
 	var cue_left := (rects["cue"] as Rect2).position.x
 	var top_left := safe.position + Vector2(HudScript.EDGE, HudScript.EDGE)
 	var top_room := cue_left - HudScript.GAP - top_left.x
@@ -2138,7 +2139,7 @@ func _layout() -> void:
 			safe.size.y))
 	var top_row := Rect2()
 	if _mode == FILM:
-		_strip.place_in(Rect2(top_left, Vector2(top_room - WatchButton.SIZE.x - HudScript.GAP, 0.0)))
+		_strip.place_in(HudScript.film_strip_area(safe, rects["cue"], _watch.visible))
 		# One rectangle whatever the strip's buttons make its width, so the view is the same shot
 		# after shot.
 		top_row = Rect2(top_left, Vector2(top_room, _strip.size.y))
@@ -2578,7 +2579,7 @@ func _show_watch() -> void:
 	var deciding := _match.waiting() == "opponent" and not _match.autoplay
 	var shown := _mode == MATCH and _match.is_active() and (_match.is_exhibition() or _opponent_turn or deciding)
 	if _mode == FILM:
-		shown = ["watching", "paused", "show_me"].has(_film.mode())
+		shown = _film.view_shown()
 	if _watch.visible != shown:
 		_watch.visible = shown
 

@@ -7,8 +7,9 @@ extends Control
 ## some. Without --out it shows the first state asked for, scaled to the window, and stays.
 ## States: watching (the break playing, its path dotted), paused (the same from the full-table view),
 ## your_shot (before an attempt: the hint, the ring, the shot controls), result (after one: the
-## result line, the white off the ring, the most controls the strip is given), show_me (the filmed
-## strike shown again, dots and ring) and pro (a pro shot: no break count).
+## result line, the white off the ring), show_me (the filmed strike shown again, dots and ring) and
+## pro (a pro shot: no break count). Each has the controls FilmedShots gives a shot in the middle of
+## a set, and the view button where the game shows it, placed as main places them.
 ## Both shots are filmed practice shots predicted on this table; the break's numbers are examples.
 
 const HudScript := preload("res://scripts/hud.gd")
@@ -36,6 +37,7 @@ var _balls := BallsView.new()
 var _rig := CameraRig.new()
 var _dots := PathDots.new()
 var _strip := ShotStrip.new()
+var _watch := WatchButton.new()
 var _spin := SpinWidget.new()
 var _elevation := ElevationControl.new()
 var _pull := PullControl.new()
@@ -117,6 +119,7 @@ func _build_scene() -> void:
 		_phone.add_child(control)
 		control.call("bind", _setup)
 	_phone.add_child(_strip)
+	_phone.add_child(_watch)
 	_stage.capture_reflections()
 
 
@@ -170,7 +173,7 @@ func _show(state: String) -> bool:
 			var potted := String(attempt["ball"]) == String(shot["ball"])
 			var off_cm := roundi((attempt["stop"] as Vector2).distance_to(shot["stop"]) * 100.0)
 			info["result"] = "Potted · %d cm from his white" % off_cm if potted else "Missed"
-			controls = PackedStringArray(["back", "forward", "again", "show_me", "next", "watch", "close"])
+			controls = PackedStringArray(["again", "show_me", "next", "watch", "close"])
 			full_table = true
 		"show_me":
 			controls = PackedStringArray(["again", "next", "watch", "close"])
@@ -193,6 +196,7 @@ func _show(state: String) -> bool:
 	var playing := state in ["your_shot", "result", "pro"]
 	for control: Control in [_spin, _elevation, _pull]:
 		control.visible = playing
+	_watch.visible = not playing
 	_place()
 	var cue: Dictionary = shot["balls"][int(shot["cue_ball"])]
 	_rig.follow(Vector2(float(cue["x"]), float(cue["y"])), float(strike["aim_rad"]))
@@ -212,13 +216,17 @@ func _place() -> void:
 		var rect: Rect2 = rects[pair[1]]
 		(pair[0] as Control).position = rect.position
 		(pair[0] as Control).size = rect.size
-	var left := safe.position.x + HudScript.EDGE
-	_strip.place_in(Rect2(left, safe.position.y + HudScript.EDGE, (rects["cue"] as Rect2).position.x - HudScript.GAP - left,
-			0.0))
-	var strip := _strip.covered_rect()
+	# As main._layout places them in the filmed shots.
+	var cue_left := (rects["cue"] as Rect2).position.x
+	_strip.place_in(HudScript.film_strip_area(safe, rects["cue"], _watch.visible))
+	var top_row := Rect2(_strip.position, Vector2(cue_left - HudScript.GAP - _strip.position.x, _strip.size.y))
+	var watch_area := Rect2(safe.position, Vector2(cue_left - HudScript.GAP + WatchButton.EDGE_MARGIN - safe.position.x,
+			safe.size.y))
+	watch_area.position.y += (top_row.size.y - WatchButton.SIZE.y) / 2.0
+	_watch.place_in(watch_area)
 	_rig.set_safe_area(safe)
-	_rig.keep_clear([strip, rects["spin"], rects["elevation"], rects["cue"]])
-	_rig.set_aim_top(strip.end.y)
+	_rig.keep_clear([top_row, rects["spin"], rects["elevation"], rects["cue"]])
+	_rig.set_aim_top(top_row.end.y)
 
 
 ## The shot with its filmed strike predicted: path (the cue ball's), potted (the potted ball's),

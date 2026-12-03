@@ -170,6 +170,11 @@ func mode() -> String:
 	return _mode
 
 
+## Whether the view button shows: while a filmed strike is watched (design 6.1).
+func view_shown() -> bool:
+	return _mode in ["watching", "paused", "show_me"]
+
+
 func state() -> Dictionary:
 	var in_hand := _mode != "closed" and _i >= 0 and _i < _shots.size()
 	return {"open": _mode != "closed", "set": _name, "mode": _mode, "why": _closed_why,
