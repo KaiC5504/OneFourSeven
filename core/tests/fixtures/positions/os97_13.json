@@ -1,6 +1,6 @@
 {
   "name": "os97_13",
-  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 13 of the break: the red into the top right corner. Seen at its start and finish and in part between: the fit holds what was seen. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_13.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The strike is inside a cutaway, so no time is given. A cushion with `how` in place of a time is seen from the cutaway's camera at the black end, about 0.4 s after the strike (109.76 to 109.88 s), not measured. The shot file's notes say the cue ball meets no cushion in the cutaway. Its frames show the ball run on to the top cushion, its lower half hidden by the cushion at 109.84 s, and come away again; and the red drops only when cut towards that cushion, so no strike takes the cue ball to where it is next seen without it.",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 13 of the break: the red into the top right corner. Seen at its start and finish and in part between: the fit holds what was seen. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_13.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The strike is inside a cutaway, so the only time given is one measured by hand. The top cushion is measured by hand: its `how` says from what and how well.",
   "cue_ball": 0,
   "start": {
     "balls": [
@@ -135,17 +135,22 @@
     ]
   },
   "strike": {
-    "aim_rad": -1.2770649772348583,
+    "aim_rad": -1.27707249343222,
     "tip_x": -0.0605,
     "tip_y": 0.0715,
     "elevation_rad": 0.0,
-    "speed_m_s": 2.601
+    "speed_m_s": 2.605
   },
   "measured": {
     "cushions": [
       {
         "cushion": "top",
-        "how": "seen from the cutaway's camera at the black end, about 0.4 s after the strike (109.76 to 109.88 s), not measured"
+        "r": [
+          1.758,
+          -0.21
+        ],
+        "t_s": 0.19,
+        "how": "measured by hand off the frames of the cutaway's camera at the black end: the place (y between -0.205 and -0.216) to about 1.5 cm along the cushion, the time (109.78 s, 0.34 s after the strike and about 0.19 s after the red) to one frame"
       }
     ],
     "stop": {
