@@ -362,3 +362,20 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   summary offers Again and Back), as design 8's End says. The referee judges each decision
   from its own frame and only counts the rewinds; that a rewind restores the right frame is
   held by the Godot tests and `match --solo`'s own checks.
+- Rules fixes merged (c62a731): `solo` off `rules.configured`, `match --solo` ends `black`, the
+  tests for a rewind mid-stroke, restart and quit mid-stroke, the touching ball alone. Known and
+  left: after `restart()` with a stroke in flight a late `shot_finished` would be judged against
+  the new frame; `main.gd` ends the shot first.
+- Check round, the 36 replays beside the broadcast: every shot pots in the film's pocket,
+  nothing else drops, the film's white lies within 3.3 cm of our path except in 14 (5.2 cm) and
+  24. Same shot to a viewer in 29; small differences in 11, 20, 25, 26 (a black off both jaws,
+  pots 0.2 to 0.5 s early or late); a viewer would notice 1, 14 and 24, each for the other
+  balls: shot 1's black runs 36 cm where the film's runs 65 (it jumps 29 cm when shot 2 is set
+  up), shot 14's pack opens differently (eight balls jump at shot 15, up to 41 cm; the white
+  spins on the spot 2.2 s after the last red stops), shot 24's split red runs 23 cm for the
+  film's 41 to 47. The fit never scored where the other balls finish. Strip, dotted path and
+  flow: no fault; the break reads 0, 1, 8 ... 147. Hints: all true; fourteen rewritten to say
+  where our white goes (3e7f9a0). Untouched a shot takes about 6.7 s, the break about 4
+  minutes; 26 shots cut to the pocket camera, 10 keep the full table. Unproven: every shot
+  logged dropped frames (median 86 fps) with the PC at 65% from other agents; the phone's
+  session log will say.
