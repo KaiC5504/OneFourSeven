@@ -758,7 +758,7 @@
  "events": [
   {
    "kind": "ball",
-   "t": 0.08,
+   "t": 0.115,
    "r": [
     1.1733,
     0.0936
@@ -779,7 +779,7 @@
    ],
    "heading_in_deg": 24.5,
    "heading_out_deg": 55.4,
-   "speed_in": 0.21,
+   "speed_in": 0.38,
    "speed_out": 0.21
   },
   {
@@ -803,12 +803,7 @@
   }
  ],
  "cue_speed_before": null,
- "after_contact": {
-  "speed": 0.21,
-  "heading_deg": 20.6,
-  "over_s": 0.08,
-  "note": "from the place of contact to the last point within 0.12 s of it"
- },
+ "after_contact": null,
  "moved": [],
  "measuring_error_m": 0.01,
  "calibration": {

@@ -1534,11 +1534,11 @@ def first_contact(t, xy, start, balls):
                     hit = (i, s, across)
         if hit is None:
             continue
-        # a point counts while the whole of its frame's travel is short of the ball: the frame
-        # the two meet in shows the cue ball part of the way round the corner
+        # a point counts while the whole of its exposure (half a frame's travel) is short of the
+        # ball: the frame the two meet in shows the cue ball part of the way round the corner
         gone = (xy[moving[n_use - 1]] - start) @ u
         step = gone - ((xy[moving[n_use - 2]] - start) @ u if n_use > 1 else 0.0)
-        clear = gone + 0.5 * step <= hit[1]
+        clear = gone + 0.3 * step <= hit[1]
         if best is None or clear:
             best = (hit, u, n_use)
         if not clear:
@@ -1558,9 +1558,14 @@ def first_contact(t, xy, start, balls):
         k = before[-1]
         t_c = t[moving[k]] + (s - along[k]) / speed
     else:
-        # met within a frame or two of the strike: no clear frame to time it by
+        # met within a frame or two of the strike: timed by its mean pace since the strike
         speed, err = None, None
-        t_c = t[moving[before[0]]] if before else 0.5 * max(0.0, t[moving[0]])
+        k = before[-1] if before else 0
+        pace = along[k] / t[moving[k]] if t[moving[k]] > 1e-6 else None
+        if pace and before:
+            t_c = t[moving[k]] + (s - along[k]) / pace
+        else:
+            t_c = min(t[moving[0]], s / pace) if pace else 0.0
     return {"index": i, "r": start + u * s, "t": float(t_c), "heading_deg": _deg(u), "speed": speed, "err": err,
             "first_speed": first_speed, "across": across, "frames_before": len(before)}
 
@@ -2074,6 +2079,7 @@ def cmd_track(args, log):
     named = Path(args.index).parent / "named.json"
     if named.exists():
         out["named"] = next((s for s in json.loads(named.read_text(encoding="utf-8"))["shots"] if s["n"] == args.shot), None)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     log(f"wrote {path}; pictures in {pictures}")
     for e in out["events"]:
