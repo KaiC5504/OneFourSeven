@@ -467,6 +467,34 @@ func test_a_filmed_strike_lines_up_before_it_is_played() -> void:
 	main.free()
 
 
+func test_nothing_runs_each_frame_while_a_filmed_shot_waits() -> void:
+	var main: MainScript = await _spawn()
+	main.break_path = SAMPLE
+	var hud := main.get_node("Hud")
+	var strip: ShotStrip = hud.get_node("ShotStrip")
+	_open_pro_shot(main, TRUMP_AT)
+	await tree.process_frame
+	await tree.process_frame
+	_check_still(main, "his shot waiting for him")
+	strip.button("close").pressed.emit()
+	(hud.get_node("ProShotsList") as ProShotsList).control("back").pressed.emit()
+	(hud.get_node("PracticeMenu") as PracticeMenu).control("break").pressed.emit()
+	strip.button("pause").pressed.emit()
+	main.skip_shot()
+	await _until_stopped(main)
+	strip.button("forward").pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	_check_still(main, "a paused shot waiting on its line")
+	for i in 3:
+		strip.button("forward").pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	check((hud.get_node("ExhibitionSummary") as Control).visible, "at the break's summary")
+	_check_still(main, "the break's summary")
+	main.free()
+
+
 func test_watch_a_147_starts_from_the_menu_shows_each_stroke_and_returns_to_it() -> void:
 	var main: MainScript = await _spawn()
 	var hud := main.get_node("Hud")
@@ -641,6 +669,19 @@ func _check_shown(main: MainScript, shown: Array, when: String) -> void:
 	for control_name: String in STROKE_CONTROLS:
 		check_eq((main.get_node("Hud/" + control_name) as Control).visible, shown.has(control_name),
 				"%s: %s shown" % [when, control_name])
+
+
+## Nothing asks for frames: no node of the screen processes and Perf has nothing active.
+func _check_still(main: MainScript, when: String) -> void:
+	check(not main.is_processing(), "%s: the scene does not process" % when)
+	for node_name: String in ["FilmedShots", "OpponentShow"]:
+		check(not main.get_node(node_name).is_processing(), "%s: %s does not process" % [when, node_name])
+	check(not (main.get_node("ShotPlayer") as ShotPlayer).is_playing(), "%s: no shot plays" % when)
+	check(not (main.get_node("CameraRig") as CameraRig).is_easing(), "%s: the camera is still" % when)
+	var active: Array = (Perf.get("_active") as Dictionary).keys()
+	# The table's reflections are captured over the scene's first frames, whatever is on it.
+	active.erase(&"reflection_capture")
+	check_eq(active, [], "%s: nothing keeps the game drawing" % when)
 
 
 ## A centre-ball strike on `shot`'s position that sends the cue ball into a pocket (in_off), or
