@@ -159,11 +159,11 @@ taken, shown and left:
 ```
 
 After `film_shot`, `film_state`'s `result` is the line the strip shows (`Potted · 12 cm from his
-white`, `Potted`, `Missed`, `In-off`). `close` is the strip's Back: to the list from a pro shot, to the
-menu from a break. `open_screen` leaves the filmed shots for Home, the free table or the match
-setup. Watch a 147 started by `practice_row` or `start_exhibition` is watched with `match_wait`
-as before; each of its strokes is on the strip, which `film_state`'s `strip` and `dots` read
-there too.
+white`, `Potted · on his white`, `Potted`, `Missed`, `In-off`). `close` is the strip's Back: to the
+list from a pro shot, to the menu from a break. `open_screen` leaves the filmed shots for Home, the
+free table or the match setup. Watch a 147 started by `practice_row` or `start_exhibition` is
+watched with `match_wait` as before; each of its strokes is on the strip, which `film_state`'s
+`strip` and `dots` read there too.
 
 ### A solo frame
 

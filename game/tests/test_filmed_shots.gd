@@ -201,7 +201,7 @@ func test_the_result_line_for_a_miss_an_in_off_and_no_filmed_stop() -> void:
 	check_eq(_last("strip").get("result"), "In-off", "an in-off is not a pot: it says so")
 	film.press("again")
 	film.shot_finished(_player([3.0], false, [0.5, 0.1], "json"))
-	check_eq(_last("strip").get("result"), "Potted · 0 cm from his white", "indices and the stop as the harness sends them")
+	check_eq(_last("strip").get("result"), "Potted · on his white", "indices and the stop as the harness sends them")
 	film.press("again")
 	film.shot_finished(_player([3], false, STOP_1 + Vector2(-0.346, 0.0), "rounded"))
 	check_eq(_last("strip").get("result"), "Potted · 35 cm from his white", "to the nearest centimetre")
@@ -227,6 +227,9 @@ func test_result_line() -> void:
 	check_eq(FilmedShots.result_line(false, false, 0.4), "Missed", "the filmed ball stays up")
 	check_eq(FilmedShots.result_line(true, false, null), "Potted", "no filmed stop to measure from")
 	check_eq(FilmedShots.result_line(true, false, 0.346), "Potted · 35 cm from his white", "to the nearest centimetre")
+	check_eq(FilmedShots.result_line(true, false, 0.0), "Potted · on his white", "where the film's white stopped")
+	check_eq(FilmedShots.result_line(true, false, 0.0049), "Potted · on his white", "under half a centimetre off")
+	check_eq(FilmedShots.result_line(true, false, 0.006), "Potted · 1 cm from his white", "a centimetre off")
 
 
 func test_again_show_me_next_and_watch() -> void:

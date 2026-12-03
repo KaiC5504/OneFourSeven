@@ -196,7 +196,8 @@ func test_your_shot_again_show_me_and_next_on_a_pro_shot() -> void:
 	state = main.harness_film_state()
 	check_eq([state["mode"], state["phase"]], ["yours", "after"], "judged")
 	var line := String(state["result"])
-	check(line.begins_with("Potted · ") and line.ends_with(" cm from his white"), "the result line for a pot: %s" % line)
+	check(line == "Potted · on his white" or line.begins_with("Potted · ") and line.ends_with(" cm from his white"),
+			"the result line for a pot: %s" % line)
 	check_eq(state["strip"]["line"], line, "on the strip")
 	check_eq(Array(state["controls"]), ["again", "show_me", "next", "close"], "Again, Show me, Next")
 	var attempts := _logged("film.attempt")

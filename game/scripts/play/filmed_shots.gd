@@ -272,7 +272,8 @@ func _judge(result: Dictionary) -> void:
 
 ## The line after the player's attempt (design 6.3): "In-off" whenever the white went in, else
 ## "Missed" unless the filmed ball went in, else "Potted" with how far the white stopped from the
-## film's (off_m in metres; null when there is no filmed stop to measure from).
+## film's (off_m in metres; null when there is no filmed stop to measure from), "on his white"
+## within half a centimetre.
 static func result_line(potted: bool, cue_potted: bool, off_m: Variant) -> String:
 	if cue_potted:
 		return "In-off"
@@ -280,7 +281,10 @@ static func result_line(potted: bool, cue_potted: bool, off_m: Variant) -> Strin
 		return "Missed"
 	if not (off_m is float or off_m is int):
 		return "Potted"
-	return "Potted · %d cm from his white" % roundi(float(off_m) * 100.0)
+	var off_cm := roundi(float(off_m) * 100.0)
+	if off_cm == 0:
+		return "Potted · on his white"
+	return "Potted · %d cm from his white" % off_cm
 
 
 func _finish() -> void:
