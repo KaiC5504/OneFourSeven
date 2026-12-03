@@ -351,16 +351,10 @@ func test_a_restore_puts_back_the_147s_watch_on_its_maximum() -> void:
 	_check_schema()
 
 
-## Waits for the core's solo rules (docs/practice-progress.md, "The solo frame, exactly"): until
-## they are merged a solo frame is judged as a match and frame() has no "solo", so this says so
-## and stops.
 func test_solo_judging_a_miss_leaves_player_0_at_the_table() -> void:
 	var m := _opponent()
 	_mark_log()
 	check_eq(m.start(_solo(61), _match_id()).get("ok"), true, "starts")
-	if not m.frame().has("solo"):
-		print("    SKIPPED until the core's solo rules are merged: frame() has no \"solo\"")
-		return
 	check_eq(m.frame().get("solo"), true, "frame() says solo")
 	check(m.frame().has("highest_break"), "and carries the highest break")
 	check_eq((m.match_state()["config"] as Dictionary).get("solo"), true, "the config says solo")

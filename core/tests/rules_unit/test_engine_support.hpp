@@ -159,7 +159,8 @@ inline bool same(const FrameState& a, const FrameState& b) {
            a.respotted_black == b.respotted_black && a.concede_any_time == b.concede_any_time &&
            a.pending == b.pending && a.decider == b.decider && a.offender == b.offender &&
            a.last_penalty == b.last_penalty && a.last_miss == b.last_miss && same(a.original, b.original) &&
-           a.miss_run == b.miss_run && a.miss_warned == b.miss_warned && a.quiet_strokes == b.quiet_strokes &&
+           a.miss_run == b.miss_run && a.miss_streak == b.miss_streak && a.miss_warned == b.miss_warned &&
+           a.quiet_strokes == b.quiet_strokes && a.solo == b.solo &&
            a.rerack_accepted == b.rerack_accepted && a.rerack_deadline == b.rerack_deadline && a.over == b.over &&
            a.winner == b.winner && a.end_reason == b.end_reason && a.restart == b.restart;
 }

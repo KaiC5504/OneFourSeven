@@ -9,7 +9,9 @@ One Debug configure and build of the core, the extension and ofs_params_hash, th
 the one its dimensions give, tools/make_table_shape.py --check; then the calibration suite, a fuzz
 of random shots: 2,000 with --quick, otherwise the full 100,000 of spec C14 on each of two seeds,
 the stand-in playing itself with every stroke and choice checked against the rules engine's
-invariants: 20 frames with --quick, otherwise 300 on each seed, and the simulation benchmarks
+invariants: 20 frames with --quick, otherwise 300 on each seed, the same alone in solo frames
+with their rewinds, 5 or 100 on each seed, each run's log judged again by ofs_sim_cli referee,
+and the simulation benchmarks
 against the 2 ms budget and the baseline, only reported on CI), with that build the computer
 opponent's tournaments (Beginner against itself and the 147 against Beginner, 30 and 3 frames
 with --quick, each to play clean; otherwise 2,000 and 100 with the exhibition tables; and each
@@ -55,6 +57,8 @@ FUZZ_SHOTS_FULL = 100_000
 FUZZ_SEEDS_FULL = (1, 4242)
 MATCH_FRAMES_QUICK = 20
 MATCH_FRAMES_FULL = 300
+SOLO_FRAMES_QUICK = 5
+SOLO_FRAMES_FULL = 100
 # The computer opponent's lane: stage 1's marks are measured over the full counts.
 BEGINNER_FRAMES_QUICK = 30
 MAXIMUM_FRAMES_QUICK = 3
@@ -184,9 +188,26 @@ def match_step(frames: int, seed: int) -> Step:
     return lambda: run([sim_cli(), "match", "--frames", str(frames), "--seed", str(seed), "--out", out], timeout=1800)
 
 
+def solo_step(frames: int, seed: int) -> Step:
+    """Frames played alone, rewinds included, then their session log judged again by the referee."""
+    out = ROOT / "build" / "match-failures" / f"solo-{seed}"
+    log = ROOT / "build" / "match-failures" / f"solo-{seed}.jsonl"
+
+    def played() -> Result:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        ok, output = run([sim_cli(), "match", "--solo", "--frames", str(frames), "--seed", str(seed),
+                          "--out", out, "--log", log], timeout=1800)
+        if not ok:
+            return ok, output
+        judged, more = run([sim_cli(), "referee", log], timeout=1800)
+        return judged, output + "\n" + more
+    return played
+
+
 def physics_steps(quick: bool) -> list[Step]:
     fuzz = [fuzz_step(FUZZ_SHOTS_QUICK, 1)] if quick else [fuzz_step(FUZZ_SHOTS_FULL, seed) for seed in FUZZ_SEEDS_FULL]
     matches = [match_step(MATCH_FRAMES_QUICK, 1)] if quick else         [match_step(MATCH_FRAMES_FULL, seed) for seed in FUZZ_SEEDS_FULL]
+    solo = [solo_step(SOLO_FRAMES_QUICK, 1)] if quick else [solo_step(SOLO_FRAMES_FULL, seed) for seed in FUZZ_SEEDS_FULL]
     # A CI runner is a shared VM, neither the desktop core the 2 ms budget is for nor the PC the
     # baseline was timed on, so there the benchmarks are only reported.
     bench = ["bench"] if on_ci() else ["bench", "--check"]
@@ -198,6 +219,7 @@ def physics_steps(quick: bool) -> list[Step]:
         # Both report every failing shot before exiting, each with a replayable bundle.
         *fuzz,
         *matches,
+        *solo,
         lambda: run([sim_cli(), *bench]),
     ]
 
