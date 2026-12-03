@@ -391,3 +391,18 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   measures 53.4 mm apart, so the reds may touch. Shot 2's top cushion place is 1.2 cm off (the
   leg out curves). All to the fix round, with the other balls' rest as a new weak term of the
   fit (shots 1, 14, 24, 22, 11).
+- Screen fixes merged (2220dfe): hints whole on the phone (`HudScript.film_strip_area`), step
+  buttons always there and dimmed at the ends, the break counted as the ball drops, "In-off" and
+  "Potted · on his white" result lines, the strip 88 units tall without buttons. Godot suite
+  1044 of 1044.
+- Second phone build 2612040119 (87cb955, before the fix round): the Practice menu, Pro shots,
+  Watch a 147, Solo frame and O'Sullivan's 147, confirmed on the iPhone.
+- Quick gate on 2220dfe: every lane passes but physics, and there only the bench
+  (`break_off_worst` 2,035 us median against 2,000) while the film fixer's refits loaded the PC;
+  alone it was 1,372 us. Run it again with the PC quiet before shipping.
+- Stopped for the day (2026-12-04, KaiC). Left for the next session: the film fixes (shot 13's
+  note, shot 14's events, shot 24's touching pair, the other balls' rest as a weak term of the
+  fit for shots 1, 14, 24, 22, 11) on branch `worktree-agent-adbaf91b6fc6b29b8`, not merged;
+  then the quick gate alone, `tools/play_practice.py`, the third phone build, the full gate and
+  the ship steps. Worktrees still to remove: `agent-a12613f7b51c7ca95`, `agent-ae888d6d0e662d771`
+  and the film fixer's once merged.
