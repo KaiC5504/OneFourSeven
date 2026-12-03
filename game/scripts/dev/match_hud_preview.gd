@@ -4,8 +4,9 @@ extends Control
 ## in the iPhone 17 Pro Max's landscape safe area whatever the window is:
 ##   python scripts/background.py <godot> --path game --resolution 1912x880 res://scenes/dev/match_hud_preview.tscn -- --state=foul_choice --mute --no-link --screenshot=<abs path> --quit-after=2
 ## States: play (the default), foul_choice, free_ball, placing, placed, snookers (the person needs
-## them), snookers_computer, over (the frame just ended), rerack, toss, and nominate_<colour> (that
-## colour declared and aimed at, its ghost ball's ring beside it as the guides draw it).
+## them), snookers_computer, over (the frame just ended), rerack, toss, nominate_<colour> (that
+## colour declared and aimed at, its ghost ball's ring beside it as the guides draw it), and the
+## solo frame's scoreboard: solo (a break running) and solo_foul (just fouled, the break gone).
 ## The table is flat colour, not the game's: only the pieces are judged. placed and nominate_ look
 ## from behind the cue ball over a cloth of the game's green, with a stand-in cue; the rest from a
 ## fixed camera down the table.
@@ -99,6 +100,16 @@ func _ready() -> void:
 			(frame["view"] as Dictionary)["points_remaining"] = 7
 			calls = [{"kind": "respotted_black", "value": 0, "detail": ""}]
 			options = ["play_first", "play_second"]
+		"solo", "solo_foul":
+			frame["solo"] = true
+			frame["scores"] = [62, 0]
+			frame["break_points"] = 16 if state == "solo" else 0
+			frame["highest_break"] = 34
+			(frame["view"] as Dictionary)["points_remaining"] = 75
+			if state == "solo":
+				frame["on"] = {"kind": "any_colour"}
+			else:
+				calls = [{"kind": "foul", "value": 4, "detail": "no_hit"}]
 		_ when state.begins_with(NOMINATE):
 			ringed = state.substr(NOMINATE.length())
 			frame["scores"] = [33, 31]

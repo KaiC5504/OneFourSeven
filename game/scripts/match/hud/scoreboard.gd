@@ -11,12 +11,17 @@ extends Control
 ## points remaining and, when a player requires penalty points, whose snookers they are. Once the
 ## frame is over only the scores and frames stay. The pause button is its own tile at the strip's
 ## left end. Everything is read from the frame view and the match; no rule is worked out here.
+##
+## A frame view with `solo` true gets the solo frame's form (practice design, section 8): "Solo"
+## and the points over the break, with the highest break, the ball on and the points remaining.
 
 signal pause_pressed
 
 const Kit := preload("res://scripts/match/hud/hud_kit.gd")
 const YOU := "You"
 const OPPONENT := "Computer"
+const SOLO := "Solo"
+const HIGHEST_BREAK := "Highest break "
 const YOU_NEED_SNOOKERS := "You need snookers"
 const NEEDS_SNOOKERS := " needs snookers"
 const OPPONENT_NEEDS_SNOOKERS := OPPONENT + NEEDS_SNOOKERS
@@ -80,6 +85,8 @@ class Strip extends Control:
 	var on_ball := ""
 	## Watch a 147: one side only, the opponent's, centred.
 	var exhibition := false
+	## A solo frame: the one player's points and breaks, centred. It outranks exhibition.
+	var solo := false
 
 	var _panel := Kit.panel_style()
 	var _bold: FontVariation
@@ -90,16 +97,29 @@ class Strip extends Control:
 	## out about level. Whose snookers widens it while they show, rather than leaving that room
 	## empty all match.
 	func centre_x() -> float:
-		if exhibition:
+		if exhibition or solo:
 			return design_width() / 2.0
 		var font := get_theme_default_font()
 		return _side(font, YOU) + _spare(font) / 2.0
 
 	func design_width() -> float:
 		var font := get_theme_default_font()
+		if solo:
+			return ceilf(_solo_width(font))
 		if exhibition:
 			return ceilf(_exhibition_width(font))
 		return ceilf(_side(font, YOU) + _side(font, opponent) + _spare(font))
+
+	# As wide as its fullest lines, so it keeps one width through the frame.
+	func _solo_width(font: Font) -> float:
+		var top := _width(font, SOLO, NAME_SIZE) + NAME_GAP + _width(_scores(), "147", SCORE_SIZE) + DETAIL_GAP \
+				+ _width(font, HIGHEST_BREAK + "147", DETAIL_SIZE)
+		var colour := _width(font, "Colour", DETAIL_SIZE)
+		for ball: String in BALLS:
+			colour = maxf(colour, _width(font, ball.capitalize(), DETAIL_SIZE))
+		var detail := _width(font, "Break 147", DETAIL_SIZE) + DETAIL_GAP + 2.0 * DISC_RADIUS + WORD_GAP + colour \
+				+ DETAIL_GAP + _width(font, "Remaining 147", DETAIL_SIZE)
+		return 2.0 * PAD + maxf(top, detail)
 
 	# As wide as its fullest lines, so it keeps one width through the break.
 	func _exhibition_width(font: Font) -> float:
@@ -135,6 +155,9 @@ class Strip extends Control:
 		if said.is_empty():
 			return
 		var font := get_theme_default_font()
+		if solo:
+			_draw_solo(font)
+			return
 		if exhibition:
 			_draw_exhibition(font)
 			return
@@ -193,6 +216,31 @@ class Strip extends Control:
 		_write(font, opponent, x, TOP_BASELINE, NAME_SIZE, SettingsPanel.TEXT)
 		_write(scores, points, x + name_width + NAME_GAP, TOP_BASELINE, SCORE_SIZE, SettingsPanel.TEXT)
 		_draw_detail(font, size.x / 2.0, PAD, size.x - PAD)
+
+	# Two columns: "Solo" and the points over the break on the left, the highest break over the ball
+	# on and Remaining on the right, so nothing shifts as the break comes and goes.
+	func _draw_solo(font: Font) -> void:
+		var text_colour := SettingsPanel.TEXT
+		var muted := SettingsPanel.MUTED
+		var scores := _scores()
+		_write(font, SOLO, PAD, TOP_BASELINE, NAME_SIZE, text_colour)
+		_write(scores, _number(said["points"]), PAD + _width(font, SOLO, NAME_SIZE) + NAME_GAP, TOP_BASELINE, SCORE_SIZE,
+				text_colour)
+		var right := size.x - PAD
+		if int(said["highest_break"]) >= 0:
+			var best := str(int(said["highest_break"]))
+			var at := right - _width(font, best, DETAIL_SIZE)
+			_write(font, best, at, TOP_BASELINE, DETAIL_SIZE, text_colour)
+			_write(font, HIGHEST_BREAK, at - _width(font, HIGHEST_BREAK, DETAIL_SIZE), TOP_BASELINE, DETAIL_SIZE, muted)
+		var low := PAD
+		if int(said["break"]) > 0:
+			var words := "Break "
+			_write(font, words, PAD, DETAIL_BASELINE, DETAIL_SIZE, muted)
+			var points := str(int(said["break"]))
+			_write(font, points, PAD + _width(font, words, DETAIL_SIZE), DETAIL_BASELINE, DETAIL_SIZE, text_colour)
+			low += _width(font, words + points, DETAIL_SIZE) + DETAIL_GAP
+		# Centred on the far edge, it is pressed against the right.
+		_draw_detail(font, size.x, low, right)
 
 	# The lower line, centred on `centre` between `low` and `high`.
 	func _draw_detail(font: Font, centre: float, low: float, high: float) -> void:
@@ -314,8 +362,12 @@ func _ready() -> void:
 
 
 ## frame: the frame view; match_state: the match (serialize.hpp). person: which player (0 or 1)
-## is "You".
+## is "You". A frame with `solo` true is shown in the solo form, which reads only the frame.
 func show_frame(frame: Dictionary, match_state: Dictionary, person: int = 0) -> void:
+	_set_solo(frame.get("solo") == true)
+	if _strip.solo:
+		_show_solo(frame)
+		return
 	person = clampi(person, 0, 1)
 	var other := 1 - person
 	# A frame view with no "over" is one in play.
@@ -388,6 +440,11 @@ func is_exhibition() -> bool:
 	return _strip.exhibition
 
 
+## Whether the last frame shown was a solo frame's.
+func is_solo() -> bool:
+	return _strip.solo
+
+
 ## Puts the scoreboard along the top of `area` (canvas units), the frames in the strip's middle
 ## at the area's centre and the pause button at the strip's left end, writing only what changed.
 func place_in(area: Rect2) -> void:
@@ -415,10 +472,13 @@ func pause_button() -> Button:
 ## or the match did not give is -1 and is left blank; turn is "" when the frame names no striker.
 ## Once the frame is over, break is 0, remaining -1, and required, on and turn are "". {} before
 ## any frame. In an exhibition {name (the opponent's), break (0 before the first pot), on,
-## remaining}.
+## remaining}. In a solo frame {name ("Solo"), points, break, highest_break, on, remaining}, with
+## break, on and remaining as in a match once it is over.
 func texts() -> Dictionary:
 	var said := _strip.said.duplicate()
-	if _strip.exhibition and not said.is_empty():
+	if _strip.solo and not said.is_empty():
+		said["name"] = SOLO
+	elif _strip.exhibition and not said.is_empty():
 		said["name"] = _strip.opponent
 	return said
 
@@ -453,6 +513,37 @@ static func _on_ball(frame: Dictionary) -> String:
 			return ""
 	Kit.problem("Scoreboard: no words for a ball on of kind \"%s\"" % kind)
 	return ""
+
+
+func _show_solo(frame: Dictionary) -> void:
+	var view := Kit.dictionary(frame, "view", FRAME)
+	var said := {
+		"points": Kit.integer_at(frame, "scores", 0, FRAME),
+		"break": maxi(Kit.integer(frame, "break_points", FRAME, 0), 0),
+		"highest_break": Kit.integer(frame, "highest_break", FRAME),
+		"remaining": Kit.integer(view, "points_remaining", FRAME) if not view.is_empty() else -1,
+		"on": on_text(frame),
+	}
+	var on_ball := _on_ball(frame)
+	if frame.get("over") == true:
+		said.merge({"break": 0, "remaining": -1, "on": ""}, true)
+		on_ball = ""
+	if said == _strip.said and on_ball == _strip.on_ball:
+		return
+	_strip.said = said
+	_strip.on_ball = on_ball
+	_strip.queue_redraw()
+
+
+# A change of form drops what was said, and the strip takes the new form's width.
+func _set_solo(on: bool) -> void:
+	if on == _strip.solo:
+		return
+	_strip.solo = on
+	_strip.said = {}
+	_strip.on_ball = ""
+	_strip.queue_redraw()
+	_fit()
 
 
 func _fit() -> void:

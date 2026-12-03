@@ -8,9 +8,17 @@ extends Control
 ## for pause, claim (Claim frame offered), no_concede_frame or no_concession; for pause_confirm,
 ## the question (quit, the default, concede_frame, concede_match or claim_frame); for
 ## frame_summary, the frame's end reason; for match_summary, conceded (the person conceded it).
+## The practice screens: practice (--state=no_break greys O'Sullivan's 147 out), pro_shots (the
+## practice list's titles), solo_setup, solo_summary, exhibition_summary, break_summary,
+## pause_solo, and pause_solo_confirm (--state= restart, the default, or quit).
 
 const MATCH_PATH := "res://data/rules/example_match.json"
-const SCREENS: Array[String] = ["home", "setup", "pause", "pause_confirm", "frame_summary", "match_summary"]
+const PRACTICE_PATH := "res://data/practice.json"
+const BREAK_PATH := "res://data/breaks/osullivan_1997.json"
+const SCREENS: Array[String] = ["home", "setup", "pause", "pause_confirm", "frame_summary", "match_summary",
+		"practice", "pro_shots", "solo_setup", "solo_summary", "exhibition_summary", "break_summary", "pause_solo",
+		"pause_solo_confirm"]
+const NO_BREAK_NOTE := "Not ready yet: still being measured."
 ## The phone in landscape: 440 pt tall, safe insets 62 pt left and right (Dynamic Island) and
 ## 21 pt at the bottom (home indicator).
 const PHONE_HEIGHT_PT := 440.0
@@ -38,12 +46,22 @@ func _ready() -> void:
 			_screen = HomeScreen.new()
 		"setup":
 			_screen = MatchSetupScreen.new()
-		"pause", "pause_confirm":
+		"pause", "pause_confirm", "pause_solo", "pause_solo_confirm":
 			_screen = PauseMenu.new()
 		"frame_summary":
 			_screen = FrameSummary.new()
 		"match_summary":
 			_screen = MatchSummary.new()
+		"practice":
+			_screen = PracticeMenu.new()
+		"pro_shots":
+			_screen = ProShotsList.new()
+		"solo_setup":
+			_screen = SoloSetup.new()
+		"solo_summary":
+			_screen = SoloSummary.new()
+		"exhibition_summary", "break_summary":
+			_screen = ExhibitionSummary.new()
 	_screen.set("auto_place", false)
 	add_child(_screen)
 	match name_:
@@ -69,6 +87,38 @@ func _ready() -> void:
 		"match_summary":
 			(_screen as MatchSummary).show_summary(
 					_finished(match_state, maxi(_argument("--frames", "3").to_int(), 1), state == "conceded"), person)
+		"practice":
+			var menu := _screen as PracticeMenu
+			if state == "no_break":
+				menu.set_row_enabled("break", false, NO_BREAK_NOTE)
+			menu.open()
+		"pro_shots":
+			var titles := PackedStringArray()
+			for shot: Variant in _json(PRACTICE_PATH).get("shots", []):
+				if shot is Dictionary:
+					titles.append(String((shot as Dictionary).get("title", "")))
+			(_screen as ProShotsList).set_shots(titles)
+			(_screen as ProShotsList).open()
+		"solo_setup":
+			(_screen as SoloSetup).open()
+		"solo_summary":
+			(_screen as SoloSummary).show_summary({"points": 62, "highest_break": 34, "pots": 21, "pot_attempts": 30,
+					"strokes": 45})
+		"exhibition_summary":
+			(_screen as ExhibitionSummary).open({"break_points": 147, "maximum": true, "why": "maximum"})
+		"break_summary":
+			var info := _json(BREAK_PATH)
+			info["break_points"] = 147
+			(_screen as ExhibitionSummary).open_break(info)
+		"pause_solo":
+			(_screen as PauseMenu).open(false, false, false, false, true)
+		"pause_solo_confirm":
+			(_screen as PauseMenu).open(false, false, false, false, true)
+			var asking := (_screen as PauseMenu).button(state if not state.is_empty() else "restart")
+			if asking == null:
+				push_error("screens_preview: no question '%s'" % state)
+			else:
+				asking.pressed.emit()
 	get_viewport().size_changed.connect(_place)
 	_place()
 
@@ -88,11 +138,15 @@ func _argument(flag: String, fallback: String) -> String:
 
 
 func _example_match() -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MATCH_PATH))
+	return _json(MATCH_PATH)
+
+
+func _json(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary:
 		return parsed
-	Log.warn("app", "app.error", {"kind": "message", "file": MATCH_PATH,
-			"message": "screens_preview: %s isn't a JSON object (run scripts/sync_data.py)" % MATCH_PATH})
+	Log.warn("app", "app.error", {"kind": "message", "file": path,
+			"message": "screens_preview: %s isn't a JSON object (run scripts/sync_data.py)" % path})
 	return {}
 
 

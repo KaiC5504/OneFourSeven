@@ -248,6 +248,99 @@ func test_a_longer_name_widens_the_strip_and_keeps_clear_of_a_147() -> void:
 	await tree.process_frame
 
 
+func test_the_scoreboards_solo_form_says_the_one_players_frame() -> void:
+	var board := Scoreboard.new()
+	var frame := _solo_frame()
+	board.show_frame(frame, _match(), 0)
+	check(board.is_solo(), "a frame with solo true is shown alone")
+	check_eq(board.texts(), {"name": "Solo", "points": 62, "break": 16, "highest_break": 34, "on": "Colour", "remaining": 75},
+			"the solo frame")
+	frame["break_points"] = 0
+	frame["scores"] = [70, 0]
+	frame["on"] = {"kind": "red"}
+	board.show_frame(frame, {}, 0)
+	check_eq(board.texts(), {"name": "Solo", "points": 70, "break": 0, "highest_break": 34, "on": "Red", "remaining": 75},
+			"a new visit, read from the frame alone")
+	frame["over"] = true
+	frame["highest_break"] = 41
+	board.show_frame(frame, {}, 0)
+	check_eq(board.texts(), {"name": "Solo", "points": 70, "break": 0, "highest_break": 41, "on": "", "remaining": -1},
+			"over: the points and the highest break stay")
+	board.show_frame(_frame(), _match(), 0)
+	check(not board.is_solo(), "a match's frame view brings the match's form back")
+	check_eq(board.texts(), {"you": 24, "opponent": 31, "frames_you": 0, "frames_opponent": 1, "best_of": 3,
+			"break": 0, "remaining": 43, "required": "", "on": "Free ball", "turn": "you"}, "as it was")
+	board.free()
+
+
+func test_the_solo_strip_stands_centred_with_room_for_a_147() -> void:
+	var board := Scoreboard.new()
+	board.auto_place = false
+	tree.root.add_child(board)
+	board.show_frame(_frame(), _match(), 0)
+	board.place_in(SAFE)
+	var strip := board.get_node("Strip") as Scoreboard.Strip
+	var match_width := strip.size.x
+	board.show_frame(_solo_frame(), _match(), 0)
+	var solo_rect := Rect2(strip.position, strip.size)
+	check(SAFE.encloses(board.covered_rect()), "inside the area: %s" % board.covered_rect())
+	check_eq(board.covered_rect().position.y, 16.0, "at the top, a margin down")
+	check_near(solo_rect.get_center().x, SAFE.get_center().x, 1.0, "centred")
+	check(solo_rect.size.x < match_width, "narrower than a match's: %f for %f" % [solo_rect.size.x, match_width])
+	check_eq(board.pause_button().position.x + board.pause_button().size.x + Scoreboard.PAUSE_GAP, strip.position.x,
+			"the pause button at its left end")
+	for values: Array in [[0, 0, -1], [147, 147, 147], [5, 1, 0]]:
+		var frame := _solo_frame()
+		frame["scores"] = [values[0], 0]
+		frame["break_points"] = values[1]
+		frame["highest_break"] = values[2]
+		board.show_frame(frame, _match(), 0)
+		check_eq(Rect2(strip.position, strip.size), solo_rect, "one width through the frame: %s" % [values])
+	var font := strip.get_theme_default_font()
+	var width := func(words: String, font_size: int) -> float:
+		return font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	var points_end: float = Scoreboard.Strip.PAD + width.call(Scoreboard.SOLO, Scoreboard.Strip.NAME_SIZE) \
+			+ Scoreboard.Strip.NAME_GAP + strip._scores().get_string_size("147", HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			Scoreboard.Strip.SCORE_SIZE).x
+	var best_start: float = strip.size.x - Scoreboard.Strip.PAD - width.call(Scoreboard.HIGHEST_BREAK + "147",
+			Scoreboard.Strip.DETAIL_SIZE)
+	check(best_start - points_end >= Scoreboard.Strip.DETAIL_GAP - 0.5, "147 points clear of a highest break of 147: %f after %f"
+			% [best_start, points_end])
+	var colour := 0.0
+	for ball: String in Scoreboard.Strip.BALLS:
+		colour = maxf(colour, width.call(ball.capitalize(), Scoreboard.Strip.DETAIL_SIZE))
+	var break_end: float = Scoreboard.Strip.PAD + width.call("Break 147", Scoreboard.Strip.DETAIL_SIZE)
+	var on_start: float = strip.size.x - Scoreboard.Strip.PAD - width.call("Remaining 147", Scoreboard.Strip.DETAIL_SIZE) \
+			- Scoreboard.Strip.DETAIL_GAP - colour - Scoreboard.Strip.WORD_GAP - 2.0 * Scoreboard.Strip.DISC_RADIUS
+	check(on_start - break_end >= Scoreboard.Strip.DETAIL_GAP - 0.5, "a break of 147 clear of the ball on: %f after %f"
+			% [on_start, break_end])
+	check_eq(_takes_touches(board), [] as Array[String], "only the pause button takes touches")
+	board.show_frame(_frame(), _match(), 0)
+	check_near(strip.size.x, match_width, 0.5, "back to a match's width")
+	board.queue_free()
+	await tree.process_frame
+
+
+func test_the_solo_form_shows_what_is_there_when_keys_are_missing() -> void:
+	Kit.forget_reported()
+	_mark_log()
+	var board := Scoreboard.new()
+	var frame := _solo_frame()
+	frame.erase("highest_break")
+	frame.erase("scores")
+	(frame["view"] as Dictionary).erase("points_remaining")
+	board.show_frame(frame, {}, 0)
+	board.show_frame(frame, {}, 0)
+	check_eq(board.texts(), {"name": "Solo", "points": -1, "break": 16, "highest_break": -1, "on": "Colour", "remaining": -1},
+			"blank numbers, the rest shows")
+	var messages := _errors()
+	for key: String in ["scores", "highest_break", "points_remaining"]:
+		check_eq(_count(messages, "\"%s\"" % key), 1, "one app.error naming %s: %s" % [key, messages])
+	for key: String in ["frames", "config", "striker"]:
+		check_eq(_count(messages, "\"%s\"" % key), 0, "the match is not read: %s" % key)
+	board.free()
+
+
 func test_hud_text_is_big_enough_to_read() -> void:
 	# 28 units is 30 px in its capitals on the phone (1.5 px a unit).
 	for font_size: int in [Scoreboard.Strip.NAME_SIZE, Scoreboard.Strip.SCORE_SIZE, Scoreboard.Strip.FRAMES_SIZE,
@@ -784,6 +877,19 @@ func test_the_cue_placer_keeps_the_drag_when_no_legal_place_comes_back() -> void
 
 func _frame() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(FRAME_PATH))
+
+
+## The example frame as a solo frame's view: 62 points with a break of 16 running, 34 the best.
+func _solo_frame() -> Dictionary:
+	var frame := _frame()
+	frame["solo"] = true
+	frame["free_ball"] = false
+	frame["scores"] = [62, 0]
+	frame["break_points"] = 16
+	frame["highest_break"] = 34
+	frame["on"] = {"kind": "any_colour"}
+	(frame["view"] as Dictionary)["points_remaining"] = 75
+	return frame
 
 
 func _frame_without_free_ball() -> Dictionary:
