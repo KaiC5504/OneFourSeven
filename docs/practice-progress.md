@@ -275,3 +275,18 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   has the referee judge their log. Eight of the nine pro shots carry `measured.stop`. For the
   fit: the tools count a cushion once while the white stays within 2 cm of it; the C15 test asks
   for a 5 degree turn. Where they differ on a shot, the test's reading stands.
+- 2026-12-03, wave 2: the solo frame in `MatchController`; Home, the Practice menu, Pro shots and
+  Watch a 147 on the new screen (mode `film`); the tracker (cushion touches within 3 mm and
+  spots within 1 cm on shots 1 to 3; 26 shots seen whole, 7 with the strike in a cutaway, 33
+  stopping in one, 36 never seen to stop). The pro shots' hints no longer name spin or pace.
+- For the fit, from the measuring of shots 29 to 36:
+  - 36's `stop` event is the last sight of a ball still rolling at 0.24 m/s, 4.6 cm short of
+    the top cushion: score neither it nor any cushion after it. Its pot time is wrong (the
+    black drops about 0.76 s after the strike); the pocket is right.
+  - The black from its spot to a top corner drops on our table only when it leaves at about
+    69.6 to 71.7 degrees (30: 70.5; rattles at 68.1 and 73.1). The fit aims at the drop centre,
+    68.6 degrees from the spot, and rattles out. Shot 30's filmed black left at 70.6: aim at
+    the filmed `heading_out_deg` where the ball was tracked over many frames, or at the middle
+    of the window that drops. The other blacks off the spot may need the same.
+  - Pot times are rough (31 and 33 early, 32 missing); 33's white is last seen 7 cm short of
+    its stop, which is taken from 34's start. The pink lies 9 cm short of its spot from here on.
