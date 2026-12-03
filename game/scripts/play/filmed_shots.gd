@@ -153,6 +153,16 @@ func shot_finished(result: Dictionary) -> void:
 	_emit_view()
 
 
+## A ball dropped while a filmed strike plays (`index` into the shot's balls): the shot's own ball
+## counts in the break at once, as its value floats up out of the pocket.
+func ball_potted(index: int) -> void:
+	if _phase != "moving" or _mode not in ["watching", "paused", "show_me"] or _counted \
+			or index != int(_shots[_i]["object_ball"]):
+		return
+	_counted = true
+	_emit_view()
+
+
 ## Runs the pause between watched shots; _process calls it while one is pending.
 func advance(delta: float) -> void:
 	if _wait_s < 0.0:

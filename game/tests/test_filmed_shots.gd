@@ -61,6 +61,31 @@ func test_watching_a_break_to_the_summary() -> void:
 	film.free()
 
 
+func test_the_break_counts_the_pot_as_it_drops() -> void:
+	var film := _film()
+	var sample := _sample()
+	var object := int(sample["shots"][0]["object_ball"])
+	film.open(sample, 1, true)
+	_got.clear()
+	film.ball_potted(object + 1)
+	check_eq(_got, [], "another ball dropping counts nothing")
+	film.ball_potted(object)
+	check_eq(_kinds(), ["strip"], "the shot's own ball")
+	check_eq(_last("strip").get("break_points"), 4, "counts as it drops, the balls still moving")
+	_got.clear()
+	film.ball_potted(object)
+	film.shot_finished(_filmed())
+	check_eq([_got, film.state()["break_points"]], [[], 4], "once: the balls stopping change nothing")
+	film.open(sample, 1, false)
+	_got.clear()
+	film.ball_potted(object)
+	check_eq(_got, [], "his own attempt is not the break's")
+	film.press("show_me")
+	film.ball_potted(object)
+	check_eq(_last("strip").get("break_points"), 4, "Show me counts it at the drop as watching does")
+	film.free()
+
+
 func test_pause_holds_after_the_shot_and_resume_goes_on() -> void:
 	var film := _film()
 	var sample := _sample()

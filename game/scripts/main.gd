@@ -801,6 +801,8 @@ func _on_pot(event: Dictionary) -> void:
 	_popups.pop(value, Vector2(float(centre[0]), float(centre[1])))
 	_cycle.count(value)
 	_show_break()
+	if _mode == FILM:
+		_film.ball_potted(index)
 
 
 func _on_shot_finished(shot_id: String) -> void:

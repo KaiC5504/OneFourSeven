@@ -362,6 +362,10 @@ func test_a_break_is_watched_through_to_its_summary() -> void:
 	var cameras := _logged("shot.camera")
 	check(cameras.size() == 1 and cameras[0].get("reason", "") != "practice", "with the ordinary cameras: %s" % [cameras])
 
+	await _wait_for(func() -> bool: return main.harness_film_state()["strip"]["break"] != "0" or not main.is_playing(),
+			15.0, "the brown to drop")
+	check(main.is_playing() and main.harness_film_state()["strip"]["break"] == "4",
+			"the brown counts as it drops, the balls still moving: %s" % main.harness_film_state()["strip"]["break"])
 	var points := [4, 11, 16]
 	for i in 3:
 		check_eq(main.harness_film_state()["n"], i + 1, "shot %d plays" % (i + 1))
