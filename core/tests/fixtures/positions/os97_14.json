@@ -1,0 +1,168 @@
+{
+  "name": "os97_14",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 14 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_14.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the height mid-low, the film low.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          1.3931,
+          -0.4022
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4581,
+          0.002
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.8801,
+          0.0016
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          0.0007,
+          -0.0042
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0516,
+          -0.0084
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0478,
+          0.2894
+        ]
+      },
+      {
+        "ball": "yellow",
+        "index": 0,
+        "r": [
+          -1.0506,
+          -0.2935
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 0,
+        "r": [
+          0.9364,
+          -0.0197
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 1,
+        "r": [
+          0.9666,
+          -0.0705
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 2,
+        "r": [
+          0.9861,
+          0.027
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 3,
+        "r": [
+          1.0022996,
+          0.0769403
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 4,
+        "r": [
+          1.0398,
+          0.0038
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 5,
+        "r": [
+          1.0414,
+          -0.0533
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 6,
+        "r": [
+          1.0873,
+          -0.0271
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 7,
+        "r": [
+          1.0884,
+          0.0267
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": 1.4467122324141732,
+    "tip_x": -0.1388,
+    "tip_y": -0.254,
+    "elevation_rad": 0.0,
+    "speed_m_s": 5.434
+  },
+  "measured": {
+    "cushions": [],
+    "cannon": {
+      "ball": "red",
+      "index": 10,
+      "pack": [
+        7,
+        9,
+        10,
+        11,
+        14
+      ],
+      "r": [
+        1.08,
+        0.095
+      ],
+      "t_s": 0.5
+    },
+    "stop": {
+      "r": [
+        1.028,
+        -0.044
+      ],
+      "t_s": 1.87
+    },
+    "object_ball": 1,
+    "allowed_on_the_way": [
+      12,
+      13
+    ],
+    "pocket": "top_left"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "name": "os97_13",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 13 of the break: the red into the top right corner. Seen at its start and finish and in part between: the fit holds what was seen. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_13.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The strike is inside a cutaway, so no time is given. A cushion with `how` in place of a time is seen from the cutaway's camera at the black end, about 0.4 s after the strike (109.76 to 109.88 s), not measured. The shot file's notes say the cue ball meets no cushion in the cutaway. Its frames show the ball run on to the top cushion, its lower half hidden by the cushion at 109.84 s, and come away again; and the red drops only when cut towards that cushion, so no strike takes the cue ball to where it is next seen without it.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          1.5389,
+          0.22
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4582,
+          0.0014
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.8802,
+          0.0016
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          0.0003,
+          -0.0044
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0526,
+          -0.0094
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0478,
+          0.2893
+        ]
+      },
+      {
+        "ball": "yellow",
+        "index": 0,
+        "r": [
+          -1.0504,
+          -0.2934
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 0,
+        "r": [
+          0.9363,
+          -0.0195
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 1,
+        "r": [
+          0.9685,
+          -0.0701
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 2,
+        "r": [
+          0.9861,
+          0.0269
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 3,
+        "r": [
+          1.0,
+          0.0775285
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 4,
+        "r": [
+          1.0402,
+          0.0038
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 5,
+        "r": [
+          1.0412,
+          -0.0534
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 6,
+        "r": [
+          1.0873,
+          -0.0271
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 7,
+        "r": [
+          1.0883,
+          0.0268
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 8,
+        "r": [
+          1.6648,
+          -0.2291
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": -1.2770649772348583,
+    "tip_x": -0.0605,
+    "tip_y": 0.0715,
+    "elevation_rad": 0.0,
+    "speed_m_s": 2.601
+  },
+  "measured": {
+    "cushions": [
+      {
+        "cushion": "top",
+        "how": "seen from the cutaway's camera at the black end, about 0.4 s after the strike (109.76 to 109.88 s), not measured"
+      }
+    ],
+    "stop": {
+      "r": [
+        1.393,
+        -0.403
+      ]
+    },
+    "object_ball": 15,
+    "allowed_on_the_way": [],
+    "pocket": "top_right"
+  }
+}

@@ -1,0 +1,2354 @@
+{
+ "note": "What tools/film/write_break.py found for each shot: fit_report.md is written from this. Not read by the game or a test.",
+ "shots": [
+  {
+   "n": 1,
+   "name": "os97_01",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 2.0084978196038805,
+   "terms": {
+    "stop": 0.65,
+    "order": 0.0,
+    "places": 0.326,
+    "times": 0.193,
+    "path": 0.044,
+    "heading": 0.004,
+    "speed": 0.437,
+    "aim": 0.068,
+    "named": 0.211,
+    "spin": 0.076
+   },
+   "stop_off": 0.04030180288130299,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "centre",
+    0.6243916244880774
+   ],
+   "speeds": {
+    "ours_off_the_cue": 4.08,
+    "ours_before": 3.045,
+    "film_off_the_cue": 3.95,
+    "film_before": 3.38,
+    "free_before": 3.045,
+    "free_pace": 0.624
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the side touch left, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.7
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.632,
+   "remark": ""
+  },
+  {
+   "n": 2,
+   "name": "os97_02",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 1.991170682355379,
+   "terms": {
+    "stop": 0.352,
+    "order": 0.0,
+    "places": 0.337,
+    "times": 0.011,
+    "path": 0.219,
+    "speed": 0.223,
+    "aim": 0.0,
+    "named": 0.768,
+    "spin": 0.082
+   },
+   "stop_off": 0.029656524911874205,
+   "cushions_ok": true,
+   "ours": [
+    "top",
+    "left"
+   ],
+   "film": [
+    "top",
+    "left"
+   ],
+   "all_ours": [
+    "top",
+    "left"
+   ],
+   "all_film": [
+    "top",
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "centre",
+    0.5474674902509069
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.327,
+    "ours_before": 2.902,
+    "film_off_the_cue": 2.76,
+    "film_before": 2.71,
+    "free_before": 3.013,
+    "free_pace": 0.561
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0088,
+    "points": 70,
+    "length_m": 0.56,
+    "first_speed_m_s": 0.32
+   },
+   "against_edit": [
+    "the edit names the side touch right, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch right",
+    "pace": 0.46
+   },
+   "decided": {
+    "height": "edit",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.506,
+   "remark": ""
+  },
+  {
+   "n": 3,
+   "name": "os97_03",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.17532009439796087,
+   "terms": {
+    "stop": 0.003,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.004,
+    "heading": 0.09,
+    "aim": 0.0,
+    "named": 0.0,
+    "spin": 0.078
+   },
+   "stop_off": 0.0029454531497151767,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4522676680482265
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.508,
+    "ours_before": 2.275,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.44
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.51,
+   "remark": ""
+  },
+  {
+   "n": 4,
+   "name": "os97_04",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 3.116913729482193,
+   "terms": {
+    "stop": 0.063,
+    "order": 0.0,
+    "places": 0.108,
+    "times": 0.873,
+    "path": 0.189,
+    "heading": 1.311,
+    "speed": 0.045,
+    "aim": 0.064,
+    "named": 0.134,
+    "spin": 0.329
+   },
+   "stop_off": 0.012597526927404276,
+   "cushions_ok": true,
+   "ours": [
+    "left"
+   ],
+   "film": [
+    "left"
+   ],
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch right",
+    0.6047669575265636
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.037,
+    "ours_before": 2.837,
+    "film_off_the_cue": 2.75,
+    "film_before": 2.75,
+    "free_before": 4.11,
+    "free_pace": 0.69
+   },
+   "rolling_leg": {
+    "roll_friction": 0.008,
+    "points": 58,
+    "length_m": 0.36,
+    "first_speed_m_s": 0.25
+   },
+   "against_edit": [
+    "the edit names the side centre, the film touch right",
+    "the edit's pace bar shows 0.48, ours 0.60"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "low",
+    "side": "centre",
+    "pace": 0.48
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.296,
+   "remark": ""
+  },
+  {
+   "n": 5,
+   "name": "os97_05",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "start, finish and part of the run",
+   "loss": 0.24941338894087312,
+   "terms": {
+    "stop": 0.007,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.002,
+    "aim": 0.001,
+    "named": 0.0,
+    "spin": 0.239
+   },
+   "stop_off": 0.004275951924698973,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch left",
+    0.416472534205941
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.881,
+    "ours_before": 1.396,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "low",
+    "side": "touch left",
+    "pace": 0.32
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.516,
+   "remark": ""
+  },
+  {
+   "n": 6,
+   "name": "os97_06",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.6008376671724083,
+   "terms": {
+    "stop": 0.108,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.235,
+    "heading": 0.079,
+    "speed": 0.123,
+    "aim": 0.002,
+    "named": 0.0,
+    "spin": 0.054
+   },
+   "stop_off": 0.016403224113322738,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch right",
+    0.2857747989605754
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.294,
+    "ours_before": 0.881,
+    "film_off_the_cue": 1.01,
+    "film_before": 0.93,
+    "free_before": 0.876,
+    "free_pace": 0.286
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0088,
+    "points": 96,
+    "length_m": 0.97,
+    "first_speed_m_s": 0.42
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch right",
+    "pace": 0.21
+   },
+   "decided": {
+    "height": "edit",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.472,
+   "remark": ""
+  },
+  {
+   "n": 7,
+   "name": "os97_07",
+   "ball": "red",
+   "pocket": "middle_left",
+   "seen": "all",
+   "loss": 0.2582015384485099,
+   "terms": {
+    "stop": 0.002,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.022,
+    "heading": 0.038,
+    "speed": 0.005,
+    "aim": 0.004,
+    "named": 0.108,
+    "spin": 0.08
+   },
+   "stop_off": 0.002060690526872553,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "centre",
+    0.42564012925161065
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.206,
+    "ours_before": 1.891,
+    "film_off_the_cue": 1.91,
+    "film_before": 1.91,
+    "free_before": 1.833,
+    "free_pace": 0.421
+   },
+   "rolling_leg": {
+    "roll_friction": 0.008,
+    "points": 78,
+    "length_m": 0.59,
+    "first_speed_m_s": 0.31
+   },
+   "against_edit": [
+    "the edit names the side touch right, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch right",
+    "pace": 0.34
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.457,
+   "remark": ""
+  },
+  {
+   "n": 8,
+   "name": "os97_08",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 0.3737636698212453,
+   "terms": {
+    "stop": 0.0,
+    "order": 0.0,
+    "places": 0.007,
+    "times": 0.009,
+    "path": 0.007,
+    "heading": 0.292,
+    "speed": 0.019,
+    "aim": 0.004,
+    "named": 0.0,
+    "spin": 0.035
+   },
+   "stop_off": 0.0009978117637031427,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch right",
+    0.39080318480986076
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.115,
+    "ours_before": 1.868,
+    "film_off_the_cue": 1.83,
+    "film_before": 1.83,
+    "free_before": 1.915,
+    "free_pace": 0.392
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0093,
+    "points": 66,
+    "length_m": 0.51,
+    "first_speed_m_s": 0.31
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch right",
+    "pace": 0.32
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.455,
+   "remark": ""
+  },
+  {
+   "n": 9,
+   "name": "os97_09",
+   "ball": "red",
+   "pocket": "top_left",
+   "seen": "start, finish and part of the run",
+   "loss": 0.5078512038775269,
+   "terms": {
+    "stop": 0.044,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.047,
+    "aim": 0.075,
+    "named": 0.168,
+    "spin": 0.174
+   },
+   "stop_off": 0.010433283149859016,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch right",
+    0.4815384563039433
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.493,
+    "ours_before": 2.163,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height mid-low, the film low",
+    "the edit's pace bar shows 0.38, ours 0.48"
+   ],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch right",
+    "pace": 0.38
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.363,
+   "remark": ""
+  },
+  {
+   "n": 10,
+   "name": "os97_10",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 0.8502533071762615,
+   "terms": {
+    "stop": 0.023,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.265,
+    "heading": 0.332,
+    "speed": 0.174,
+    "aim": 0.002,
+    "named": 0.0,
+    "spin": 0.054
+   },
+   "stop_off": 0.0075997884065561695,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch left",
+    0.25479756924119595
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.089,
+    "ours_before": 0.741,
+    "film_off_the_cue": 0.83,
+    "film_before": 0.79,
+    "free_before": 0.731,
+    "free_pace": 0.253
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0086,
+    "points": 69,
+    "length_m": 0.53,
+    "first_speed_m_s": 0.31
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.18
+   },
+   "decided": {
+    "height": "edit",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.539,
+   "remark": ""
+  },
+  {
+   "n": 11,
+   "name": "os97_11",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.13446837892331778,
+   "terms": {
+    "stop": 0.001,
+    "order": 0.0,
+    "places": 0.006,
+    "times": 0.0,
+    "path": 0.01,
+    "speed": 0.0,
+    "aim": 0.061,
+    "named": 0.0,
+    "spin": 0.057
+   },
+   "stop_off": 0.0013327089170630474,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch right",
+    0.34409655050387983
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.702,
+    "ours_before": 1.124,
+    "film_off_the_cue": 1.44,
+    "film_before": 1.12,
+    "free_before": 1.126,
+    "free_pace": 0.345
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0088,
+    "points": 60,
+    "length_m": 0.41,
+    "first_speed_m_s": 0.28
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch right",
+    "pace": 0.26
+   },
+   "decided": {
+    "height": "edit",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.377,
+   "remark": ""
+  },
+  {
+   "n": 12,
+   "name": "os97_12",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 0.36809839293224184,
+   "terms": {
+    "stop": 0.001,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.007,
+    "heading": 0.283,
+    "speed": 0.0,
+    "aim": 0.077,
+    "named": 0.0,
+    "spin": 0.0
+   },
+   "stop_off": 0.0013388198345640838,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "centre",
+    0.4769456298201242
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.965,
+    "ours_before": 2.601,
+    "film_off_the_cue": 2.6,
+    "film_before": 2.6,
+    "free_before": 2.574,
+    "free_pace": 0.474
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "centre",
+    "pace": 0.44
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.72,
+   "remark": ""
+  },
+  {
+   "n": 13,
+   "name": "os97_13",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "start, finish and part of the run",
+   "loss": 0.019672389511413035,
+   "terms": {
+    "stop": 0.003,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.002,
+    "aim": 0.0,
+    "named": 0.0,
+    "spin": 0.014
+   },
+   "stop_off": 0.0027894465097024796,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.5430227153007866
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.547,
+    "ours_before": 3.295,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch left",
+    "pace": 0.53
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.5,
+   "remark": "The shot file's notes say the cue ball meets no cushion in the cutaway. Its frames show the ball run on to the top cushion, its lower half hidden by the cushion at 109.84 s, and come away again; and the red drops only when cut towards that cushion, so no strike takes the cue ball to where it is next seen without it."
+  },
+  {
+   "n": 14,
+   "name": "os97_14",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 5.334857638727586,
+   "terms": {
+    "stop": 0.134,
+    "order": 0.0,
+    "places": 2.538,
+    "times": 0.6,
+    "path": 0.554,
+    "heading": 1.312,
+    "aim": 0.006,
+    "named": 0.052,
+    "spin": 0.138
+   },
+   "stop_off": 0.018323289301658736,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch left",
+    0.8874369723143812
+   ],
+   "speeds": {
+    "ours_off_the_cue": 6.454,
+    "ours_before": 6.337,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height mid-low, the film low"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.8
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.567,
+   "remark": ""
+  },
+  {
+   "n": 15,
+   "name": "os97_15",
+   "ball": "red",
+   "pocket": "middle_right",
+   "seen": "start, finish and part of the run",
+   "loss": 2.233381425465501,
+   "terms": {
+    "stop": 0.051,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.031,
+    "aim": 0.056,
+    "named": 1.807,
+    "spin": 0.289
+   },
+   "stop_off": 0.011309064164951444,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "left",
+    0.35088219266656967
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.392,
+    "ours_before": 1.184,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height mid-low, the film low",
+    "the edit names the side touch left, the film left"
+   ],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.26
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.618,
+   "remark": ""
+  },
+  {
+   "n": 16,
+   "name": "os97_16",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 1.7190801878723583,
+   "terms": {
+    "stop": 0.005,
+    "order": 0.0,
+    "places": 0.06,
+    "times": 0.033,
+    "path": 0.089,
+    "heading": 0.72,
+    "aim": 0.533,
+    "named": 0.0,
+    "spin": 0.279
+   },
+   "stop_off": 0.0033939794784460693,
+   "cushions_ok": true,
+   "ours": [
+    "right"
+   ],
+   "film": [
+    "right"
+   ],
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch right",
+    0.6493250887116498
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.53,
+    "ours_before": 3.37,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0081,
+    "points": 60,
+    "length_m": 0.39,
+    "first_speed_m_s": 0.26
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "low",
+    "side": "touch right",
+    "pace": 0.58
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.135,
+   "remark": ""
+  },
+  {
+   "n": 17,
+   "name": "os97_17",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.8069048514253336,
+   "terms": {
+    "stop": 0.169,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.01,
+    "heading": 0.051,
+    "speed": 0.54,
+    "aim": 0.021,
+    "named": 0.0,
+    "spin": 0.016
+   },
+   "stop_off": 0.020578173473809844,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch right",
+    0.24639724522311504
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.083,
+    "ours_before": 0.765,
+    "film_off_the_cue": 0.97,
+    "film_before": 0.86,
+    "free_before": 0.733,
+    "free_pace": 0.242
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch right",
+    "pace": 0.21
+   },
+   "decided": {
+    "height": "edit",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.432,
+   "remark": ""
+  },
+  {
+   "n": 18,
+   "name": "os97_18",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "start, finish and part of the run",
+   "loss": 0.07796580729886313,
+   "terms": {
+    "stop": 0.001,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.024,
+    "aim": 0.0,
+    "named": 0.0,
+    "spin": 0.053
+   },
+   "stop_off": 0.001745359552009125,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch right",
+    0.5762032037826387
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.704,
+    "ours_before": 3.342,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch right",
+    "pace": 0.6
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.507,
+   "remark": ""
+  },
+  {
+   "n": 19,
+   "name": "os97_19",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.478815560294984,
+   "terms": {
+    "stop": 0.04,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.011,
+    "heading": 0.184,
+    "speed": 0.036,
+    "aim": 0.07,
+    "named": 0.006,
+    "spin": 0.132
+   },
+   "stop_off": 0.009986532475552059,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4347100347882763
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.232,
+    "ours_before": 1.924,
+    "film_off_the_cue": 1.98,
+    "film_before": 1.98,
+    "free_before": 1.813,
+    "free_pace": 0.427
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit's pace bar shows 0.32, ours 0.43"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.32
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.632,
+   "remark": ""
+  },
+  {
+   "n": 20,
+   "name": "os97_20",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.7459347433509967,
+   "terms": {
+    "stop": 0.302,
+    "order": 0.0,
+    "places": 0.001,
+    "times": 0.001,
+    "path": 0.138,
+    "heading": 0.229,
+    "speed": 0.0,
+    "aim": 0.053,
+    "named": 0.0,
+    "spin": 0.022
+   },
+   "stop_off": 0.027463940425850996,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.38603069528420414
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.108,
+    "ours_before": 1.8,
+    "film_off_the_cue": 1.8,
+    "film_before": 1.8,
+    "free_before": 1.787,
+    "free_pace": 0.384
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0086,
+    "points": 84,
+    "length_m": 0.7,
+    "first_speed_m_s": 0.35
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch left",
+    "pace": 0.31
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.813,
+   "remark": ""
+  },
+  {
+   "n": 21,
+   "name": "os97_21",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.2748194260223093,
+   "terms": {
+    "stop": 0.004,
+    "order": 0.0,
+    "places": 0.003,
+    "times": 0.117,
+    "path": 0.009,
+    "heading": 0.0,
+    "speed": 0.006,
+    "aim": 0.036,
+    "named": 0.004,
+    "spin": 0.097
+   },
+   "stop_off": 0.003187908293474371,
+   "cushions_ok": true,
+   "ours": [
+    "right"
+   ],
+   "film": [
+    "right"
+   ],
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.4511994688012706
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.45,
+    "ours_before": 2.136,
+    "film_off_the_cue": 2.16,
+    "film_before": 2.16,
+    "free_before": 2.091,
+    "free_pace": 0.447
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0084,
+    "points": 41,
+    "length_m": 0.29,
+    "first_speed_m_s": 0.23
+   },
+   "against_edit": [
+    "the edit's pace bar shows 0.34, ours 0.45"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch left",
+    "pace": 0.34
+   },
+   "decided": {
+    "height": "edit",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.385,
+   "remark": ""
+  },
+  {
+   "n": 22,
+   "name": "os97_22",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 0.9862213682707693,
+   "terms": {
+    "stop": 0.195,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.054,
+    "path": 0.074,
+    "heading": 0.001,
+    "speed": 0.403,
+    "aim": 0.026,
+    "named": 0.108,
+    "spin": 0.125
+   },
+   "stop_off": 0.02205921809248712,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch left",
+    0.4967897202898851
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.738,
+    "ours_before": 2.407,
+    "film_off_the_cue": 2.66,
+    "film_before": 2.66,
+    "free_before": 2.392,
+    "free_pace": 0.495
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height mid-low, the film low"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.46
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.376,
+   "remark": ""
+  },
+  {
+   "n": 23,
+   "name": "os97_23",
+   "ball": "red",
+   "pocket": "top_left",
+   "seen": "start, finish and part of the run",
+   "loss": 1.2208994532079134,
+   "terms": {
+    "stop": 0.05,
+    "order": 0.0,
+    "places": 0.05,
+    "times": 0.0,
+    "path": 0.034,
+    "aim": 0.032,
+    "named": 1.016,
+    "spin": 0.038
+   },
+   "stop_off": 0.011229684175893683,
+   "cushions_ok": true,
+   "ours": [
+    "left"
+   ],
+   "film": [
+    "left"
+   ],
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.3807300188011676
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.026,
+    "ours_before": 1.68,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height centre, the film mid-high",
+    "the edit's pace bar shows 0.28, ours 0.38"
+   ],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.28
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.41,
+   "remark": ""
+  },
+  {
+   "n": 24,
+   "name": "os97_24",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 14.014315240570514,
+   "terms": {
+    "stop": 9.943,
+    "order": 0.0,
+    "places": 0.746,
+    "times": 0.842,
+    "path": 1.845,
+    "heading": 0.25,
+    "speed": 0.0,
+    "aim": 0.345,
+    "named": 0.0,
+    "spin": 0.042
+   },
+   "stop_off": 0.15766471082469022,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": {
+    "why": "it stops 16 cm from the film's",
+    "stop_off_m": 0.158
+   },
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.44276193941940795
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.527,
+    "ours_before": 2.065,
+    "film_off_the_cue": 2.25,
+    "film_before": 2.07,
+    "free_before": 2.342,
+    "free_pace": 0.477
+   },
+   "rolling_leg": null,
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-high",
+    "side": "touch left",
+    "pace": 0.39
+   },
+   "decided": {
+    "height": "edit",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.03,
+   "remark": "The film's cue ball comes off the first red 36 to 38 degrees from its line, passes the last red on its far side, brushes it and runs on 12 cm. On our table a rolling ball leaves a red no more than 32 to 33 degrees off its line, so ours runs into the middle of the last red, about 5 cm from where the film's brushed it, and stops there. Of 1,500 strikes tried about the fitted one, the 50 that touch both reds all stop 15 to 20 cm from the film's in the same way."
+  },
+  {
+   "n": 25,
+   "name": "os97_25",
+   "ball": "red",
+   "pocket": "middle_right",
+   "seen": "all",
+   "loss": 0.2891444984403925,
+   "terms": {
+    "stop": 0.034,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.006,
+    "heading": 0.077,
+    "aim": 0.078,
+    "named": 0.0,
+    "spin": 0.094
+   },
+   "stop_off": 0.009277039458309462,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.38520487245928614
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.934,
+    "ours_before": 1.85,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0086,
+    "points": 47,
+    "length_m": 0.28,
+    "first_speed_m_s": 0.23
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.43
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.672,
+   "remark": ""
+  },
+  {
+   "n": 26,
+   "name": "os97_26",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 0.4111520214574973,
+   "terms": {
+    "stop": 0.005,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.012,
+    "path": 0.005,
+    "heading": 0.072,
+    "speed": 0.245,
+    "aim": 0.042,
+    "named": 0.0,
+    "spin": 0.029
+   },
+   "stop_off": 0.003361236129790952,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch left",
+    0.352438789681244
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.823,
+    "ours_before": 1.332,
+    "film_off_the_cue": 1.62,
+    "film_before": 1.24,
+    "free_before": 1.339,
+    "free_pace": 0.353
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0086,
+    "points": 113,
+    "length_m": 1.17,
+    "first_speed_m_s": 0.45
+   },
+   "against_edit": [
+    "the edit's pace bar shows 0.25, ours 0.35"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.25
+   },
+   "decided": {
+    "height": "edit",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.363,
+   "remark": ""
+  },
+  {
+   "n": 27,
+   "name": "os97_27",
+   "ball": "red",
+   "pocket": "top_right",
+   "seen": "start, finish and part of the run",
+   "loss": 0.06645957744323577,
+   "terms": {
+    "stop": 0.002,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.002,
+    "aim": 0.0,
+    "named": 0.005,
+    "spin": 0.056
+   },
+   "stop_off": 0.0023623014508365996,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.5434401842600176
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.384,
+    "ours_before": 2.937,
+    "film_off_the_cue": null,
+    "film_before": null
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit's pace bar shows 0.43, ours 0.54"
+   ],
+   "first_seen": false,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.43
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.493,
+   "remark": ""
+  },
+  {
+   "n": 28,
+   "name": "os97_28",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 1.1597957878386407,
+   "terms": {
+    "stop": 0.049,
+    "order": 0.0,
+    "places": 0.013,
+    "times": 0.615,
+    "path": 0.009,
+    "heading": 0.064,
+    "speed": 0.0,
+    "aim": 0.04,
+    "named": 0.274,
+    "spin": 0.095
+   },
+   "stop_off": 0.011059955123582465,
+   "cushions_ok": true,
+   "ours": [
+    "top",
+    "left"
+   ],
+   "film": [
+    "top",
+    "left"
+   ],
+   "all_ours": [
+    "top",
+    "left"
+   ],
+   "all_film": [
+    "top",
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.5684756107905021
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.468,
+    "ours_before": 3.282,
+    "film_off_the_cue": 3.28,
+    "film_before": 3.28,
+    "free_before": 3.282,
+    "free_pace": 0.568
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0086,
+    "points": 60,
+    "length_m": 0.42,
+    "first_speed_m_s": 0.28
+   },
+   "against_edit": [
+    "the edit names the height low, the film mid-low"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "low",
+    "side": "touch left",
+    "pace": 0.54
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.335,
+   "remark": ""
+  },
+  {
+   "n": 29,
+   "name": "os97_29",
+   "ball": "red",
+   "pocket": "middle_right",
+   "seen": "all",
+   "loss": 0.7261358744488786,
+   "terms": {
+    "stop": 0.016,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.021,
+    "heading": 0.149,
+    "speed": 0.088,
+    "aim": 0.262,
+    "named": 0.108,
+    "spin": 0.083
+   },
+   "stop_off": 0.006385128782438095,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "centre",
+    0.57051425655339
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.527,
+    "ours_before": 3.106,
+    "film_off_the_cue": 3.3,
+    "film_before": 3.25,
+    "free_before": 2.819,
+    "free_pace": 0.552
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0085,
+    "points": 54,
+    "length_m": 0.38,
+    "first_speed_m_s": 0.26
+   },
+   "against_edit": [
+    "the edit names the side touch left, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.54
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.76,
+   "remark": ""
+  },
+  {
+   "n": 30,
+   "name": "os97_30",
+   "ball": "black",
+   "pocket": "top_left",
+   "seen": "all",
+   "loss": 1.3885174979667776,
+   "terms": {
+    "stop": 0.406,
+    "order": 0.0,
+    "places": 0.415,
+    "times": 0.128,
+    "path": 0.244,
+    "heading": 0.016,
+    "speed": 0.0,
+    "aim": 0.003,
+    "named": 0.018,
+    "spin": 0.159
+   },
+   "stop_off": 0.03184840059402415,
+   "cushions_ok": true,
+   "ours": [
+    "top",
+    "right"
+   ],
+   "film": [
+    "top",
+    "right"
+   ],
+   "all_ours": [
+    "top",
+    "right"
+   ],
+   "all_film": [
+    "top",
+    "right"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch right",
+    0.5543765830826564
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.125,
+    "ours_before": 2.821,
+    "film_off_the_cue": 2.82,
+    "film_before": 2.82,
+    "free_before": 2.803,
+    "free_pace": 0.552
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0089,
+    "points": 125,
+    "length_m": 1.78,
+    "first_speed_m_s": 0.56
+   },
+   "against_edit": [
+    "the edit's pace bar shows 0.43, ours 0.55"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "low",
+    "side": "touch right",
+    "pace": 0.43
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.545,
+   "remark": ""
+  },
+  {
+   "n": 31,
+   "name": "os97_31",
+   "ball": "yellow",
+   "pocket": "baulk_right",
+   "seen": "all",
+   "loss": 1.7127951860554196,
+   "terms": {
+    "stop": 0.026,
+    "order": 0.0,
+    "places": 0.497,
+    "times": 0.568,
+    "path": 0.185,
+    "heading": 0.008,
+    "speed": 0.362,
+    "aim": 0.029,
+    "named": 0.0,
+    "spin": 0.037
+   },
+   "stop_off": 0.008093051587365022,
+   "cushions_ok": true,
+   "ours": [
+    "right"
+   ],
+   "film": [
+    "right"
+   ],
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch left",
+    0.37136378031592393
+   ],
+   "speeds": {
+    "ours_off_the_cue": 1.955,
+    "ours_before": 1.417,
+    "film_off_the_cue": 1.65,
+    "film_before": 1.3,
+    "free_before": 1.437,
+    "free_pace": 0.375
+   },
+   "rolling_leg": {
+    "roll_friction": 0.008,
+    "points": 89,
+    "length_m": 0.74,
+    "first_speed_m_s": 0.35
+   },
+   "against_edit": [],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.28
+   },
+   "decided": {
+    "height": "edit",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.42,
+   "remark": ""
+  },
+  {
+   "n": 32,
+   "name": "os97_32",
+   "ball": "green",
+   "pocket": "baulk_left",
+   "seen": "all",
+   "loss": 3.3024555778269074,
+   "terms": {
+    "stop": 0.083,
+    "order": 0.0,
+    "places": 0.86,
+    "times": 0.5,
+    "path": 0.517,
+    "heading": 0.08,
+    "speed": 0.996,
+    "aim": 0.142,
+    "named": 0.108,
+    "spin": 0.015
+   },
+   "stop_off": 0.014433213351070655,
+   "cushions_ok": true,
+   "ours": [
+    "baulk",
+    "right"
+   ],
+   "film": [
+    "baulk",
+    "right"
+   ],
+   "all_ours": [
+    "baulk",
+    "right"
+   ],
+   "all_film": [
+    "baulk",
+    "right"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.6795241273796271
+   ],
+   "speeds": {
+    "ours_off_the_cue": 4.965,
+    "ours_before": 4.679,
+    "film_off_the_cue": 4.07,
+    "film_before": 4.07,
+    "free_before": 4.589,
+    "free_pace": 0.669
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0084,
+    "points": 45,
+    "length_m": 0.25,
+    "first_speed_m_s": 0.22
+   },
+   "against_edit": [
+    "the edit names the height centre, the film mid-high"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.62
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.72,
+   "remark": ""
+  },
+  {
+   "n": 33,
+   "name": "os97_33",
+   "ball": "brown",
+   "pocket": "baulk_left",
+   "seen": "start, finish and part of the run",
+   "loss": 1.8322501612659472,
+   "terms": {
+    "stop": 0.09,
+    "order": 0.0,
+    "places": 0.021,
+    "times": 1.206,
+    "path": 0.028,
+    "heading": 0.308,
+    "speed": 0.056,
+    "aim": 0.006,
+    "named": 0.108,
+    "spin": 0.008
+   },
+   "stop_off": 0.01500617284011648,
+   "cushions_ok": true,
+   "ours": [
+    "left"
+   ],
+   "film": [
+    "left"
+   ],
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "centre",
+    "touch right",
+    0.6054262119358352
+   ],
+   "speeds": {
+    "ours_off_the_cue": 4.184,
+    "ours_before": 3.821,
+    "film_off_the_cue": 3.69,
+    "film_before": 3.69,
+    "free_before": 3.789,
+    "free_pace": 0.603
+   },
+   "rolling_leg": {
+    "roll_friction": 0.0084,
+    "points": 43,
+    "length_m": 0.3,
+    "first_speed_m_s": 0.25
+   },
+   "against_edit": [
+    "the edit names the height mid-low, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch right",
+    "pace": 0.56
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.442,
+   "remark": ""
+  },
+  {
+   "n": 34,
+   "name": "os97_34",
+   "ball": "blue",
+   "pocket": "middle_right",
+   "seen": "all",
+   "loss": 0.7485806767334047,
+   "terms": {
+    "stop": 0.027,
+    "order": 0.0,
+    "places": 0.0,
+    "times": 0.0,
+    "path": 0.008,
+    "heading": 0.323,
+    "speed": 0.039,
+    "aim": 0.178,
+    "named": 0.108,
+    "spin": 0.066
+   },
+   "stop_off": 0.008183554637798882,
+   "cushions_ok": true,
+   "ours": [],
+   "film": [],
+   "all_ours": [],
+   "all_film": [],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "centre",
+    0.5196653250697938
+   ],
+   "speeds": {
+    "ours_off_the_cue": 3.122,
+    "ours_before": 2.805,
+    "film_off_the_cue": 2.89,
+    "film_before": 2.89,
+    "free_before": 2.503,
+    "free_pace": 0.497
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the side touch left, the film centre"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch left",
+    "pace": 0.43
+   },
+   "decided": {
+    "height": "film",
+    "side": "film",
+    "pace": "film"
+   },
+   "q": 0.659,
+   "remark": ""
+  },
+  {
+   "n": 35,
+   "name": "os97_35",
+   "ball": "pink",
+   "pocket": "top_right",
+   "seen": "all",
+   "loss": 3.364163597471458,
+   "terms": {
+    "stop": 0.572,
+    "order": 0.0,
+    "places": 0.376,
+    "times": 0.051,
+    "path": 0.427,
+    "heading": 0.01,
+    "speed": 0.593,
+    "aim": 0.292,
+    "named": 0.863,
+    "spin": 0.18
+   },
+   "stop_off": 0.03782205929789604,
+   "cushions_ok": true,
+   "ours": [
+    "left"
+   ],
+   "film": [
+    "left"
+   ],
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "low",
+    "touch right",
+    0.5192384075412512
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.777,
+    "ours_before": 2.441,
+    "film_off_the_cue": 2.76,
+    "film_before": 2.76,
+    "free_before": 2.382,
+    "free_pace": 0.516
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height mid-low, the film low"
+   ],
+   "first_seen": true,
+   "stop_unseen": false,
+   "named": {
+    "height": "mid-low",
+    "side": "touch right",
+    "pace": 0.44
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.923,
+   "remark": ""
+  },
+  {
+   "n": 36,
+   "name": "os97_36",
+   "ball": "black",
+   "pocket": "top_right",
+   "seen": "start, finish and part of the run",
+   "loss": 0.4211106904186066,
+   "terms": {
+    "last_seen": 0.035,
+    "order": 0.0,
+    "places": 0.001,
+    "times": 0.0,
+    "path": 0.004,
+    "heading": 0.004,
+    "speed": 0.007,
+    "aim": 0.013,
+    "named": 0.293,
+    "spin": 0.064
+   },
+   "stop_off": null,
+   "cushions_ok": true,
+   "ours": [
+    "top"
+   ],
+   "film": [
+    "top"
+   ],
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "required": [],
+   "loose": null,
+   "moves": [],
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4999859246530826
+   ],
+   "speeds": {
+    "ours_off_the_cue": 2.955,
+    "ours_before": 2.561,
+    "film_off_the_cue": 2.53,
+    "film_before": 2.53,
+    "free_before": 2.613,
+    "free_pace": 0.503
+   },
+   "rolling_leg": null,
+   "against_edit": [
+    "the edit names the height centre, the film mid-low"
+   ],
+   "first_seen": true,
+   "stop_unseen": true,
+   "named": {
+    "height": "centre",
+    "side": "touch left",
+    "pace": 0.43
+   },
+   "decided": {
+    "height": "film",
+    "side": "edit",
+    "pace": "film"
+   },
+   "q": 0.591,
+   "remark": ""
+  }
+ ]
+}

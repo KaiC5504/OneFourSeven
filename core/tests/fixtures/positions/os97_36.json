@@ -1,0 +1,56 @@
+{
+  "name": "os97_36",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 36 of the break: the black into the top right corner. Seen at its start and finish and in part between: the fit holds what was seen. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_36.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The film ends with the cue ball still rolling: `last_seen` is its last place on film and there is no stop to hold. A cushion with `how` in place of a time is not on film: the cushion the cue ball was about to meet when the film ends. Where the film and the edit differ the film wins: the edit names the height centre, the film mid-low.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          1.1963,
+          0.5146
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4582,
+          0.0019
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": -1.0795925624578437,
+    "tip_x": -0.1736,
+    "tip_y": -0.0929,
+    "elevation_rad": 0.0,
+    "speed_m_s": 2.298
+  },
+  "measured": {
+    "cushions": [
+      {
+        "cushion": "top",
+        "r": [
+          1.758,
+          0.065
+        ],
+        "how": "not on film: the cushion the cue ball was about to meet when the film ends"
+      }
+    ],
+    "stop_unseen": true,
+    "last_seen": {
+      "r": [
+        1.712,
+        0.063
+      ],
+      "speed_m_s": 0.2,
+      "t_s": 1.1
+    },
+    "object_ball": 1,
+    "allowed_on_the_way": [],
+    "pocket": "top_right"
+  }
+}

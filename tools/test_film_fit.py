@@ -62,6 +62,9 @@ SHOT = {
 }
 
 
+ROLL = 0.009 * 9.81  # roll_friction times gravity, as core/data/table_params.json has them
+
+
 def seg(t0, r, v=(0.0, 0.0), motion="rolling"):
     return {"t0": t0, "start": {"ball": "cue", "index": 0, "motion": motion if any(v) else "stationary", "pocket": -1,
                                 "r": list(r), "v": list(v), "w": [0.0, 0.0, 0.0]}}
@@ -71,7 +74,8 @@ def record(cue=None, events=None, end=(0.9, -0.1), cue_pocket=-1, object_pocket=
            layout=None):
     """A simulator record of the shot above as ofs_sim_cli writes one, with whatever is changed."""
     heading = math.radians(30.0)
-    cue = cue or [seg(0.0, (0.0, -0.3), (0.0, 2.0)), seg(0.4, CONTACT, (math.cos(heading), math.sin(heading))),
+    # struck so as to reach the first red, rolling, at the film's 2.0 m/s
+    cue = cue or [seg(0.0, (0.0, -0.3), (0.0, 2.0 + ROLL * 0.4)), seg(0.4, CONTACT, (math.cos(heading), math.sin(heading))),
                   seg(2.4, (1.758, 0.3), (-0.3, -0.5)), seg(3.4, (1.2, -0.2475), (-0.2, 0.1)), seg(4.5, end)]
     events = events if events is not None else [
         {"kind": "strike", "a": 0, "b": -1, "t": 0.0}, {"kind": "ball_ball", "a": 0, "b": 1, "t": 0.4},
@@ -82,6 +86,10 @@ def record(cue=None, events=None, end=(0.9, -0.1), cue_pocket=-1, object_pocket=
              {"r": [1.1, -0.35], "pocket": -1}] + [{"r": b["r"], "pocket": -1} for b in layout[3:]]
     still = [[seg(0.0, b["r"])] for b in layout[1:]]
     return {"t_end": 6.0, "aim": 1.5, "events": events, "segments": [cue] + still, "final": {"balls": balls}}
+
+
+def in_order(events):
+    return sorted(events, key=lambda e: e["t"])
 
 
 def made_shot(**changes):
@@ -175,12 +183,123 @@ class BreakScoring(unittest.TestCase):
         self.assertEqual(self.score(rec)[1]["terms"]["order"], fitshot.ORDER_COST)
         part = made_shot(seen="start, finish and part of the run")
         self.assertEqual(self.score(rec, shot=part)[1]["terms"]["order"], 0.0)
-        self.assertIn("not seen whole", part.judge(self.score(rec, shot=part)[1])["loose"]["why"])
+        # after the cannon it is scored but not held, as C15 holds none there
+        self.assertIsNone(self.shot.judge(self.score(rec)[1])["loose"])
+        # before the cannon it is held: a fault when the run was seen whole, unprovable when not
+        cue = record()["segments"][0]
+        cue.insert(2, seg(1.4, (0.866, 0.86275), (0.9, -0.4)))
+        early = record(cue=cue, events=in_order(record()["events"] + [{"kind": "ball_line", "a": 0, "b": -1, "t": 1.4}]))
+        self.assertIn("left, top where the film's takes top", self.shot.judge(self.score(early)[1])["loose"]["why"])
+        self.assertIn("not seen whole", part.judge(self.score(early, shot=part)[1])["loose"]["why"])
+
+    def test_a_cushion_is_a_turn_of_five_degrees(self):
+        # the cue ball brushes the left cushion on its way to the top one and runs on 3 degrees off its line
+        heading = math.radians(27.0)
+        cue = record()["segments"][0]
+        cue.insert(2, seg(1.4, (0.866, 0.86275), (0.8 * math.cos(heading), 0.8 * math.sin(heading))))
+        rec = record(cue=cue, events=in_order(record()["events"] + [{"kind": "ball_line", "a": 0, "b": -1, "t": 1.4}]))
+        loss, info = self.score(rec)
+        self.assertEqual([c["cushion"] for c in info["m"]["cushions"]], ["top"])
+        self.assertEqual([(c["cushion"], round(c["turn"])) for c in info["m"]["glancing"]], [("left", 3)])
+        self.assertEqual(info["terms"]["order"], 0.0)
+        self.assertIsNone(self.shot.judge(info)["loose"])
+        # the film's own glancing touch is left out the same way
+        events = SHOT["events"][:1] + [{"kind": "cushion", "t": 1.4, "r": [0.866, 0.86275], "with": "left",
+                                        "heading_in_deg": 30.0, "heading_out_deg": 27.0}] + SHOT["events"][1:]
+        self.assertEqual([c[0] for c in made_shot(events=events).film_held], ["top"])
+
+    def test_a_jaw_is_its_cushions(self):
+        lines, arcs = fitshot.SHAPE["lines"], fitshot.SHAPE["arcs"]
+        self.assertEqual({fitshot.nose_of_line(l)[0] for l in lines if l.get("kind") == "nose"},
+                         {"top", "baulk", "left", "right"})
+        top = next(l for l in lines if l["name"] == "top")
+        self.assertEqual(fitshot.nose_of_line(top), ("top", False))
+        named = {a["name"]: fitshot.nose_of_arc(a) for a in arcs}
+        self.assertEqual(named["top_left_jaw_left"], "left")
+        self.assertEqual(sorted(set(named.values())), ["baulk", "left", "right", "top"])
+        # a pocket's facing runs on from a jaw and is that jaw's cushion
+        for l in lines:
+            if l.get("kind") != "nose":
+                cushion, jaw = fitshot.nose_of_line(l)
+                self.assertTrue(jaw)
+                self.assertIn(cushion, ("top", "baulk", "left", "right"), l["name"])
+        # a record that says which part of the outline was met is named from it, not from the place
+        rec = record(events=[dict(e, body=arcs.index(next(a for a in arcs if a["name"] == "top_left_jaw_left")),
+                                  kind="ball_arc") if e["kind"] == "ball_line" else e for e in record()["events"]])
+        touch = self.score(rec)[1]["m"]["cushions"][0]
+        self.assertEqual((touch["cushion"], touch["jaw"]), ("left", True))
+
+    def test_every_ball_the_films_cue_ball_met(self):
+        # the film's cue ball brushes ball 3 after the cannon: ours must reach both
+        events = SHOT["events"][:3] + [{"kind": "ball", "t": 3.9, "r": [0.1, 0.1], "with": "red", "ball_at": [0.05, 0.12]}] \
+            + SHOT["events"][3:]
+        shot = made_shot(events=events)
+        self.assertEqual((shot.cannon_i, shot.touchable), (3, {1, 2, 3}))
+        loss, info = self.score(record(), shot=shot)
+        self.assertFalse(info["ok"])
+        self.assertTrue(any("from red (ball 3)" in r for r in info["required"]), info["required"])
+        both = record(events=record()["events"] + [{"kind": "ball_ball", "a": 0, "b": 3, "t": 3.9}])
+        self.assertTrue(self.score(both, shot=shot)[1]["ok"])
+
+    def test_a_kiss_before_the_pot(self):
+        # the film's cue ball touches ball 3 first and is turned into the red it pots
+        events = [{"kind": "ball", "t": 0.3, "r": [0.03, 0.07], "with": "red", "ball_at": [0.05, 0.12]}] + SHOT["events"]
+        shot = made_shot(events=events)
+        self.assertEqual((shot.first_i, shot.object, shot.cannon_i), (3, 1, 2))
+        self.assertIn(3, shot.touchable)
+        straight = self.score(record(), shot=shot)[1]
+        self.assertTrue(any("first ball is red (ball 1)" in r for r in straight["required"]), straight["required"])
+        kissed = record(events=record()["events"][:1] + [{"kind": "ball_ball", "a": 0, "b": 3, "t": 0.3}] + record()["events"][1:])
+        self.assertTrue(self.score(kissed, shot=shot)[1]["ok"])
+
+    def test_a_strike_in_a_cutaway_has_no_times(self):
+        shot = made_shot(events=SHOT["events"][1:], seen="start, finish and part of the run")
+        self.assertFalse(shot.first_seen)
+        # the red met on film is the cannon, not the first ball
+        self.assertEqual((shot.first_i, shot.cannon_i, shot.t_first), (1, 2, 0.0))
+        cue = record()["segments"][0]
+        cue[2] = seg(2.9, (1.758, 0.3), (-0.3, -0.5))
+        events = [dict(e, t=2.9) if e["kind"] == "ball_line" else e for e in record()["events"]]
+        self.assertEqual(self.score(record(cue=cue, events=events), shot=shot)[1]["terms"]["times"], 0.0)
+
+    def test_the_track_between_the_events(self):
+        # the film's points lie on the made-up record's line off the first red, then 5 cm to one side of it
+        on = [[CONTACT[0] + 0.1 * k * math.cos(math.radians(30.0)), CONTACT[1] + 0.1 * k * math.sin(math.radians(30.0))]
+              for k in range(1, 8)]
+        path = lambda pts: [{"t": 0.0, "r": [0.0, -0.3]}] + [{"t": 0.5 + 0.1 * k, "r": p} for k, p in enumerate(pts)]
+        self.assertAlmostEqual(self.score(record(), shot=made_shot(cue_path=path(on)))[1]["terms"]["path"], 0.0, delta=0.02)
+        off = [[p[0] + 0.05 * math.sin(math.radians(30.0)), p[1] - 0.05 * math.cos(math.radians(30.0))] for p in on]
+        self.assertAlmostEqual(self.score(record(), shot=made_shot(cue_path=path(off)))[1]["terms"]["path"],
+                               fitshot.PATH_WEIGHT, delta=0.15)
+
+    def test_the_speed_into_the_first_ball(self):
+        values = fitshot.table_values()
+        self.assertAlmostEqual(values["roll_friction"] * values["gravity_m_s2"], ROLL, places=12)
+        self.assertAlmostEqual(self.score(record())[1]["terms"]["speed"], 0.0, places=12)
+        # 15 per cent slower than the film's 2.0 m/s costs one place
+        cue = record()["segments"][0]
+        cue[0] = seg(0.0, (0.0, -0.3), (0.0, 1.7 + ROLL * 0.4))
+        self.assertAlmostEqual(self.score(record(cue=cue))[1]["terms"]["speed"], 1.0, places=6)
+        # a run to the first ball that was not measured says nothing
+        self.assertNotIn("speed", self.score(record(cue=cue), shot=made_shot(cue_speed_before=None))[1]["terms"])
+        free = made_shot()
+        free.speed_held = False
+        self.assertNotIn("speed", self.score(record(cue=cue), shot=free)[1]["terms"])
 
     def test_the_heading_off_the_first_ball(self):
         cue = record()["segments"][0]
         cue[1] = seg(0.4, CONTACT, (math.cos(math.radians(40.0)), math.sin(math.radians(40.0))))
         self.assertAlmostEqual(self.score(record(cue=cue))[1]["terms"]["heading"], 4.0, places=4)
+
+    def test_a_heading_read_over_a_short_run_is_weak(self):
+        # the film's cue ball crept 1.2 cm in the 0.12 s after the red: its heading is good to 30 degrees, not 5
+        slow = made_shot(after_contact={"speed": 0.1, "heading_deg": 30.0, "over_s": 0.12})
+        self.assertAlmostEqual(slow.after_heading_err, math.degrees(math.atan2(fitshot.HEADING_PLACE_M, 0.012)), places=9)
+        self.assertEqual(self.shot.after_heading_err, fitshot.HEADING_DEG)
+        cue = record()["segments"][0]
+        cue[1] = seg(0.4, CONTACT, (math.cos(math.radians(40.0)), math.sin(math.radians(40.0))))
+        self.assertAlmostEqual(self.score(record(cue=cue), shot=slow)[1]["terms"]["heading"],
+                               (10.0 / slow.after_heading_err) ** 2, places=4)
 
     def test_times_are_weak_against_places(self):
         cue = record()["segments"][0]
@@ -217,6 +336,136 @@ class BreakScoring(unittest.TestCase):
         self.assertEqual(self.score(record(), (self.speed, -0.2 * lim, -0.25 * lim), low)[1]["terms"]["named"], 0.0)
         # inside the band but on its edge: the margin pulls the fit off it
         self.assertGreater(self.score(record(), (self.speed, -0.2 * lim, -0.11 * lim), low)[1]["terms"]["named"], 0.0)
+
+    def test_a_tip_is_kept_clear_of_the_strips_band_edges(self):
+        lim, shot = 0.55, self.shot
+        for f, want in ((0.347, 0.32), (0.36, 0.38), (-0.09, -0.11), (-0.07, -0.05), (0.2, 0.2), (0.0, 0.0)):
+            self.assertAlmostEqual(shot.clear_of_edges(f * lim, (0.08, 0.35)) / lim, want, places=9, msg=f)
+        self.assertAlmostEqual(shot.clear_of_edges(0.44 * lim, (0.10, 0.45)) / lim, 0.42, places=9)
+        self.assertEqual(fitshot.side_of(shot.clear_of_edges(0.347 * lim, (0.08, 0.35)) / lim), fitshot.side_of(0.347))
+
+
+@unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
+class TheAim(unittest.TestCase):
+    """The object ball is sent into the range of directions that drop on our table, wherever the drop
+    centre lies in it: here the made-up red drops only from 1.2 to 3.9 degrees left of that line."""
+
+    def drops(self, shot, lo, hi, least=0.0):
+        calls = []
+
+        def alone(heading, speed, params=None):
+            calls.append(heading)
+            return speed >= least and lo(speed) <= heading <= hi(speed)
+        shot.object_alone = alone
+        return calls
+
+    def test_the_range_that_drops(self):
+        shot = made_shot()
+        centre = shot.centre_heading
+        self.assertAlmostEqual(centre, 90.0, places=6)
+        calls = self.drops(shot, lambda s: centre + 1.2, lambda s: centre + 3.9)
+        lo, hi = shot.window_at(5)
+        self.assertAlmostEqual(lo, centre + 1.2, delta=0.03)
+        self.assertAlmostEqual(hi, centre + 3.9, delta=0.03)
+        self.assertGreater(lo, centre)
+        tried = len(calls)
+        shot.window_at(5)
+        self.assertEqual(len(calls), tried)
+
+    def test_a_narrow_range_and_none(self):
+        shot = made_shot()
+        centre = shot.centre_heading
+        self.drops(shot, lambda s: centre + 0.2, lambda s: centre + 0.7)
+        lo, hi = shot.window_at(5)
+        self.assertAlmostEqual(lo, centre + 0.2, delta=0.03)
+        self.assertAlmostEqual(hi, centre + 0.7, delta=0.03)
+        self.drops(shot, lambda s: 1000.0, lambda s: 1001.0)
+        self.assertIsNone(shot.window_at(6))
+
+    def test_of_two_ranges_the_one_the_film_ran_in(self):
+        shot = made_shot(object_ball=dict(SHOT["object_ball"], heading_out_deg=84.0))
+        calls = []
+
+        def alone(heading, speed, params=None):
+            return 83.0 <= heading <= 85.0 or 90.0 <= heading <= 96.0
+        shot.object_alone = alone
+        lo, hi = shot.window_at(5)
+        self.assertAlmostEqual(lo, 83.0, delta=0.03)
+        self.assertAlmostEqual(hi, 85.0, delta=0.03)
+
+    def test_between_the_speeds_tried(self):
+        shot = made_shot()
+        centre = shot.centre_heading
+        self.drops(shot, lambda s: centre + s, lambda s: centre + s + 2.0, least=0.5)
+        a, b = fitshot.WINDOW_SPEEDS[5], fitshot.WINDOW_SPEEDS[6]
+        lo, hi = shot.pot_window(math.sqrt(a * b))
+        self.assertAlmostEqual(lo, centre + (a + b) / 2.0, delta=0.03)
+        self.assertAlmostEqual(hi - lo, 2.0, delta=0.05)
+        # too slow to get there at the speed below: the range of the speed above is aimed for
+        self.assertIsNone(shot.window_at(3))
+        self.assertAlmostEqual(shot.pot_window(0.45)[0], centre + fitshot.WINDOW_SPEEDS[4], delta=0.03)
+        self.assertIsNone(shot.pot_window(0.25))
+
+    def test_the_target(self):
+        shot = made_shot()
+        window = (88.0, 92.0)
+        # not tracked: the middle of the range, its edge (kept 0.3 degrees inside) costing one place
+        self.assertEqual(shot.target(window, 0.5), (90.0, 0.0))
+        for q, want in ((1.0, 91.7), (0.0, 88.3)):
+            heading, cost = shot.target(window, q)
+            self.assertAlmostEqual(heading, want, places=9)
+            self.assertAlmostEqual(cost, 1.0, places=9)
+        self.assertEqual(shot.target(None, 0.5), (shot.centre_heading, 0.0))
+        # tracked: the filmed run, and moving off it costs by the degree
+        for filmed in (91.0, 91.0 - 360.0):
+            shot.object_heading = filmed
+            self.assertEqual(shot.target(window, 0.5), (91.0, 0.0))
+        heading, cost = shot.target(window, 0.6)
+        self.assertAlmostEqual(heading, 91.34, places=9)
+        self.assertAlmostEqual(cost, (0.34 / fitshot.OBJECT_HEADING_DEG) ** 2, places=9)
+        # a filmed run our pocket does not take: the nearest direction that drops
+        shot.object_heading = 95.0
+        self.assertEqual(shot.target(window, 0.5), (91.7, 0.0))
+
+    def test_the_aim_is_solved_for_that_direction(self):
+        shot = made_shot()
+        centre, obj, cue, r2 = shot.centre_heading, shot.object_r, shot.cue, 2 * fitshot.R
+        self.drops(shot, lambda s: centre + 1.2, lambda s: centre + 3.9)
+        aims = []
+
+        def sim(aim, tip_x, tip_y, speed, params=None):
+            # the red leaves along the line of centres, thrown 1.5 degrees
+            aims.append(aim)
+            ux, uy = math.cos(aim), math.sin(aim)
+            dx, dy = obj[0] - cue[0], obj[1] - cue[1]
+            along = dx * ux + dy * uy
+            across2 = dx * dx + dy * dy - along * along
+            if across2 >= r2 * r2:
+                return record(events=[], cue=[seg(0.0, cue, (ux, uy))])
+            s = along - math.sqrt(r2 * r2 - across2)
+            leaves = math.atan2(obj[1] - cue[1] - s * uy, obj[0] - cue[0] - s * ux) + math.radians(1.5)
+            rec = record()
+            rec["segments"][1] = [seg(0.0, obj), seg(0.4, obj, (1.2 * math.cos(leaves), 1.2 * math.sin(leaves)))]
+            return rec
+        shot.sim = sim
+        rec = shot.shoot_break(None, 2.0, 0.0, 0.0)
+        self.assertAlmostEqual(rec["want"], centre + 2.55, delta=0.03)
+        self.assertAlmostEqual(shot.object_leaving(rec)[0], rec["want"], delta=0.03)
+        self.assertEqual(rec["aim"], aims[-1])
+        self.assertEqual(rec["aim_cost"], 0.0)
+        self.assertLessEqual(len(aims), 4)
+        # the same strike again starts from the aim just found
+        del aims[:]
+        again = shot.shoot_break(None, 2.0, 0.0, 0.0)
+        self.assertEqual(len(aims), 1)
+        self.assertAlmostEqual(again["aim"], rec["aim"], places=6)
+        # q moves the object ball across the range
+        across = shot.shoot_break(None, 2.0, 0.0, 0.0, 0.9)
+        self.assertAlmostEqual(across["want"], centre + 2.55 + 0.4 * 2.1, delta=0.03)
+        # a strike played again from its fixture is charged what the fit charged it
+        self.assertGreater(across["aim_cost"], 0.5)
+        self.assertEqual(shot.aim_cost(across, 0.9), across["aim_cost"])
+        self.assertEqual(shot.aim_cost(rec, 0.5), 0.0)
 
 
 @unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
@@ -255,6 +504,77 @@ class Bands(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_NUMPY, "the film tools need numpy and scipy")
+class TheSearch(unittest.TestCase):
+    """fit_break on a made-up loss: a bowl about one strike, and nothing but missed points where
+    the object ball is sent outside `aims`."""
+    BEST = (2.3, 0.1, -0.2)
+
+    def fit(self, aims):
+        lo, hi = aims
+        asked = []
+
+        class Shot(fitshot.Shot):
+            def objective_break(self, params):
+                def f(x):
+                    speed, tx, ty, q = (float(c) for c in x)
+                    asked.append(q)
+                    if not (0.0 <= q <= 1.0 and fitshot.MIN_SPEED <= speed <= 6.5):
+                        return 1e4
+                    if not lo <= q <= hi:
+                        return fitshot.REQUIRED_COST
+                    best = TheSearch.BEST
+                    return (((speed - best[0]) / 0.1) ** 2 + ((tx - best[1]) / 0.05) ** 2 + ((ty - best[2]) / 0.05) ** 2
+                            + ((q - (lo + hi) / 2) / 0.1) ** 2)
+                return f
+
+            def shoot_break(self, params, speed, tx, ty, q=None):
+                return {"x": (speed, tx, ty, q)}
+
+            def score_break(self, rec, x):
+                return self.objective_break(None)(x), {"terms": {}}
+
+        loss, x, info, rec = Shot(None, tag="test", data=copy.deepcopy(SHOT)).fit_break()
+        return loss, x, asked
+
+    def test_from_the_middle_of_the_pot(self):
+        loss, x, asked = self.fit((0.3, 0.7))
+        self.assertLess(loss, 0.5)
+        for got, want in zip(x, self.BEST + (0.5,)):
+            self.assertAlmostEqual(got, want, delta=0.05)
+        # the grid was not laid again across the range
+        self.assertNotIn(fitshot.WIDER_AIMS[0], asked)
+
+    def test_free_of_the_films_speed(self):
+        # held to the film's speed the strike sits at 2.3 m/s; left free, the rest of the film wants 2.0
+        class Shot(fitshot.Shot):
+            def objective_break(self, params):
+                want = 2.3 if self.speed_held else 2.0
+                return lambda x: ((float(x[0]) - want) / 0.1) ** 2 + ((float(x[3]) - 0.5) / 0.2) ** 2
+
+            def shoot_break(self, params, speed, tx, ty, q=None):
+                return record(cue=[seg(0.0, (0.0, -0.3), (0.0, speed + ROLL * 0.4)), seg(0.4, CONTACT, (0.5, 0.3))])
+
+            def score_break(self, rec, x):
+                return self.objective_break(None)(x), {"required": self.missed, "terms": {}, "m": {"t0": 0.4}}
+
+        shot = Shot(None, tag="test", data=copy.deepcopy(SHOT))
+        shot.missed = []
+        best, before = shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5))
+        self.assertAlmostEqual(best[0], 2.0, delta=0.01)
+        self.assertAlmostEqual(before, best[0], places=6)
+        self.assertTrue(shot.speed_held)
+        shot.missed = ["the cue ball passes 3.0 cm from red (ball 2)"]
+        self.assertIsNone(shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5)))
+
+    def test_sets_out_again_from_across_the_range(self):
+        # only a ball sent near one side of the pocket lets the cue ball do what the film's did
+        loss, x, asked = self.fit((0.75, 0.95))
+        self.assertLess(loss, 0.5)
+        for got, want in zip(x, self.BEST + (0.85,)):
+            self.assertAlmostEqual(got, want, delta=0.05)
+        self.assertIn(fitshot.WIDER_AIMS[0], asked)
+
+
 class BallMovingSearch(unittest.TestCase):
     """Reds across the cue ball's way: ball 3 at (0.05, 0.12) before the first red, and in one test
     ball 4 just off its line after it. The stand-in refit clears a ball once it has moved `clear[i]`
@@ -386,7 +706,8 @@ class FixtureWriter(unittest.TestCase):
             path.write_text(json.dumps({"title": "T", "shots": [{"position": "os97_02", "ball": "black", "hint": "Screw back."},
                                                                  {"position": "os97_05", "ball": "red", "hint": "Kept."}]}))
             fx, row = self.write(record())
-            rows = [dict(row, n=2, name="os97_02", ball="black"), dict(row, n=1, name="os97_01"),
+            rows = [dict(row, n=2, name="os97_02", ball="black", speeds=dict(row["speeds"], free_before=1.8, free_pace=0.41)),
+                    dict(row, n=1, name="os97_01"),
                     {"n": 3, "name": "os97_03", "error": "ValueError: no stop"}]
             write_break.update_break(path, rows)
             shots = json.loads(path.read_text())["shots"]
@@ -394,8 +715,155 @@ class FixtureWriter(unittest.TestCase):
                                      {"position": "os97_02", "ball": "black", "hint": "Screw back."},
                                      {"position": "os97_05", "ball": "red", "hint": "Kept."}])
             table = write_break.report(rows, "T")
-            self.assertEqual(len([ln for ln in table.splitlines() if re.match(r"\| \d", ln)]), 3)
+            first_table = table.split("## The loose shots")[0]
+            self.assertEqual(len([ln for ln in first_table.splitlines() if re.match(r"\| \d", ln)]), 3)
             self.assertIn("error: ValueError: no stop", table)
+            for heading in ("## The loose shots", "## The 1997 cloth (recorded, not applied)",
+                            "## How much softer our table plays the break (recorded, not applied)"):
+                self.assertIn(heading, table)
+            self.assertIn("None: every shot takes the film's cushions", table)
+            # the made-up film's cue ball ran at 2.0 m/s before the red, as the made-up record's does
+            self.assertIn("| 1 | 2.00 | 2.00 | 1.00 | - | - | 0.50 | ", table)
+            # shot 2's fit, set free of the film's speed, sends the cue ball in at 1.8 m/s
+            self.assertIn("| 2 | 2.00 | 2.00 | 1.00 | 1.80 | 0.90 | 0.50 | ", table)
+            self.assertIn("median 0.90, from 0.90 to 0.90 over 1 shots", table)
+
+    def test_the_report_says_what_decided_and_what_is_loose(self):
+        fx, row = self.write(record(end=(0.9, 0.1)))
+        row = dict(row, decided={"height": "film", "side": "edit", "pace": "film"}, remark="The pack opened another way.",
+                   rolling_leg={"roll_friction": 0.0123, "points": 40, "length_m": 0.61, "first_speed_m_s": 0.4})
+        table = write_break.report([row], "T")
+        self.assertIn("| film: height, pace; edit: side |", table)
+        self.assertIn("- **7, the red:** it stops 20 cm from the film's. The pack opened another way.", table)
+        self.assertIn("median 0.0123", table)
+        self.assertIn("| 7 | 0.61 | 40 | 0.40 | 0.0123 |", table)
+        self.assertEqual(write_break.decided_words({"decided": {"height": "edit", "side": "edit", "pace": "edit"}}), "edit")
+
+    def test_the_strips_words(self):
+        self.assertEqual(write_break.strip_words("low", "touch left"), "low \u00b7 a touch of left")
+        self.assertEqual(write_break.strip_words("centre", "touch right"), "a touch of right")
+        self.assertEqual(write_break.strip_words("mid-high", "centre"), "mid-high")
+        self.assertEqual(write_break.strip_words("centre", "centre"), "centre")
+        gd = (ROOT / "game" / "scripts" / "play" / "tip_words.gd").read_text(encoding="utf-8")
+        for name, value in (("HEIGHT_CENTRE", 0.10), ("HEIGHT_MID", 0.45), ("SIDE_CENTRE", 0.08), ("SIDE_TOUCH", 0.35)):
+            self.assertEqual(float(re.search(r"const %s := ([0-9.]+)" % name, gd).group(1)), value)
+        for words in ("a touch of right", "a touch of left", "mid-high", "mid-low"):
+            self.assertIn('"%s"' % words, gd)
+
+    def test_a_kiss_and_an_unseen_strike_in_the_fixture(self):
+        events = [{"kind": "ball", "t": 0.3, "r": [0.03, 0.07], "with": "red", "ball_at": [0.05, 0.12]}] + SHOT["events"]
+        shot = made_shot(events=events)
+        rec = record(events=record()["events"][:1] + [{"kind": "ball_ball", "a": 0, "b": 3, "t": 0.3}] + record()["events"][1:])
+        shot.sim = lambda *a, **k: rec
+        x = (2.3, 0.0, 0.0)
+        fx, row = write_break.fixture(shot, (0.0, x, shot.score_break(rec, x)[1], rec), [], 7, "os97_07", "shot_07.json", "A v B")
+        self.assertEqual((fx["measured"]["first_ball"], fx["measured"]["object_ball"]), (3, 1))
+        self.assertEqual(fx["measured"]["allowed_on_the_way"], [])
+        self.assertIn("kisses the red (ball 3)", fx["note"])
+        self.assertEqual(row["required"], [])
+        # struck inside a cutaway: the film's times count from nothing known, so none is written
+        shot = made_shot(events=SHOT["events"][1:], seen="start, finish and part of the run")
+        rec = record()
+        shot.sim = lambda *a, **k: rec
+        fx, row = write_break.fixture(shot, (0.0, x, shot.score_break(rec, x)[1], rec), [], 7, "os97_07", "shot_07.json", "A v B")
+        m = fx["measured"]
+        self.assertEqual(m["cushions"], [{"cushion": "top", "r": [1.758, 0.3]}])
+        self.assertEqual((m["stop"], "t_s" in m["cannon"]), ({"r": [0.9, -0.1]}, False))
+        self.assertIn("inside a cutaway", fx["note"])
+
+    def test_a_stop_the_film_never_shows(self):
+        # the film ends with the cue ball rolling at 0.25 m/s, 4 cm short of the top cushion
+        path = [{"t": 0.0, "r": [0.0, -0.3]}] + [{"t": 1.0 + 0.04 * k, "r": [1.688 + 0.01 * k, 0.3]} for k in range(4)]
+        events = SHOT["events"][:1] + [{"kind": "stop", "t": 1.12, "r": [1.718, 0.3]}]
+        shot = made_shot(events=events, cue_path=path, seen="start, finish and part of the run", moved=[],
+                         object_ball=dict(SHOT["object_ball"], aim_heading_deg=90.0))
+        self.assertTrue(shot.stop_unseen)
+        self.assertEqual(shot.last_seen[0], [1.718, 0.3])
+        self.assertAlmostEqual(math.hypot(*shot.last_seen[2]), 0.25, places=6)
+        self.assertEqual([(c[0], c[2]) for c in shot.film_held], [("top", None)])
+        self.assertAlmostEqual(shot.film_held[0][1][0], 1.7845 - 0.02625, places=4)
+        # our cue ball passes that place at that pace, meets the top cushion and comes back 30 cm
+        cue = [seg(0.0, (0.0, -0.3), (0.0, 2.0)), seg(0.4, CONTACT, (1.0, -0.1)), seg(1.5, (1.5, 0.3), (0.318, 0.0)),
+               seg(2.5, (1.75825, 0.3), (-0.15, 0.0)), seg(4.5, (1.45, 0.3))]
+        rec = record(cue=cue, end=(1.45, 0.3), events=record()["events"][:4])
+        rec["events"][3]["t"] = 2.5
+        loss, info = shot.score_break(rec, (2.3, 0.0, 0.0))
+        self.assertTrue(info["ok"], info["required"])
+        self.assertNotIn("stop", info["terms"])
+        self.assertIsNone(info["stop_off"])
+        self.assertLess(info["terms"]["last_seen"], 0.1)
+        self.assertEqual(info["terms"]["order"], 0.0)
+        judged = shot.judge(info)
+        self.assertIsNone(judged["loose"])
+        shot.sim = lambda *a, **k: rec
+        fx, row = write_break.fixture(shot, (0.0, (2.3, 0.0, 0.0), info, rec), [], 36, "os97_36", "shot_36.json", "A v B")
+        m = fx["measured"]
+        self.assertNotIn("stop", m)
+        self.assertIs(m["stop_unseen"], True)
+        self.assertEqual(m["last_seen"], {"r": [1.718, 0.3], "speed_m_s": 0.25, "t_s": 0.72})
+        self.assertEqual(m["cushions"], [{"cushion": "top", "r": [1.758, 0.3], "how": shot.unmeasured_how}])
+        self.assertIn("about to meet when the film ends", shot.unmeasured_how)
+        self.assertIn("A cushion with `how` in place of a time is not on film", fx["note"])
+        self.assertIn("unseen", write_break.line(row))
+        self.assertIn("| unseen |", write_break.report([row], "T"))
+        # a track that ends at rest is a stop
+        rest = path + [{"t": 1.16 + 0.04 * k, "r": [1.718, 0.3]} for k in range(4)]
+        self.assertFalse(made_shot(events=events, cue_path=rest).stop_unseen)
+
+    def test_cushions_seen_on_another_camera(self):
+        # struck in a cutaway whose own camera shows the top cushion, which the overhead one never measured
+        events = [e for e in SHOT["events"] if e["kind"] in ("ball", "stop")][1:]
+        d = dict(copy.deepcopy(SHOT), events=events, seen="start, finish and part of the run")
+        unknown = fitshot.Shot(None, tag="test", data=d)
+        self.assertFalse(unknown.cushions_known)
+        shot = fitshot.Shot(None, tag="test", data=dict(d, hand_cushions=["top"], hand_cushions_how="seen from the side camera"))
+        self.assertTrue(shot.cushions_known)
+        self.assertEqual(shot.film_held, [("top", None, None)])
+        rec = record()
+        loss, info = shot.score_break(rec, (2.3, 0.0, 0.0))
+        self.assertEqual((info["terms"]["order"], info["terms"]["places"]), (0.0, 0.0))
+        self.assertIsNone(shot.judge(info)["loose"])
+        shot.sim = lambda *a, **k: rec
+        fx, row = write_break.fixture(shot, (0.0, (2.3, 0.0, 0.0), info, rec), [], 18, "os97_18", "shot_18.json", "A v B")
+        self.assertEqual(fx["measured"]["cushions"], [{"cushion": "top", "how": "seen from the side camera"}])
+        # with the cushions known, taking another is a fault, not a thing nobody saw
+        none = fitshot.Shot(None, tag="test", data=dict(d, hand_cushions=[]))
+        loss, info = none.score_break(rec, (2.3, 0.0, 0.0))
+        self.assertEqual(info["terms"]["order"], fitshot.ORDER_COST)
+        self.assertIn("takes top where the film's takes none", none.judge(info)["loose"]["why"])
+        self.assertIn("not seen whole", unknown.judge(unknown.score_break(rec, (2.3, 0.0, 0.0))[1])["loose"]["why"])
+        # a measured cushion keeps its place among those given by hand; one left out is refused
+        both = dict(copy.deepcopy(SHOT), seen="start, finish and part of the run", hand_cushions=["left", "top"])
+        self.assertEqual(fitshot.Shot(None, tag="test", data=both).film_cushions, [("left", None, None), ("top", [1.758, 0.3], 2.4)])
+        with self.assertRaises(ValueError):
+            fitshot.Shot(None, tag="test", data=dict(both, hand_cushions=["left"]))
+
+    def test_by_hand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "shot_07.json").write_text(json.dumps(SHOT))
+            self.assertIsNone(write_break.load(folder, 7, folder / "shot_07.json")["object_ball"].get("heading_out_deg"))
+            (folder / "fit_hand.json").write_text(json.dumps({"shots": {"7": {"object_heading_deg": 88.5, "remark": "By eye."}}}))
+            self.assertEqual(write_break.load(folder, 7, folder / "shot_07.json")["object_ball"]["heading_out_deg"], 88.5)
+            self.assertEqual(write_break.by_hand(folder, 7)["remark"], "By eye.")
+            self.assertEqual(write_break.by_hand(folder, 8), {})
+            (folder / "fit_hand.json").write_text(json.dumps({"shots": {"7": {"cushions": ["top"], "cushions_how": "side camera"}}}))
+            d = write_break.load(folder, 7, folder / "shot_07.json")
+            self.assertEqual((d["hand_cushions"], d["hand_cushions_how"]), (["top"], "side camera"))
+
+    def test_a_rolling_leg(self):
+        # a ball rolling to rest on a cloth of 0.012: the distance left is half a (T - t) squared
+        a, stop_t = 0.012 * 9.81, 6.0
+        path = [{"t": round(1.0 + 0.04 * k, 2), "r": [0.5 * a * (stop_t - (1.0 + 0.04 * k)) ** 2, 0.2]} for k in range(126)]
+        d = {"events": [{"kind": "ball", "t": 0.3, "r": [1.6, 0.2], "with": "red"}, {"kind": "cushion", "t": 0.9, "r": [1.7, 0.2], "with": "top"},
+                        {"kind": "stop", "t": 6.0, "r": [0.0, 0.2]}], "cue_path": path}
+        leg = write_break.rolling_leg(d)
+        self.assertAlmostEqual(leg["roll_friction"], 0.012, places=4)
+        self.assertGreater(leg["length_m"], 1.0)
+        # too short a leg, or one that is not a ball slowing evenly, gives nothing
+        self.assertIsNone(write_break.rolling_leg(dict(d, cue_path=path[-30:])))
+        bent = [dict(p, r=[p["r"][0] + (0.2 if k > 60 else 0.0), 0.2]) for k, p in enumerate(path)]
+        self.assertIsNone(write_break.rolling_leg(dict(d, cue_path=bent)))
 
     def test_seen_and_named_from_the_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -445,9 +913,29 @@ class OnTheSimulator(unittest.TestCase):
         loss, info = shot.score_break(rec, (strike["speed_m_s"], strike["tip_x"], strike["tip_y"]))
         judged = shot.judge(info)
         self.assertTrue(info["ok"], info["required"])
-        self.assertEqual(judged["ours"], ["baulk", "right", "top"])
+        # C15's reading: the cushions before the cannon, as the fixture lists them
+        fixture = json.loads((FIXTURES / "film_trump_screw_left.json").read_text(encoding="utf-8"))["measured"]
+        self.assertEqual(judged["ours"], [c["cushion"] for c in fixture["cushions"]])
+        self.assertEqual(judged["ours"], ["baulk", "right"])
+        self.assertEqual([c["cushion"] for c in info["m"]["cushions"]][:3], ["baulk", "right", "top"])
         self.assertIsNone(judged["loose"])
         self.assertLess(info["stop_off"], 0.15)
+
+    def test_the_black_from_its_spot_drops(self):
+        # aimed at the drop centre it meets the top cushion's jaw and stays out; its filmed run is in the range that drops
+        fitshot.CLI = CLI
+        folder = FILMS / "osullivan_1997"
+        shot = fitshot.Shot(None, tag="test_black", data=write_break.load(folder, 6, folder / "shot_06.json"))
+        shot.values = fitshot.table_values()
+        self.assertEqual((shot.start[shot.object]["ball"], shot.pocket_name), ("black", "top_right"))
+        self.assertFalse(shot.object_alone(shot.centre_heading, 1.25))
+        rec = shot.shoot_break(None, 1.0, 0.0, 0.0)
+        lo, hi = rec["window"]
+        self.assertLess(lo, shot.object_heading)
+        self.assertLess(shot.object_heading, hi)
+        self.assertFalse(lo < shot.centre_heading < hi)
+        self.assertAlmostEqual(shot.object_leaving(rec)[0], shot.object_heading, delta=0.05)
+        self.assertEqual(rec["final"]["balls"][shot.object]["pocket"], shot.pocket_i)
 
 
 if __name__ == "__main__":

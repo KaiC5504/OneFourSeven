@@ -142,3 +142,42 @@ for the owner.
 
 No source was found for a measured snooker lag speed or snooker-ball throw; C11 and C6 use pool
 measurements (the same phenolic balls, worsted vs napped cloth) and the spec's snooker cloth range.
+
+## The filmed break (C15)
+
+Ronnie O'Sullivan's 147 of 1997 (World Championship, first round, against Mick Price) is measured
+shot by shot in `docs/calibration/films/osullivan_1997/` (`shot_<nn>.json`; that folder's README
+says how) and fitted on the committed table by `tools/film/write_break.py`: 36 fixtures,
+`core/tests/fixtures/positions/os97_01.json` to `os97_36.json`, each holding the strike that fits
+the film and the film itself in `measured`. Nothing in `table_params.json` was fitted to this
+film or moved for it. C15 (`test_c15_filmed_break.cpp`) plays each fixture and holds it to: the
+filmed ball in the filmed pocket; the cue ball meeting every ball the film's met and no other;
+the film's cushions in order up to the cannon, a cushion being a turn of 5 degrees or more; the
+stop within 15 cm. A fixture marked `loose` is held to the first two and to the stop it records.
+
+The result, shot by shot, is `docs/calibration/films/osullivan_1997/fit_report.md`, written by
+the tool from `fit.json` beside it. All 36 pot their ball and meet the film's balls, with no ball
+moved from where it was measured; 35 take the film's cushions and stop within 4.0 cm of the
+film's (half of them within 1 cm; shot 36's stop is not on film). Shot 24 is loose, 16 cm off:
+the film's cue ball leaves a red 36 to 38 degrees off its line where ours leaves at 32 to 33 at
+most, and so passes the next red on the other side. What the fit is told by hand is
+`fit_hand.json` in the same folder: the potted ball's run where the tracker lost it, and the
+cushions a cutaway's own camera shows (shot 13's top cushion against the shot file's own note).
+
+    uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json [--only=24] [--judge]
+
+Two findings are in the report and are not applied to the table:
+
+- **The 1997 cloth.** Eighteen last legs of 25 cm or more, the cue ball rolling to rest from 0.22
+  to 0.56 m/s, give a rolling resistance of 0.0080 to 0.0093, median 0.0086, against our
+  `roll_friction` 0.009. On legs this slow it is not a slower cloth than our table's. (The modern
+  broadcasts above slowed at 0.074 to 0.079 m/s^2 below 0.35 m/s, a resistance of 0.0075 to
+  0.0081, so the old cloth may run a little slower than a modern one at a crawl; our single value
+  sits above both.)
+- **How much softer our table plays the break.** It does not, measurably. For the 25 shots whose
+  run to the first ball was measured, each fitted strike was searched again with the film's speed
+  left out: our cue ball then arrives at 0.85 to 1.13 of the film's speed, median 0.99, apart
+  from shot 4 at 1.49, a screw back off the black to the side cushion that our table wants much
+  more pace for. The fit itself holds our speed to the film's weakly (15 per cent off costs what
+  5 cm of stop costs), which is what settles pace against screw. The edit's pace bar is another
+  scale: ours stands 0.08 higher at the median for strikes whose speeds agree with the film's.

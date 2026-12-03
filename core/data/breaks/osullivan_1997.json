@@ -1,9 +1,190 @@
 {
-  "note": "A real break, shot by shot (docs/superpowers/specs/2026-12-03-practice-design.md, 7.3). Each shot names a position in core/tests/fixtures/positions that carries the strike fitted to the film, the ball it pots, and the hint the player sees when the shot is theirs. The shots are filled in once the broadcast is measured (docs/calibration/films/osullivan_1997).",
+  "note": "A real break, shot by shot (docs/superpowers/specs/2026-12-03-practice-design.md, 7.3). Each shot names a position in core/tests/fixtures/positions that carries the strike fitted to the film, the ball it pots, and the hint the player sees when the shot is theirs: where the white should go, never the spin or the pace. Measured from the broadcast (docs/calibration/films/osullivan_1997) and fitted by tools/film/write_break.py, which keeps the hints.",
   "title": "O'Sullivan's 147",
   "player": "Ronnie O'Sullivan",
   "opponent": "Mick Price",
   "event": "World Championship, first round",
   "year": 1997,
-  "shots": []
+  "shots": [
+    {
+      "position": "os97_01",
+      "ball": "red",
+      "hint": "Into the reds and the black, to rest by the black spot."
+    },
+    {
+      "position": "os97_02",
+      "ball": "black",
+      "hint": "Top and side cushions, out to the left of the reds."
+    },
+    {
+      "position": "os97_03",
+      "ball": "red",
+      "hint": "Stay close, almost straight on the black."
+    },
+    {
+      "position": "os97_04",
+      "ball": "black",
+      "hint": "Back off the side cushion, out to the left of the reds."
+    },
+    {
+      "position": "os97_05",
+      "ball": "red",
+      "hint": "Drift up level with the black, on its left."
+    },
+    {
+      "position": "os97_06",
+      "ball": "black",
+      "hint": "Roll across towards the right cushion for the loose red."
+    },
+    {
+      "position": "os97_07",
+      "ball": "red",
+      "hint": "Run up the table to rest just right of the black."
+    },
+    {
+      "position": "os97_08",
+      "ball": "black",
+      "hint": "Off the top cushion and back down for the next red."
+    },
+    {
+      "position": "os97_09",
+      "ball": "red",
+      "hint": "Come round level with the black, on its right."
+    },
+    {
+      "position": "os97_10",
+      "ball": "black",
+      "hint": "Drift across to the left of the pack."
+    },
+    {
+      "position": "os97_11",
+      "ball": "red",
+      "hint": "Brush the corner red, then on towards the right side."
+    },
+    {
+      "position": "os97_12",
+      "ball": "black",
+      "hint": "Stay by the black spot for the red near the cushion."
+    },
+    {
+      "position": "os97_13",
+      "ball": "red",
+      "hint": "Off the top cushion, back a little to the black's right."
+    },
+    {
+      "position": "os97_14",
+      "ball": "black",
+      "hint": "Off the black into the pack to open the reds."
+    },
+    {
+      "position": "os97_15",
+      "ball": "red",
+      "hint": "Back up towards the black, on its right side."
+    },
+    {
+      "position": "os97_16",
+      "ball": "black",
+      "hint": "Back off the right cushion, out below the pink."
+    },
+    {
+      "position": "os97_17",
+      "ball": "red",
+      "hint": "Roll on a little after the red, for the black."
+    },
+    {
+      "position": "os97_18",
+      "ball": "black",
+      "hint": "Off the top cushion, down beside the reds on the left."
+    },
+    {
+      "position": "os97_19",
+      "ball": "red",
+      "hint": "Come off the red away from the others, for the black."
+    },
+    {
+      "position": "os97_20",
+      "ball": "black",
+      "hint": "Off the top cushion, back down beside the reds."
+    },
+    {
+      "position": "os97_21",
+      "ball": "red",
+      "hint": "Off the right cushion to sit level with the black."
+    },
+    {
+      "position": "os97_22",
+      "ball": "black",
+      "hint": "Down past the pink, nudging the red below it."
+    },
+    {
+      "position": "os97_23",
+      "ball": "red",
+      "hint": "Off the left cushion and out for the black."
+    },
+    {
+      "position": "os97_24",
+      "ball": "black",
+      "hint": "Off the top cushion, back down to split the two reds."
+    },
+    {
+      "position": "os97_25",
+      "ball": "red",
+      "hint": "Drift up the table to get on the black."
+    },
+    {
+      "position": "os97_26",
+      "ball": "black",
+      "hint": "Off the top cushion, down past the pink for the red."
+    },
+    {
+      "position": "os97_27",
+      "ball": "red",
+      "hint": "Run on to finish short of the black, on its left."
+    },
+    {
+      "position": "os97_28",
+      "ball": "black",
+      "hint": "Top then left cushion, out level with the pink."
+    },
+    {
+      "position": "os97_29",
+      "ball": "red",
+      "hint": "Come off the last red towards the black."
+    },
+    {
+      "position": "os97_30",
+      "ball": "black",
+      "hint": "Top and right cushions, down to baulk for the yellow."
+    },
+    {
+      "position": "os97_31",
+      "ball": "yellow",
+      "hint": "Off the right cushion to sit between brown and blue."
+    },
+    {
+      "position": "os97_32",
+      "ball": "green",
+      "hint": "Baulk then right cushion, out above the brown."
+    },
+    {
+      "position": "os97_33",
+      "ball": "brown",
+      "hint": "Off the left cushion and out for the blue."
+    },
+    {
+      "position": "os97_34",
+      "ball": "blue",
+      "hint": "Up the table a little to get on the pink."
+    },
+    {
+      "position": "os97_35",
+      "ball": "pink",
+      "hint": "Off the left cushion and out for the black."
+    },
+    {
+      "position": "os97_36",
+      "ball": "black",
+      "hint": "Just the black. The white rolls on to the top cushion."
+    }
+  ]
 }
