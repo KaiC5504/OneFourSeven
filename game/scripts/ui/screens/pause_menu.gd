@@ -8,6 +8,9 @@ extends Control
 ##
 ## The card keeps its size while it asks, with Confirm at the bottom left and Cancel at the bottom
 ## right, where Quit was: a second tap on any of the three buttons that ask never confirms.
+##
+## A solo frame (practice design, section 8) has its own form: Resume, Restart, Settings and Quit,
+## Restart asking first as Quit does.
 
 signal resume_pressed
 ## Each is emitted only after the confirming press.
@@ -15,6 +18,7 @@ signal concede_frame_confirmed
 signal concede_match_confirmed
 signal claim_frame_confirmed
 signal quit_confirmed
+signal restart_pressed
 signal settings_pressed
 
 const Kit := preload("res://scripts/ui/screens/screen_kit.gd")
@@ -26,6 +30,7 @@ const TITLES := {
 	"concede_match": "Concede match",
 	"claim_frame": "Claim frame",
 	"quit": "Quit",
+	"restart": "Restart",
 }
 const OPPONENT := "Computer"
 const CONSEQUENCES := {
@@ -33,7 +38,9 @@ const CONSEQUENCES := {
 	"concede_match": OPPONENT + " wins the match",
 	"claim_frame": "You win the frame",
 	"quit": "The match will be discarded",
+	"restart": "The frame will start again",
 }
+const SOLO_QUIT := "The frame will be discarded"
 
 var auto_place := true
 
@@ -47,7 +54,9 @@ var _card: PanelContainer
 var _backdrop_down := false
 var _opponent := OPPONENT
 var _watching := false
+var _solo := false
 var _concessions: HBoxContainer
+var _restart_row: HBoxContainer
 
 
 func _init() -> void:
@@ -64,10 +73,13 @@ func _ready() -> void:
 ## and no stroke is playing. A concession not offered is disabled; Claim frame shows only when it is.
 ## watching: the person only watches (Watch a 147), so the menu is Resume and Quit alone, and
 ## Quit leaves at once: there is no match to lose.
+## solo: a solo frame, so the menu is Resume, Restart, Settings and Quit; the flags are ignored.
 func open(can_concede_frame: bool, can_concede_match: bool = true, can_claim_frame: bool = false,
-		watching: bool = false) -> void:
+		watching: bool = false, solo: bool = false) -> void:
 	_watching = watching
-	_concessions.visible = not watching
+	_solo = solo and not watching
+	_concessions.visible = not watching and not _solo
+	_restart_row.visible = _solo
 	(_buttons["settings"] as Button).visible = not watching
 	set_available(can_concede_frame, can_concede_match, can_claim_frame)
 	_ask("")
@@ -83,10 +95,14 @@ func set_available(can_concede_frame: bool, can_concede_match: bool, can_claim_f
 		"claim_frame": can_claim_frame}
 	(_buttons["concede_frame"] as Button).disabled = not can_concede_frame
 	(_buttons["concede_match"] as Button).disabled = not can_concede_match
-	(_buttons["claim_frame"] as Button).visible = can_claim_frame and not _watching
+	(_buttons["claim_frame"] as Button).visible = can_claim_frame and not _watching and not _solo
 	if offered.has(_confirming) and not bool(offered[_confirming]):
 		_ask("")
 	_auto_place()
+
+
+func is_solo() -> bool:
+	return _solo
 
 
 func close() -> void:
@@ -101,8 +117,8 @@ func set_opponent_name(opponent: String) -> void:
 		_ask(_confirming)
 
 
-## "resume", "claim_frame", "concede_frame", "concede_match", "settings", "quit", and while a
-## confirmation shows, "confirm" and "cancel".
+## "resume", "claim_frame", "concede_frame", "concede_match", "restart", "settings", "quit", and
+## while a confirmation shows, "confirm" and "cancel".
 func button(id: String) -> Button:
 	if _confirming.is_empty() and (id == "confirm" or id == "cancel"):
 		return null
@@ -110,7 +126,7 @@ func button(id: String) -> Button:
 
 
 ## Which action is waiting for its confirming press: "claim_frame", "concede_frame",
-## "concede_match", "quit" or "".
+## "concede_match", "restart", "quit" or "".
 func confirming() -> String:
 	return _confirming
 
@@ -142,6 +158,9 @@ func _build() -> void:
 	_concessions = concessions
 	_add(concessions, "concede_frame", "Concede frame").pressed.connect(_ask.bind("concede_frame"))
 	_add(concessions, "concede_match", "Concede match").pressed.connect(_ask.bind("concede_match"))
+	_restart_row = _pair(_menu)
+	_restart_row.visible = false
+	_add(_restart_row, "restart", "Restart").pressed.connect(_ask.bind("restart"))
 	var rest := _pair(_menu)
 	_add(rest, "settings", "Settings").pressed.connect(settings_pressed.emit)
 	_add(rest, "quit", "Quit").pressed.connect(_on_quit)
@@ -179,6 +198,8 @@ func _ask(action: String) -> void:
 	_confirming = action
 	_title.text = TITLES[action]
 	_consequence.text = String(CONSEQUENCES.get(action, "")).replace(OPPONENT, _opponent)
+	if _solo and action == "quit":
+		_consequence.text = SOLO_QUIT
 	_menu.visible = action.is_empty()
 	_question.visible = not action.is_empty()
 
@@ -202,6 +223,8 @@ func _on_confirm() -> void:
 			claim_frame_confirmed.emit()
 		"quit":
 			quit_confirmed.emit()
+		"restart":
+			restart_pressed.emit()
 
 
 ## A tap is a press and its release both on the backdrop: a finger that went down on something
