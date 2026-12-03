@@ -283,6 +283,56 @@ TEST_CASE("solo 3: the highest break is the best visit, kept across the visits a
     check_nobody_else(s);
 }
 
+TEST_CASE("solo 3: the cue ball left against a red is TOUCHING BALL, and played away hitting nothing is no foul") {
+    const FrameState s = solo(open_table(15));
+    const int red = at(s, Ball::red, 5);
+    ShotFacts f = hit(s, red);
+    const Vec2 pos = f.rest[std::size_t(red)];
+    f.rest[std::size_t(s.cue_ball)] = {pos.x, pos.y - table::kBallDiameter};
+    const Judgement j = judged(s, f);
+    CHECK(j.fouls.empty());
+    CHECK(j.points == 0);
+    CHECK(j.post.on.kind == OnKind::red);
+    CHECK(j.post.touching == std::vector<int>{at(j.post, Ball::red, 5)});
+    REQUIRE(kinds(j.calls) == std::vector<CallKind>{CallKind::touching_ball});
+    CHECK(j.calls[0].detail == "red");
+    check_nothing_pending(j.post);
+
+    // S3.8(c)(i): the touching red counts as hit.
+    ShotFacts away = scenario::quiet_facts(j.post);
+    away.rest[std::size_t(j.post.cue_ball)] = {pos.x, pos.y - 0.3};
+    const Judgement next = judged(j.post, away);
+    CHECK(next.fouls.empty());
+    CHECK(next.penalty == 0);
+    CHECK(next.calls.empty());
+    CHECK(next.post.touching.empty());
+    CHECK(next.post.on.kind == OnKind::red);
+    CHECK(next.post.last_penalty == 0);
+    CHECK(next.post.stats[0].fouls == 0);
+    CHECK(next.post.stats[0].shots == 2);
+    CHECK(next.post.strokes == 2);
+    check_nothing_pending(next.post);
+    check_nobody_else(next.post);
+
+    // Without the touch the same stroke is a foul.
+    ShotFacts clear = scenario::quiet_facts(s);
+    clear.rest[std::size_t(s.cue_ball)] = away.rest[std::size_t(j.post.cue_ball)];
+    CHECK(has_foul(judged(s, clear), FoulKind::no_hit));
+
+    // The match's judgement of the two strokes is the same but for the turn passing each time.
+    FrameState match = s;
+    match.solo = false;
+    const Judgement first = judged(match, f);
+    CHECK(first.fouls.empty());
+    CHECK(first.post.striker == 1);
+    CHECK(first.post.touching == j.post.touching);
+    CHECK(kinds(first.calls) == kinds(j.calls));
+    const Judgement second = judged(first.post, away);
+    CHECK(second.fouls.empty());
+    CHECK(second.post.striker == 0);
+    CHECK(second.post.scores == std::array<int, 2>{0, 0});
+}
+
 TEST_CASE("solo 5: the black potted legally with nothing else left ends the frame for player 0") {
     const FrameState s = solo(black_only(50));
     const Judgement j = judged(s, potting(s, Ball::black));
