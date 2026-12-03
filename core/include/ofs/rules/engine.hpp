@@ -7,6 +7,10 @@
 // One stroke: place_cue_ball() when in hand, simulate from the state's balls, then judge_shot().
 // Its post state either leaves the striker (or the next player) to play, or is pending a decision:
 // options() lists what `decider` may choose and decide() applies it.
+//
+// A frame played alone (FrameState::solo, docs/rules/README.md "The solo frame") is judged the
+// same way, except that the striker never changes, a foul's points go to nobody, nothing is ever
+// pending, and the frame ends only when the last ball, the black, is potted legally.
 
 #include <cstdint>
 #include <string>
@@ -83,10 +87,11 @@ Judgement judge_shot(const FrameState& pre, const ShotInput& input, const phys::
 // decider has concede_any_time; and with nothing pending, for either player, claim_frame (the
 // striker, S2.1(b)), then concede_frame and concede_match, both for a player with
 // concede_any_time or while any player requires penalty points (S4.2(b)). Empty when the frame
-// is over.
+// is over, and always in a frame played alone.
 std::vector<DecisionKind> options(const FrameState& s, int player);
-// Applies one of options(). False with `error`, the state unchanged, for anything else. `calls`
-// receives what the referee announces as a result (frame_over, rerack, free_ball, ...).
+// Applies one of options(). False with `error`, the state unchanged, for anything else, and for
+// everything in a frame played alone. `calls` receives what the referee announces as a result
+// (frame_over, rerack, free_ball, ...).
 bool decide(FrameState& s, Decision d, const TableOracle& oracle, const RefParams& ref, std::vector<Call>& calls,
             std::string& error);
 

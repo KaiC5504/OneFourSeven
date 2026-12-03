@@ -143,8 +143,9 @@ void log_cue_placed(const FrameState& s, Vec2 pos, bool ok, const std::string& e
 }
 
 void log_match_started(const MatchState& m, const nlohmann::json& context) {
-    log::info("match", "match.started",
-              with_context(context, {{"config", config_json(m.config)}, {"breaker", m.breaker}}));
+    json fields = {{"config", config_json(m.config)}, {"breaker", m.breaker}};
+    if (m.config.solo) fields["solo"] = true;
+    log::info("match", "match.started", with_context(context, std::move(fields)));
 }
 
 void log_frame_started(const MatchState& m, const nlohmann::json& context) {

@@ -188,6 +188,38 @@ place the oracle refuses is refused: nothing is played from outside the D, so S3
 S3.11(a)(v) cannot arise. Left alone, the cue ball stays at the legal place nearest the middle of
 the D between the brown and yellow spots.
 
+## The solo frame (not the rulebook's)
+
+A frame played alone (Practice, Solo frame; `MatchConfig::solo` and `FrameState::solo`). The
+rulebook has no such thing: every clause after a foul, and every way a frame ends but the last
+black, assumes an opponent. KaiC's decisions: the rules with no opponent, and after a miss or a
+foul, play on. So the referee is the match's, and only what the other player would have done is
+left out. No clause covers this; the tests are the project's own (`core/tests/rules_unit/`) and
+`ofs_sim_cli match --solo`.
+
+- One frame (`best_of` 1). Player 0 breaks and plays every stroke; `scores[1]` and `stats[1]`
+  stay 0.
+- As in a match: the ball on and the colour sequence, the declaration, every foul and its value,
+  spotting (S3.7), the cue ball in hand in the D after an in-off, the touching ball, the push
+  stroke. A pot scores and the break goes on.
+- A stroke that scores nothing, foul or not, ends the break and he plays on as a new visit: red
+  on while a red remains, else the lowest colour, as for an incoming player.
+- A foul is called with its value (`Judgement::penalty`, and `last_penalty` until the next
+  stroke), counted in `stats[0].fouls`, and scores for nobody. Nothing is left pending: no choice
+  (S3.10(h)), no FREE BALL (S3.12), no FOUL AND A MISS and so no replace, warning or award
+  (S3.14). `miss_run`, `miss_streak` and `miss_warned` stay 0.
+- The frame ends only when the black is potted legally with nothing else left: `black`, winner 0.
+  A foul or a stroke that misses with only the black left does not end it (S3.4(a) is a rule for
+  two); a black potted in a foul is spotted. Never a re-spotted black (S3.4(b)), a stalemate
+  (S3.17: `quiet_strokes` is not counted), an award (S2.1(c)), a claim (S2.1(b)) or a concession
+  (S4.2): `options` offers nobody anything and `decide` refuses every kind.
+- `solo` is written in the JSON only when true, in the config and the frame, so a two-player
+  line, fixture and hash is what it was. `frame_view_json` adds `highest_break` (`stats[0]`'s,
+  the break in progress counted).
+- Retake, undo and redo are the game's: it puts back a frame it saved and logs `solo.rewind`,
+  and strokes are numbered again from there. Each `rules.decision` carries the frame it was
+  judged from, so `ofs_sim_cli referee` judges every stroke of such a session from its own line.
+
 ## Clauses that cannot arise in the game
 
 | Clause | Why |

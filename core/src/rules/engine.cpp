@@ -208,6 +208,7 @@ std::string malformed(const FrameState& pre, const ShotFacts& facts) {
     if (pre.restart) return "the frame is to be racked again";
     if (pre.pending != Pending::none) return "a decision is pending: " + std::string(pending_name(pre.pending));
     if (pre.striker != 0 && pre.striker != 1) return "striker " + std::to_string(pre.striker);
+    if (pre.solo && pre.striker != 0) return "a frame played alone with striker " + std::to_string(pre.striker);
     const int n = int(pre.balls.size());
     if (pre.cue_ball < 0 || pre.cue_ball >= n || pre.balls[std::size_t(pre.cue_ball)].ball != Ball::cue) {
         return "no cue ball at place " + std::to_string(pre.cue_ball) + " of " + std::to_string(n);
@@ -519,8 +520,11 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     post.break_points = 0;
     if (foul) {
         j.penalty = fouls.front().value;
-        post.scores[std::size_t(opponent)] += j.penalty;
-        post.stats[std::size_t(opponent)].points_from_fouls += j.penalty;
+        // Alone, the foul is called and its points go to nobody (docs/rules/README.md, the solo frame).
+        if (!pre.solo) {
+            post.scores[std::size_t(opponent)] += j.penalty;
+            post.stats[std::size_t(opponent)].points_from_fouls += j.penalty;
+        }
         ++stats.fouls;
     } else if (points > 0) {
         j.points = points;
@@ -537,12 +541,15 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
         post.on = pre.on.kind == OnKind::red ? BallOn{OnKind::any_colour, Ball::yellow} : lowest;
     } else {
         post.on = lowest;
-        post.striker = opponent;
+        if (!pre.solo) post.striker = opponent;
     }
 
     // S3.4: the first pot or foul with only the black left ends the frame, unless it levels the scores.
+    // Alone, only the last ball potted legally ends it.
     bool respot = false;
-    if (foul ? only_black(pre) : left.reds + left.colours == 0) {
+    if (pre.solo) {
+        if (!foul && left.reds + left.colours == 0) finish(post, striker, EndReason::black);
+    } else if (foul ? only_black(pre) : left.reds + left.colours == 0) {
         if (post.scores[0] != post.scores[1]) {
             finish(post, post.scores[0] > post.scores[1] ? 0 : 1,
                    pre.respotted_black ? EndReason::respotted_black : EndReason::black);
@@ -554,7 +561,7 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     post.miss_run = 0;
     post.miss_warned = false;
     post.miss_streak = 0;
-    if (foul && !reached && !post.over && !respot) {
+    if (foul && !reached && !post.over && !respot && !pre.solo) {
         const std::vector<int> could = pre.free_ball ? object_places(pre) : places_on(pre);
         j.miss = miss_called(pre, post, facts, could, oracle, ref, j.miss_reason);
         if (j.miss) {
@@ -590,6 +597,9 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
         Rng lots(post.seed + 7919 * std::uint64_t(post.strokes));
         post.decider = int(lots.next_u64() & 1);
         post.striker = post.decider;
+    } else if (pre.solo) {
+        // Nobody to choose after a foul: it is called, and he plays on from where the balls lie.
+        post.last_penalty = j.penalty;
     } else if (foul && !post.over) {
         post.pending = Pending::after_foul;
         post.decider = opponent;
@@ -602,8 +612,9 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     }
 
     // S3.17. A foul stroke leaves the count and the grace strokes as they were (docs/rules/README.md).
-    const bool quiet =
-        facts.pots.empty() && !facts.cue_potted && facts.object_travel_m < ref.stalemate_quiet_travel_m;
+    // Alone there is nobody to offer a re-rack to, so nothing is counted.
+    const bool quiet = !pre.solo && facts.pots.empty() && !facts.cue_potted &&
+                       facts.object_travel_m < ref.stalemate_quiet_travel_m;
     bool reracked = false;
     bool offered = false;
     post.rerack_accepted = -1;
@@ -619,7 +630,7 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     }
     if (reracked) {
         rerack(post, oracle);
-    } else if (!post.over && post.pending == Pending::none && post.rerack_deadline < 0 &&
+    } else if (!post.over && !post.solo && post.pending == Pending::none && post.rerack_deadline < 0 &&
                post.quiet_strokes >= ref.stalemate_offer_strokes) {
         post.pending = Pending::rerack;
         post.decider = post.striker;
@@ -627,7 +638,9 @@ Judgement judge(const FrameState& pre, const ShotInput& input, const ShotFacts& 
     }
 
     if (!post.over && !reracked && !respot) {
-        if (foul) post.free_ball = oracle.snookered(post.balls, post.cue_ball, places_on(post), post.cue_in_hand);
+        if (foul && !pre.solo) {
+            post.free_ball = oracle.snookered(post.balls, post.cue_ball, places_on(post), post.cue_in_hand);
+        }
         post.touching = touching_to_call(post, oracle);
     }
 
@@ -649,7 +662,8 @@ Judgement judge_shot(const FrameState& pre, const ShotInput& input, const phys::
 
 std::vector<DecisionKind> options(const FrameState& s, int player) {
     std::vector<DecisionKind> out;
-    if (s.over || s.restart || (player != 0 && player != 1)) return out;
+    // A frame alone leaves nothing pending and is neither claimed nor conceded.
+    if (s.over || s.restart || s.solo || (player != 0 && player != 1)) return out;
     const bool any_time = s.concede_any_time[std::size_t(player)];
     bool may_concede = false;
     switch (s.pending) {
@@ -684,6 +698,10 @@ std::vector<DecisionKind> options(const FrameState& s, int player) {
 bool decide(FrameState& s, Decision d, const TableOracle& oracle, const RefParams& ref, std::vector<Call>& calls,
             std::string& error) {
     calls.clear();
+    if (s.solo) {
+        error = std::string(decision_name(d.kind)) + ": a frame played alone takes no decisions";
+        return false;
+    }
     const std::vector<DecisionKind> open = options(s, d.player);
     if (std::find(open.begin(), open.end(), d.kind) == open.end()) {
         error = std::string(decision_name(d.kind)) + " is not open to player " + std::to_string(d.player);
