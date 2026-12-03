@@ -44,6 +44,9 @@ def main(variant):
                                   "pack": sorted(shot.pack),
                                   "r": [round(shot.cannon["r"][0], 3), round(shot.cannon["r"][1], 3)],
                                   "t_s": round(shot.cannon["t"] - shot.t_first, 2)}
+        if shot.stop:
+            measured["stop"] = {"r": [round(shot.stop[0][0], 3), round(shot.stop[0][1], 3)],
+                                "t_s": round(shot.stop[1] - shot.t_first, 2)}
         measured["object_ball"] = shot.object
         measured["allowed_on_the_way"] = sorted(shot.allowed - shot.pack)
         fx = {
