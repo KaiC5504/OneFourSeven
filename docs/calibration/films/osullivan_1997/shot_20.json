@@ -129,10 +129,10 @@
    -0.9289
   ],
   "pocket_name": "top right corner seen from baulk",
-  "heading_out_deg": -70.2,
+  "heading_out_deg": -68.7,
   "line_of_centres_deg": -70.3,
   "object_ball_speed": 1.29,
-  "note": "The pocket is the one its line points at (1.7 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 24 frames, to (1.77, -0.86); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "note": "The pocket is the one its line points at (0.2 degrees off the pocket's middle); heading_out_deg is from the ball's own blurred track over 11 frames, to (1.62, -0.42); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -1124,14 +1124,14 @@
   },
   {
    "kind": "pot",
-   "t": 1.1,
+   "t": 0.93,
    "r": [
     1.8244,
     -0.9289
    ],
    "with": "top right corner seen from baulk",
    "ball": "black",
-   "note": "the last frame that shows the ball, at the pocket"
+   "note": "from the ball's first speed over the distance to the pocket: early, since it slows"
   },
   {
    "kind": "stop",
@@ -1234,8 +1234,8 @@
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; five reds, the six colours and the cue ball, the cue ball 1 mm from where shot 19 left it. The black on its spot, cut about 25 degrees at 1.8 m/s into the top right corner: its own track, followed over 24 frames to the pocket's mouth, leaves at -70.2 degrees (the pocket's middle is 1.7 degrees away) and drops 1.1 s after the strike; the score goes up by seven and the black is back on its spot before shot 21. The cue ball runs off it at about 9 degrees to the top cushion (the touch maps 6 mm short of one ball radius off the nose, inside the 1 cm standard: the frame at the touch, 172.60 s, does not show the ball, so the turn is where the legs in and out meet) and back up the table to rest beside the reds at (0.884, 0.273). No other ball touched or moved. At rest it repeats to under a millimetre.",
-  "rough": "The cue ball reaches the black in three streak frames, which the tracker reads 2 to 3 mm to one side of the straight line from the cue ball at rest to the contact the black's own track gives (the line of centres came out 4 degrees off that track). The three points are given by hand on that line, so the contact (1.441, 0.051) and the cut rest on the black's track (good to about 1 degree). The cue ball creeps the last 0.2 m slowly; the stop's time (5.0 s) is good to a few tenths. One red is placed by the lamp's reflection."
+  "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; five reds, the six colours and the cue ball, the cue ball 1 mm from where shot 19 left it. The black on its spot, cut about 25 degrees at 1.8 m/s into the top right corner: its own track, read by hand at 172.28, 172.60 and 172.92 s, leaves at -70.1 degrees (to within a degree over 0.77 m), inside what drops from the spot into that corner on our table; the score goes up by seven and the black is back on its spot before shot 21. The cue ball runs off it at about 9 degrees to the top cushion (the touch maps 6 mm short of one ball radius off the nose, inside the 1 cm standard: the frame at the touch, 172.60 s, does not show the ball, so the turn is where the legs in and out meet) and back up the table to rest beside the reds at (0.884, 0.273). No other ball touched or moved. At rest it repeats to under a millimetre.",
+  "rough": "The cue ball reaches the black in three streak frames, which the tracker reads 2 to 3 mm to one side of the straight line from the cue ball at rest to the contact the black's own track gives (the line of centres came out 4 degrees off it). The three points are given by hand on that line, so the contact (1.441, 0.051) and the cut rest on the black's track (good to about 1 degree). The tracker now follows the black for only 11 frames (heading_out_deg -68.7, 1.5 degrees off the hand reading) and times the pot from its first speed (0.93 s, early): the black is still 0.22 m from the pocket at 172.92 s, so it drops at about 1.1 s. The cue ball creeps the last 0.2 m slowly; the stop's time (5.0 s) is good to a few tenths. One red is placed by the lamp's reflection."
  },
  "next_start": {
   "balls": [
@@ -1354,8 +1354,8 @@
    }
   ],
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; five reds, the six colours and the cue ball, the cue ball 1 mm from where shot 19 left it. The black on its spot, cut about 25 degrees at 1.8 m/s into the top right corner: its own track, followed over 24 frames to the pocket's mouth, leaves at -70.2 degrees (the pocket's middle is 1.7 degrees away) and drops 1.1 s after the strike; the score goes up by seven and the black is back on its spot before shot 21. The cue ball runs off it at about 9 degrees to the top cushion (the touch maps 6 mm short of one ball radius off the nose, inside the 1 cm standard: the frame at the touch, 172.60 s, does not show the ball, so the turn is where the legs in and out meet) and back up the table to rest beside the reds at (0.884, 0.273). No other ball touched or moved. At rest it repeats to under a millimetre.",
-   "rough": "The cue ball reaches the black in three streak frames, which the tracker reads 2 to 3 mm to one side of the straight line from the cue ball at rest to the contact the black's own track gives (the line of centres came out 4 degrees off that track). The three points are given by hand on that line, so the contact (1.441, 0.051) and the cut rest on the black's track (good to about 1 degree). The cue ball creeps the last 0.2 m slowly; the stop's time (5.0 s) is good to a few tenths. One red is placed by the lamp's reflection."
+   "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; five reds, the six colours and the cue ball, the cue ball 1 mm from where shot 19 left it. The black on its spot, cut about 25 degrees at 1.8 m/s into the top right corner: its own track, read by hand at 172.28, 172.60 and 172.92 s, leaves at -70.1 degrees (to within a degree over 0.77 m), inside what drops from the spot into that corner on our table; the score goes up by seven and the black is back on its spot before shot 21. The cue ball runs off it at about 9 degrees to the top cushion (the touch maps 6 mm short of one ball radius off the nose, inside the 1 cm standard: the frame at the touch, 172.60 s, does not show the ball, so the turn is where the legs in and out meet) and back up the table to rest beside the reds at (0.884, 0.273). No other ball touched or moved. At rest it repeats to under a millimetre.",
+   "rough": "The cue ball reaches the black in three streak frames, which the tracker reads 2 to 3 mm to one side of the straight line from the cue ball at rest to the contact the black's own track gives (the line of centres came out 4 degrees off it). The three points are given by hand on that line, so the contact (1.441, 0.051) and the cut rest on the black's track (good to about 1 degree). The tracker now follows the black for only 11 frames (heading_out_deg -68.7, 1.5 degrees off the hand reading) and times the pot from its first speed (0.93 s, early): the black is still 0.22 m from the pocket at 172.92 s, so it drops at about 1.1 s. The cue ball creeps the last 0.2 m slowly; the stop's time (5.0 s) is good to a few tenths. One red is placed by the lamp's reflection."
   }
  }
 }
