@@ -266,6 +266,175 @@ class Events(unittest.TestCase):
         self.assertAlmostEqual(cushion["t"], t_w, delta=0.03)
         self.assertLess(float(np.hypot(*(stop["r"] - xy[-1]))), 0.002)
 
+    def test_a_ball_passed_touching_is_met_and_one_run_through_is_not(self):
+        t = np.arange(40) / 25.0
+        xy = np.column_stack([0.05 * np.arange(40), np.zeros(40)])
+        brushed = T.passed_by(t, xy, np.array([1.0, 2 * T.R + 0.003]), 0.0, 9.0)
+        self.assertTrue(brushed["touching"])
+        self.assertAlmostEqual(brushed["t"], 0.8, delta=0.001)
+        self.assertAlmostEqual(brushed["gap"], 0.003, delta=0.0005)
+        # the cue ball's centre crosses 1 cm from where the ball lay: it was no longer there
+        through = T.passed_by(t, xy, np.array([1.0, 0.01]), 0.0, 9.0)
+        self.assertFalse(through["touching"])
+        self.assertLess(through["gap"], -0.04)
+        self.assertIsNone(T.passed_by(t, xy, np.array([1.0, 0.2]), 0.0, 9.0))
+
+    def test_nothing_is_met_after_the_stop_or_where_the_track_was_lost(self):
+        t = np.arange(40) / 25.0
+        xy = np.column_stack([0.05 * np.arange(40), np.zeros(40)])
+        place = np.array([1.0, 2 * T.R + 0.003])
+        self.assertIsNone(T.passed_by(t, xy, place, 0.0, 0.7))
+        self.assertIsNone(T.passed_by(t, xy, place, 0.9, 9.0))
+        lost = (t < 0.6) | (t > 1.0)
+        self.assertIsNone(T.passed_by(t[lost], xy[lost], place, 0.0, 9.0))
+
+    def test_where_the_track_comes_to_touch_a_ball_named_by_hand(self):
+        t, xy, start, red, contact, t_c, at_wall, t_w = self.track()
+        # off the red the track runs at 60 degrees: a second ball stands on that line
+        u1 = np.array([math.cos(math.radians(60)), math.sin(math.radians(60))])
+        second = contact + u1 * 0.4 + np.array([u1[1], -u1[0]]) * 0.02
+        met = T.reaches(t, xy, second, t_c, 9.0)
+        s = 0.4 - math.sqrt((2 * T.R) ** 2 - 0.02 ** 2)
+        self.assertLess(float(np.hypot(*(met["r"] - (contact + u1 * s)))), 0.003)
+        self.assertAlmostEqual(met["t"], t_c + s / 1.0, delta=0.01)
+        self.assertAlmostEqual(met["heading_deg"], 60.0, delta=1.0)
+        self.assertIsNone(T.reaches(t, xy, second + np.array([u1[1], -u1[0]]) * 0.06, t_c, 9.0))
+        self.assertIsNone(T.reaches(t, xy, second, t_c, t_c + 0.1))
+
+    def test_a_strike_given_by_hand_is_said_to_be(self):
+        by_hand = T.strike_note(False, True, 157.92)
+        self.assertIn("given by hand (hand.strike_s)", by_hand)
+        self.assertNotIn("earliest", by_hand)
+        self.assertIn("157.92", by_hand)
+        self.assertIn("earliest it can have been", T.strike_note(False, False, 157.92))
+        self.assertNotIn("not seen", T.strike_note(True, False, 10.0))
+
+
+class Film:
+    """Frames held in memory, handed out as track.py's Video does."""
+    fps = 25.0
+
+    def __init__(self, frames):
+        self.frames = frames
+
+    def frame(self, i):
+        return self.frames[i]
+
+
+@unittest.skipUnless(HAVE, NEED)
+class Following(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cam = true_camera()
+        cls.table = draw_table(cls.cam)
+        cls.fnd = T.Finder(cls.cam, soften(cls.table))
+
+    def picture(self, *balls):
+        f = self.table.copy()
+        for name, xy in balls:
+            draw_ball(f, self.cam, name, np.asarray(xy, float))
+        return soften(f)
+
+    def ball(self, name, xy):
+        return {"ball": name, "xy": np.asarray(xy, float), "px": self.cam.ball_px(np.asarray(xy, float))[0]}
+
+    def test_which_colours_tell_a_ball_from_the_cue_ball(self):
+        cloth = np.array([110.0, 103.0, 95.0])
+        for name in ("red", "yellow", "brown", "blue", "pink"):
+            self.assertTrue(T.told_by_colour(np.array(T.BODY[name], float) - cloth, cloth), name)
+        for name in ("black", "green", "cue"):
+            self.assertFalse(T.told_by_colour(np.array(T.BODY[name], float) - cloth, cloth), name)
+        self.assertIsNone(T.cue_likeness(np.array(T.BODY["green"], float) - cloth, cloth))
+        self.assertGreater(T.cue_likeness(np.array(T.BODY["black"], float) - cloth, cloth), 0.9)
+        self.assertLess(T.cue_likeness(np.array(T.BODY["red"], float) - cloth, cloth), 0.5)
+
+    def test_a_struck_ball_is_followed_and_not_the_cue_ball(self):
+        cue = [np.array([0.44 + 0.01 * k, -0.02 - 0.05 * k]) for k in range(8)]
+        where = {k: self.cam.ball_px(cue[k])[0] for k in range(8)}
+        for name in ("red", "black", "green"):
+            at = [np.array([0.5 + 0.06 * k, 0.1 + 0.02 * k]) for k in range(8)]
+            film = Film([self.picture((name, at[k]), ("cue", cue[k]), ("blue", (0.0, 0.0))) for k in range(8)])
+            layout = [self.ball(name, at[0]), self.ball("blue", (0.0, 0.0))]
+            run = T.follow_ball(film, self.fnd, 0, 0, 7, layout[0], layout, where)
+            if name == "green":
+                self.assertIsNone(run)
+                continue
+            self.assertGreaterEqual(len(run), 6, name)
+            for p in run:
+                self.assertLess(float(np.hypot(*(self.cam.to_table([p["px"]], T.R)[0] - at[p["frame"]]))), 0.02, (name, p["frame"]))
+
+    def test_the_cue_ball_is_not_followed_for_a_black(self):
+        # a black gone from the picture at once (as into a pocket's shadow), the cue ball running on
+        # from beside its place: by chroma a cue ball is as black as the black
+        at = np.array([0.5, 0.1])
+        cue = [at + [-0.03, -0.05] + np.array([0.01, -0.06]) * k for k in range(7)]
+        film = Film([self.picture(("black", at), ("cue", cue[0]))] + [self.picture(("cue", cue[k])) for k in range(1, 7)])
+        layout = [self.ball("black", at)]
+        where = {k: self.cam.ball_px(cue[k])[0] for k in range(7)}
+        self.assertEqual(T.follow_ball(film, self.fnd, 0, 0, 6, layout[0], layout, where), [])
+        # nor where the cue ball's place is not known: those frames give no point
+        self.assertEqual(T.follow_ball(film, self.fnd, 0, 0, 6, layout[0], layout, {}), [])
+        red = Film([self.picture(("red", at), ("cue", cue[0]))] + [self.picture(("red", at + [0.05 * k, 0.0]), ("cue", cue[k])) for k in range(1, 7)])
+        self.assertGreaterEqual(len(T.follow_ball(red, self.fnd, 0, 0, 6, self.ball("red", at), [self.ball("red", at)], {})), 5)
+
+    def test_a_fast_ball_across_the_picture_is_a_thin_streak(self):
+        # shot 22 of the 1997 break at 2.7 m/s; a cue's ferrule
+        streak, ferrule = {"share": 0.93, "w": 3.1, "h": 1.2}, {"share": 0.2, "w": 1.6, "h": 0.5}
+        self.assertFalse(T.streak_like(streak))
+        self.assertTrue(T.thin_streak(streak))
+        self.assertFalse(T.thin_streak(ferrule))
+        self.assertFalse(T.thin_streak({"share": 0.75, "w": 1.9, "h": 1.6}))
+
+    def test_a_place_with_only_shadow_on_it_has_no_ball(self):
+        at = np.array([1.0, 0.1])
+        red = self.ball("red", at)
+        rest = self.fnd.ycc(self.picture(("red", at)))
+        beside = self.picture(("red", at), ("cue", at + [0.0, 2 * T.R + 0.004]))
+        self.assertIs(T.lies_there(self.fnd, rest, self.fnd.ycc(beside), red), True)
+        gone = self.table.copy()
+        m = self.fnd.axes(red["px"])
+        cv2.ellipse(gone, (int(red["px"][0]), int(red["px"][1])), (int(abs(m[0, 0])), int(abs(m[1, 1]))), 0, 0, 360, (16, 56, 20), -1)
+        self.assertIs(T.lies_there(self.fnd, rest, self.fnd.ycc(soften(gone)), red), False)
+        black = self.ball("black", at)
+        self.assertIsNone(T.lies_there(self.fnd, self.fnd.ycc(self.picture(("black", at))), self.fnd.ycc(soften(gone)), black))
+
+    def rolling(self):
+        """At rest for 6 frames, then 12 frames at 4 mm a frame across the table."""
+        start = np.array([0.3, -0.2])
+        return start, [start] * 6 + [start + [0.0, 0.004 * k] for k in range(1, 13)]
+
+    def test_no_point_is_made_in_frames_given_as_hidden(self):
+        start, place = self.rolling()
+        film = Film([self.picture(("cue", xy)) for xy in place])
+        pts = T.follow_cue(film, self.fnd, 0, 17, self.cam.ball_px(start)[0], [], skip={9, 10, 11, 12})
+        self.assertEqual([p["frame"] for p in pts if p["px"] is None], [9, 10, 11, 12])
+        for p in pts:
+            if p["px"] is not None:
+                self.assertLess(float(np.hypot(*(self.cam.to_table([p["px"]], T.R)[0] - place[p["frame"]]))), 0.003, p["frame"])
+
+    def test_a_rolling_ball_does_not_jump(self):
+        # hidden for five frames while something white lies 7 cm on, then at rest 1.5 cm on
+        start, place = self.rolling()
+        last = place[-1]
+        frames = [self.picture(("cue", xy)) for xy in place]
+        frames += [self.picture(("cue", last + [0.0, 0.07]))] * 5 + [self.picture(("cue", last + [0.0, 0.015]))] * 10
+        pts = {p["frame"]: p for p in T.follow_cue(Film(frames), self.fnd, 0, len(frames) - 1, self.cam.ball_px(start)[0], [])}
+        self.assertEqual([i for i in range(18, 23) if pts[i]["px"] is not None], [])
+        for i in range(23, 30):
+            self.assertLess(float(np.hypot(*(self.cam.to_table([pts[i]["px"]], T.R)[0] - (last + [0.0, 0.015])))), 0.003, i)
+
+    def test_how_far_a_rolling_ball_can_have_got(self):
+        # shot 18 of the 1997 break: 7.5 cm/s when a head hid it; a collar on its line; found at rest
+        trail = [(k, np.array([0.9 - 0.003 * k, 0.27]), "outline" if k < 7 else "streak") for k in range(8)]
+        v = T.rolling_pace(trail, 25.0)
+        self.assertAlmostEqual(v, 0.075, delta=0.001)
+        self.assertFalse(T.can_be_rolling(False, 0.34, v, 0.28))
+        self.assertFalse(T.can_be_rolling(False, 0.10, v, 1.48))
+        self.assertTrue(T.can_be_rolling(True, 0.058, v, 1.64))
+        self.assertIsNone(T.rolling_pace(trail[:7], 25.0))
+        self.assertIsNone(T.rolling_pace([(k, p, "streak") for k, p, _ in trail], 25.0))
+        self.assertIsNone(T.rolling_pace([(k, np.array([0.9, 0.27]), "outline") for k in range(8)], 25.0))
+
 
 if __name__ == "__main__":
     unittest.main()

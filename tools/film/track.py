@@ -71,8 +71,23 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
   The same for the cue ball ("ball": "cue") when it is hidden before the strike.
   Something found that is not a ball (two of a colour, sixteen reds):
       "drop": [{"near": [x, y]}]
+  A ball the cue ball did not meet, given as met (an event noted "no change of direction seen"
+  is only inferred: the ball moved, the cue ball passed touching where it had lain before it
+  stopped, and the frame before still shows a ball of that colour there, which may be another
+  red. `sheet` shows which):
+      "not_met": [{"near": [x, y]}]               (where the ball lay; a turn read as that ball
+                                                   becomes a bend)
   The strike or the stop mistimed (compare `sheet` at --step 0.04 with video_times):
       "strike_s": 41.92, "stop_s": 46.24          (the first frame it has moved; all at rest)
+  A strike inside a cutaway may be timed the same way from the cutaway's own frames (`sheet` over
+  it): every time in the file then counts from `strike_s`, and the notes say it was given.
+  Something white followed where the cue ball is hidden (a head or an arm over it, and a collar
+  or a glove near its line: points off its path, bends that no ball makes):
+      "hidden": [[161.48, 163.08]]                (video seconds, first and last frame: no point
+                                                   is made there and the track joins across)
+  The follower refuses such a thing by itself when the ball was rolling slowly in plain sight
+  (it can only have slowed); a cue ball knocked on by another ball while rolling slowly is then
+  lost too, and wants `cue_path` points.
   The cue ball lost for some frames it can be seen in (a warning lists them): for each frame that
   matters (the ones either side of a cushion or a ball), `look` at it, take the middle of the
   ball's lit top edge and of its sides, and give the centre `point --t T --px X,Y` prints:
@@ -92,8 +107,16 @@ By hand, when the finder fails (all inside the shot file's `hand`, then `track` 
   baulk right corner (left and right as seen from baulk; the top end is the black's, at the
   bottom of the picture; the picture's right is the table's left). A potted colour is back on
   its spot before the layout is read again, so name it: {"ball": "black", "pocket": ...}; for a
-  red when more than one ball is gone: {"near": [x, y], "pocket": ...}. The same key's `pocket`
-  overrules the pocket the line of centres points at when a shot seen whole has it wrong. Say in
+  red when more than one ball is gone: {"near": [x, y], "pocket": ...}. In a shot seen whole the
+  first ball the cue ball meets is taken as the object ball; when it is not (a kiss on the way,
+  a plant) name the one played the same way, by `near` or `ball`: the first ball met stays the
+  first event, and the object ball's contact is read from the track. The same key's `pocket`
+  overrules the pocket the line of centres points at when a shot seen whole has it wrong, and is
+  wanted (a warning asks) whenever the object ball was not followed off its place: then
+  `heading_out_deg`, the ball's speed and the pot's time are null. A green never is followed
+  (its colour is the cloth's), a black only in frames that have the cue ball's place (which
+  passes for it by colour), and what leaves a potted ball's place is taken for the ball only
+  if it makes for a pocket, the one given if one is, fast enough to get there. Say in
   `confidence` what was not seen.
   A shot the index has wrong (two shots run together, a shot missed, a hand taken for the cue
   ball) is put right in index.json's `hand`: "shots": {"<n>": {"strike_s", "stop_s", "ball",
@@ -955,6 +978,14 @@ def streak_like(b):
     return 0.4 <= b["share"] <= 4.5 and 1.25 <= thin <= 3.2 and b["share"] * math.pi / (b["w"] * b["h"]) >= 0.45
 
 
+def thin_streak(b):
+    """A fast ball's streak that `streak_like` finds too thin: half as long again as a ball or
+    more, and lit over less of its width than a ball at rest (its edges are mixed with the
+    cloth), but not as thin as a cue's ferrule."""
+    thin = min(b["w"], b["h"])
+    return max(b["w"], b["h"]) >= 2.6 and 1.0 <= thin < 1.25 and 0.4 <= b["share"] <= 4.5 and b["share"] * math.pi / (b["w"] * b["h"]) >= 0.45
+
+
 def carried_on(cands, stale, tol=4.0):
     """The blobs that were there a frame ago at one of the places in `stale`."""
     return [c for c in cands if any(np.hypot(*(c["c"] - s)) <= tol for s in stale)]
@@ -1278,13 +1309,38 @@ def rest_layout(video, fnd, frames):
     return kept
 
 
+# The least a rolling ball slows, m/s^2: the slowest cloth read off the filmed shots (0.0075 g).
+ROLLING_SLOWS = 0.07
+
+
+def rolling_pace(trail, fps):
+    """The speed (m/s) of a ball that has been rolling slowly and in plain sight: `trail` is its
+    last eight points ((frame, xy, how)), within twelve frames, at least six of them fitted
+    outlines (so not blurred: under about 0.3 m/s, and for long enough that no spin is still
+    speeding it up). None if it is not that, or lies still."""
+    if len(trail) < 8 or trail[-1][0] - trail[0][0] > 11 or sum(p[2] == "outline" for p in trail) < 6:
+        return None
+    v = float(np.median([np.hypot(*(b[1] - a[1])) * fps / (b[0] - a[0]) for a, b in zip(trail[:-1], trail[1:])]))
+    return v if v >= 0.02 else None
+
+
+def can_be_rolling(like_a_ball, dist, v, dt):
+    """Whether a white blob `dist` metres from where a rolling ball was last seen, going at `v`,
+    can be that ball `dt` seconds later: a rolling ball only slows, so it gets no further than
+    its pace takes it, nor than where it stops. 3 cm is for a ball half hidden, whose lit centre
+    is not its own; a blob that is not a ball's shape gets no more allowance than that."""
+    v *= 1.3 if like_a_ball else 1.0
+    return dist <= 0.03 + min(v * dt, v * v / (2.0 * ROLLING_SLOWS))
+
+
 def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
     """The cue ball's centre in each frame from f0 to f1 (none in the frames of `skip`, where the
-    camera is elsewhere). Slow, it is the fitted outline; fast, it is a streak, whose lit centre
-    is moved by as much as the lit centre of the ball at rest stands off its outline's centre."""
+    camera is elsewhere or the ball is hidden). Slow, it is the fitted outline; fast, it is a
+    streak, whose lit centre is moved by as much as the lit centre of the ball at rest stands off
+    its outline's centre."""
     rx, ry = fnd.radii(start_px)
     pts, last, vel, gap = [], np.array(start_px, float), np.zeros(2), 1
-    offs, size0, stale, struck = [], None, [], False
+    offs, size0, stale, struck, trail = [], None, [], False, []
     for i in range(f0, f1 + 1):
         if i in skip:
             pts.append({"frame": i, "px": None})
@@ -1294,14 +1350,20 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
         ycc = fnd.ycc(video.frame(i))
         every = fnd.whites(ycc)
         old = carried_on(every, stale)
-        cands = [c for c in every if streak_like(c) and not any(c is o for o in old)]
+        cands = [c for c in every if (streak_like(c) or thin_streak(c)) and not any(c is o for o in old)]
         pred = last + vel * min(gap, 3)
         rx, ry = fnd.radii(last)
         # before the strike it may be struck (to about 160 pixels a frame); on its way it only
-        # slows, so however long it is out of sight it is no further than its pace takes it
+        # slows, so however long it is out of sight it is no further than its pace takes it. The
+        # frame it is struck in shows part of a frame's travel, so its pace is known a frame later
         pace = np.hypot(*vel)
-        reach = 3.0 * rx + (1.3 * max(pace, 1.0) if struck else 170.0) * gap
+        reach = 3.0 * rx + (1.3 * max(pace, 1.0) if len(trail) >= 2 else 170.0) * gap
         within = [c for c in cands if np.hypot(*(c["c"] - last)) <= reach]
+        roll = rolling_pace(trail, video.fps)
+        if roll is not None:
+            # (a white collar or glove passing over a slow ball's line is within the reach above)
+            within = [c for c in within if can_be_rolling(ball_like(c), np.hypot(*(fnd.cam.to_table([c["c"]], R)[0] - trail[-1][1])),
+                                                          roll, (i - trail[-1][0]) / video.fps)]
         b = min(within, key=lambda c: np.hypot(*(c["c"] - pred)), default=None)
         if b is None:
             pts.append({"frame": i, "px": None})
@@ -1327,6 +1389,8 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
         pts.append({"frame": i, "px": px, "how": how, "long": max(b["w"] - (size0[0] if size0 else b["w"]), b["h"] - (size0[1] if size0 else b["h"]))})
         vel, last, gap = (px - last) / gap, px, 1
         struck = struck or np.hypot(*(px - np.array(start_px, float))) > 0.5 * rx
+        if struck:
+            trail = trail[-7:] + [(i, fnd.cam.to_table([px], R)[0], how)]
         # once it has run and lain still for a third of a second the shot's track is over: what
         # moves there afterwards is the referee's glove
         tail = [q["px"] for q in pts[-9:] if q["px"] is not None]
@@ -1335,28 +1399,52 @@ def follow_cue(video, fnd, f0, f1, start_px, others, skip=()):
     return pts
 
 
-def follow_ball(video, fnd, f_rest, f0, f1, ball, layout):
+def cue_likeness(dcol, bg):
+    """How far the cue ball passes for a ball by colour, 1 being as far as the ball itself:
+    `dcol` the ball's body colour minus the bare table, `bg` the bare table's colour there. By
+    chroma, luma being no use (a dark ball is like the shadow under every moving ball). None
+    when the ball's own colour does not stand off the cloth's (the green)."""
+    lc2 = float(dcol[1] ** 2 + dcol[2] ** 2)
+    if lc2 < 25.0 ** 2:
+        return None
+    white = np.array(BODY["cue"][1:], float) - np.asarray(bg[1:], float)
+    return float(white @ np.asarray(dcol[1:], float)) / lc2
+
+
+def told_by_colour(dcol, bg):
+    """Whether its colour says a ball is at a place: not the green's, nor the black's, which is
+    only the cloth's absence, as a shadow's and the cue ball's are."""
+    like = cue_likeness(dcol, bg)
+    return like is not None and like < 0.8
+
+
+def follow_ball(video, fnd, f_rest, f0, f1, ball, layout, cue=None):
     """A struck ball's lit centre in the frames after the contact (f0 to f1): the blob of its
     colour, as it showed at rest in frame f_rest, that is not one of the balls lying where they
-    lay. Coarse (a centimetre or two): it is for the ball's heading and its pocket."""
+    lay nor the cue ball (`cue`: its centre's pixel by frame). Where the cue ball would pass for
+    the ball (a black, a brown), a frame that does not have the cue ball's place gives no point.
+    Coarse (a centimetre or two): it is for the ball's heading and its pocket. None when its
+    colour does not stand off the cloth's."""
     px0 = ball["px"]
     ycc0 = fnd.ycc(video.frame(f_rest))
     col, dcol = fnd.body(ycc0, px0, fnd.axes(px0))
+    shared = cue_likeness(dcol, fnd.bg[int(round(px0[1])), int(round(px0[0]))])
+    if shared is None:
+        return None
+    cue = cue or {}
     still = np.zeros(fnd.bg.shape[:2], np.uint8)
     for b in layout:
         if b is ball:
             continue
         m = fnd.axes(b["px"])
         cv2.ellipse(still, (int(round(b["px"][0])), int(round(b["px"][1]))), (int(abs(m[0, 0]) * 1.35) + 1, int(abs(m[1, 1]) * 1.5) + 1), 0, 0, 360, 1, -1)
-    coloured = dcol[1] ** 2 + dcol[2] ** 2 >= 25.0 ** 2
-    if not coloured:
-        # the black has only its darkness to go by, and so has the shadow under every moving ball
-        return []
     out, last = [], np.array(px0, float)
     for i in range(f0 + 1, f1 + 1):
+        white = cue.get(i)
+        if white is None and shared >= 0.6:
+            continue
         ycc = fnd.ycc(video.frame(i))
         d = ycc - fnd.bg
-        # by its colour alone: in luma a dark ball is like every ball's shadow
         like = (d[..., 1] * dcol[1] + d[..., 2] * dcol[2]) / (dcol[1] ** 2 + dcol[2] ** 2)
         mask = ((like > 0.6) & fnd.reach & (still == 0)).astype(np.uint8)
         n, _, stats, cents = cv2.connectedComponentsWithStats(mask)
@@ -1365,6 +1453,8 @@ def follow_ball(video, fnd, f_rest, f0, f1, ball, layout):
         for k in range(1, n):
             share = stats[k, cv2.CC_STAT_AREA] / (math.pi * rx * ry)
             d = np.hypot(*(cents[k] - last))
+            if white is not None and math.hypot((cents[k][0] - white[0]) / rx, (cents[k][1] - white[1]) / ry) < 1.2:
+                continue
             if 0.25 < share < 5.0 and d < 12.0 * rx and (best is None or d < best[0]):
                 best = (d, cents[k])
         if best is None:
@@ -1595,6 +1685,83 @@ def _pocket_for(start, heading):
 MOVED_M = 0.008
 
 
+def passed_by(t, xy, place, after, before):
+    """How near the cue ball on its track (`t`, `xy`) came to where a ball lay (`place`), between
+    the times `after` and `before` (the first ball, the stop): the time, the cue ball's centre
+    and `gap`, the distance between the two surfaces then (negative: the cue ball went through
+    the place, so the ball had already been moved off it). `touching` is a gap the measuring can
+    take for a touch, 8 mm inside to 1 cm outside. None if it came within reach at no time."""
+    step = float(np.median(np.diff(t))) if len(t) > 1 else 0.0
+    best = None
+    for k in range(len(t) - 1):
+        # across frames with no point the straight line is not the track
+        if t[k + 1] <= after or t[k] >= before or t[k + 1] - t[k] > 2.5 * step:
+            continue
+        a, ab = xy[k], xy[k + 1] - xy[k]
+        s = float(np.clip(((place - a) @ ab) / (ab @ ab), 0.0, 1.0)) if ab @ ab > 1e-12 else 0.0
+        at = t[k] + s * (t[k + 1] - t[k])
+        if not after < at < before:
+            continue
+        gap = float(np.hypot(*(a + s * ab - place))) - 2 * R
+        if best is None or gap < best["gap"]:
+            best = {"t": float(at), "r": a + s * ab, "gap": gap}
+    if best is None or best["gap"] > 0.05:
+        return None
+    best["touching"] = -0.008 <= best["gap"] <= 0.010
+    return best
+
+
+def reaches(t, xy, place, after, before):
+    """When and where the cue ball on its track first touches a ball lying at `place`, between
+    the times `after` and `before`, and its heading then; coming within 1 cm counts where it
+    never touches. None if it does neither. Good to a frame: the track is straight lines
+    between its points."""
+    step = float(np.median(np.diff(t))) if len(t) > 1 else 0.0
+    close = None
+    for k in range(len(t) - 1):
+        if t[k + 1] <= after or t[k] >= before or t[k + 1] - t[k] > 2.5 * step:
+            continue
+        a, ab = xy[k], xy[k + 1] - xy[k]
+        if ab @ ab < 1e-12:
+            continue
+        w = a - place
+        c = w @ w - (2 * R) ** 2
+        disc = (w @ ab) ** 2 - (ab @ ab) * c
+        s = 0.0 if c <= 0 else (-(w @ ab) - math.sqrt(disc)) / (ab @ ab) if disc >= 0 else None
+        if s is not None and 0.0 <= s <= 1.0 and after < t[k] + s * (t[k + 1] - t[k]) < before:
+            return {"t": float(t[k] + s * (t[k + 1] - t[k])), "r": a + s * ab, "heading_deg": _deg(ab), "gap": 0.0}
+        s = float(np.clip(-(w @ ab) / (ab @ ab), 0.0, 1.0))
+        gap = float(np.hypot(*(w + s * ab))) - 2 * R
+        if after < t[k] + s * (t[k + 1] - t[k]) < before and (close is None or gap < close["gap"]):
+            close = {"t": float(t[k] + s * (t[k + 1] - t[k])), "r": a + s * ab, "heading_deg": _deg(ab), "gap": gap}
+    return close if close is not None and close["gap"] <= 0.010 else None
+
+
+def lies_there(fnd, ycc_rest, ycc, ball):
+    """Whether the place a ball lay at (as `ycc_rest` shows it) still shows its colour in `ycc`.
+    By chroma alone: the shadows of the balls around a place a ball has left are as dark as it
+    was. None for a ball with no colour to go by (the black, the green)."""
+    px = ball["px"]
+    m = fnd.axes(px)
+    dcol = fnd.body(ycc_rest, px, m)[1]
+    if not told_by_colour(dcol, fnd.bg[int(round(px[1])), int(round(px[0]))]):
+        return None
+    d = fnd.body(ycc, px, m)[1]
+    return bool(d[1] * dcol[1] + d[2] * dcol[2] > 0.5 * (dcol[1] ** 2 + dcol[2] ** 2))
+
+
+def strike_note(seen, by_hand, first_seen_s):
+    """What video_times says of its strike."""
+    if seen:
+        return "strike is when the cue ball set off; strike_frame the first frame that shows it moved."
+    if by_hand:
+        return ("The strike was not seen from above: strike is the time given by hand (hand.strike_s), read from the pictures of the "
+                f"cutaway it falls in, and the cue ball is first seen on its way at {first_seen_s} s. Every time in this file counts from it.")
+    return ("The strike was not seen: strike is the earliest it can have been (the frame after the cue ball was last seen at rest), "
+            f"and the cue ball is first seen on its way at {first_seen_s} s. Every time in this file counts from that earliest strike, "
+            "so each is late by as long as the strike was after it.")
+
+
 def measure_shot(video, index, n, log, pictures=None, hand=None):
     """Measure shot n. Returns the shot file's content."""
     hand = hand or {}
@@ -1633,8 +1800,9 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
 
     # the cue ball's track, at rest for a few frames either side
     f0, f1 = strike_f - 6, min(next_strike - 1, stop_f + 8)
+    by_hand_hidden = {i for a, b in hand.get("hidden", []) for i in range(video.index(a), video.index(b) + 1)}
     raw = follow_cue(video, fnd, f0, f1, cue["px"], [b["px"] for b in others],
-                     skip={i for a, b in cuts for i in range(max(a, f0), min(b, f1 + 1))})
+                     skip={i for a, b in cuts for i in range(max(a, f0), min(b, f1 + 1))} | by_hand_hidden)
     for h in hand.get("cue_path", []):
         fi = video.index(h["video_s"])
         for p in raw:
@@ -1663,15 +1831,29 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     ball_list = [(b["ball"], b["xy"]) for b in others]
     hit = first_contact(t[frames >= strike_f - 1], xy[frames >= strike_f - 1], start, ball_list) if strike_seen else None
     events = []
-    obj = None
+    obj, first, met = None, None, None
     if hit:
-        obj = others[hit["index"]]
-        events.append({"kind": "ball", "t": hit["t"], "r": hit["r"], "with": obj["ball"], "heading_in_deg": hit["heading_deg"],
-                       "speed_in": hit["speed"], "ball_at": obj["xy"]})
+        obj = first = others[hit["index"]]
+        events.append({"kind": "ball", "t": hit["t"], "r": hit["r"], "with": first["ball"], "heading_in_deg": hit["heading_deg"],
+                       "speed_in": hit["speed"], "ball_at": first["xy"]})
+        met = {"t": hit["t"], "r": hit["r"], "heading_deg": hit["heading_deg"]}
     later = t > (hit["t"] if hit else -1.0)
-    tail = read_events(np.concatenate([[hit["t"]], t[later]]) if hit else t, np.vstack([hit["r"], xy[later]]) if hit else xy,
-                       hit["r"] if hit else start, ball_list, hit["index"] if hit else None)
+    t_on, xy_on = (np.concatenate([[hit["t"]], t[later]]), np.vstack([hit["r"], xy[later]])) if hit else (t, xy)
+    tail = read_events(t_on, xy_on, hit["r"] if hit else start, ball_list, hit["index"] if hit else None)
     events += tail
+    ho = hand.get("object_ball", {})
+    if hit and "near" in ho:
+        obj = min(others, key=lambda b: np.hypot(*(b["xy"] - np.array(ho["near"], float))))
+    elif hit and ho.get("ball", first["ball"]) != first["ball"]:
+        obj = next((b for b in others if b["ball"] == ho["ball"]), first)
+    if obj is not first:
+        # the ball played is not the first one met (a kiss on the way, a plant): by hand
+        e = next((e for e in tail if e["kind"] == "ball" and e["ball_at"] is obj["xy"]), None)
+        met = {"t": e["t"], "r": e["r"], "heading_deg": e["heading_in_deg"]} if e else reaches(
+            t_on, xy_on, obj["xy"], hit["t"], next(e["t"] for e in tail if e["kind"] == "stop"))
+        if met and not e:
+            events.append({"kind": "ball", "t": met["t"], "r": met["r"], "with": obj["ball"], "ball_at": obj["xy"], "heading_in_deg": met["heading_deg"],
+                           "note": "no change of direction seen: where the track first comes to touch the object ball (given by hand), good to a frame"})
 
     # after the stop: what lies where
     # from the stop to the next strike: the referee and the player hide different balls at different times
@@ -1710,43 +1892,70 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     arrivals = [after[k] for k in unmatched if after[k]["ball"] != "cue"]
 
     # the object ball: where it went
-    ob_json, pot_event = None, None
+    ob_json, pot_event, unfollowed = None, None, None
     if obj is not None:
-        line = obj["xy"] - hit["r"]
-        line /= np.hypot(*line)
-        cut = abs((_deg(line) - hit["heading_deg"] + 180.0) % 360.0 - 180.0)
-        f_hit = int((t0 + hit["t"]) * fps)
-        run = follow_ball(video, fnd, strike_f - 2, f_hit, min(stop_f + 4, f_hit + int(2.5 * fps)), obj, before)
+        line, cut = None, None
+        if met:
+            line = obj["xy"] - met["r"]
+            line /= np.hypot(*line)
+            cut = abs((_deg(line) - met["heading_deg"] + 180.0) % 360.0 - 180.0)
+        t_met = met["t"] if met else hit["t"]
+        f_hit = int((t0 + t_met) * fps)
+        run = follow_ball(video, fnd, strike_f - 2, f_hit, min(stop_f + 4, f_hit + int(2.5 * fps)), obj, before,
+                          {p["frame"]: p["px"] for p in raw if p["px"] is not None})
+        if run is None:
+            run, lost = [], f"a {obj['ball']} ball's colour does not stand off the cloth's"
+        else:
+            lost = "no blob of its colour was found leaving its place"
         run_xy = cam.to_table(np.array([p["px"] for p in run]), R) if run else np.zeros((0, 2))
         keep = straight_run(run_xy, obj["xy"])
         run, run_xy = run[:keep], run_xy[:keep]
-        heading, speed, seen_to = line, None, None
-        if len(run) >= 2:
-            far = run_xy[-1] - obj["xy"]
-            if np.hypot(*far) > 0.08:
-                heading = far / np.hypot(*far)
+        own, speed, seen_to = None, None, None
+        if len(run) >= 2 and np.hypot(*(run_xy[-1] - obj["xy"])) > 0.08:
+            own = (run_xy[-1] - obj["xy"]) / np.hypot(*(run_xy[-1] - obj["xy"]))
             steps = [np.hypot(*(run_xy[k + 1] - run_xy[k])) * fps / (run[k + 1]["frame"] - run[k]["frame"]) for k in range(min(3, len(run) - 1))]
             speed = float(np.median(steps))
             seen_to = run_xy[-1]
-        pocket, off = _pocket_for(obj["xy"], heading)
-        pocket = hand.get("object_ball", {}).get("pocket", pocket)
         is_potted = any(obj is p for p in potted)
-        ob_json = {"ball": obj["ball"], "r": _r(obj["xy"]), "cue_ball_at_contact": _r(hit["r"]), "cut_deg": round(cut, 1),
+        if own is not None and is_potted:
+            # an arm, a shadow or the cue ball can pass for a ball: what left a potted ball's place
+            # is that ball only if it made for a pocket fast enough to get there
+            away = np.asarray(POCKETS[ho.get("pocket") or _pocket_for(obj["xy"], own)[0]]) - obj["xy"]
+            wide = math.degrees(math.acos(max(-1.0, min(1.0, float(away @ own) / np.hypot(*away)))))
+            if wide > 8.0 or speed ** 2 / (2.0 * ROLLING_SLOWS) < np.hypot(*away):
+                lost = (f"what left its place, at {_deg(own):.1f} degrees and {speed:.2f} m/s, was not on its way into "
+                        + ("the pocket given" if "pocket" in ho else "a pocket") + ", so is not taken for the ball")
+                own, speed, seen_to = None, None, None
+        aimed = line if own is None else own
+        pocket, off = _pocket_for(obj["xy"], aimed) if aimed is not None else (None, None)
+        by_hand = "pocket" in ho
+        pocket = ho.get("pocket", pocket)
+        ob_json = {"ball": obj["ball"], "r": _r(obj["xy"]), "cue_ball_at_contact": _r(met["r"]) if met else None,
+                   "cut_deg": None if cut is None else round(cut, 1),
                    "aim_heading_deg": round(hit["heading_deg"], 2), "potted": bool(is_potted),
-                   "pocket": _r(POCKETS[pocket]), "pocket_name": pocket + " seen from baulk",
-                   "heading_out_deg": round(_deg(heading), 1), "line_of_centres_deg": round(_deg(line), 1),
+                   "pocket": _r(POCKETS[pocket]) if pocket else None, "pocket_name": pocket + " seen from baulk" if pocket else None,
+                   "heading_out_deg": None if own is None else round(_deg(own), 1),
+                   "line_of_centres_deg": None if line is None else round(_deg(line), 1),
                    "object_ball_speed": None if speed is None else round(speed, 2),
-                   "note": f"The pocket is the one its line points at ({off:.1f} degrees off the pocket's middle); heading_out_deg is "
-                           + ("from the ball's own blurred track over %d frames, to (%.2f, %.2f)" % (len(run), seen_to[0], seen_to[1]) if seen_to is not None
-                              else "the line of centres at contact, the ball itself not followed"
-                              + (" (the black cannot be told from the shadows of moving balls)" if obj["ball"] == "black" else ""))
+                   "note": ("" if obj is first else
+                            f"The object ball is given by hand (hand.object_ball); the cue ball met the {first['ball']} at "
+                            f"({first['xy'][0]:.4f}, {first['xy'][1]:.4f}) first, and aim_heading_deg is its heading off the cue. "
+                            + ("" if met else "Its track does not come to touch the object ball, so where the two met is not known. "))
+                           + ("The pocket is given by hand; " if by_hand else "The pocket is not known; " if pocket is None else
+                              f"The pocket is the one its line points at ({off:.1f} degrees off the pocket's middle); ")
+                           + ("heading_out_deg is from the ball's own blurred track over %d frames, to (%.2f, %.2f)" % (len(run), seen_to[0], seen_to[1])
+                              if own is not None else f"the ball itself was not followed ({lost}), so heading_out_deg is null and its line is the line of centres")
                            + "; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."}
-        if is_potted:
+        if own is None and not by_hand:
+            unfollowed = (f"the {obj['ball']} was not followed after the contact ({lost}): heading_out_deg, its speed and the pot's time "
+                          "are null, and its pocket " + (f"({pocket}) is only where the line of centres points" if pocket else "is not known")
+                          + "; check it against the film and give hand.object_ball.pocket (which also answers this warning)")
+        if is_potted and pocket:
             dist = np.hypot(*(np.asarray(POCKETS[pocket]) - obj["xy"]))
             if seen_to is not None and np.hypot(*(seen_to - np.asarray(POCKETS[pocket]))) < 0.11:
                 t_pot, why = run[-1]["frame"] / fps - t0, "the last frame that shows the ball, at the pocket"
             elif speed:
-                t_pot, why = hit["t"] + dist / speed, "from the ball's first speed over the distance to the pocket: early, since it slows"
+                t_pot, why = t_met + dist / speed, "from the ball's first speed over the distance to the pocket: early, since it slows"
             else:
                 t_pot, why = None, "not timed"
             pot_event = {"kind": "pot", "t": None if t_pot is None else round(float(t_pot), 2), "r": _r(POCKETS[pocket]),
@@ -1754,7 +1963,6 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
 
     if obj is None:
         # the strike was not seen from above: the object ball is the one gone afterwards, or given by hand
-        ho = hand.get("object_ball", {})
         if "near" in ho:
             gone = min(others, key=lambda b: np.hypot(*(b["xy"] - np.array(ho["near"], float))))
         elif "ball" in ho:
@@ -1773,20 +1981,49 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
                 events.insert(0, {"kind": "pot", "t": None, "r": POCKETS[pocket], "with": pocket + " seen from baulk",
                                   "ball": gone["ball"], "note": "not seen from above"})
 
-    # a ball that moved and lay within reach of the cue ball's path was met, bend or no bend
+    not_met = [np.array(h["near"], float) for h in hand.get("not_met", [])]
+
+    def by_hand_not_met(place):
+        return any(np.hypot(*(np.asarray(place, float) - q)) < 0.03 for q in not_met)
+
+    for e in events[1 if hit else 0:]:
+        if e["kind"] == "ball" and by_hand_not_met(e["ball_at"]):
+            e.update(kind="bend", note=f"a {e.pop('with')} lay within reach of this turn; by hand (hand.not_met), the cue ball did not meet it")
+            del e["ball_at"]
+    # a ball that moved and that the cue ball passed touching was met, though the track shows no turn
+    t_stop = next(e["t"] for e in events if e["kind"] == "stop")
+    ycc_rest = fnd.ycc(video.frame(before_frames[-1]))
     for mv in moved:
         if any(e["kind"] == "ball" and np.hypot(*(np.asarray(e.get("ball_at", [9, 9])) - mv["from"])) < 0.003 for e in events):
             continue
-        d = np.hypot(*(xy - np.array(mv["from"])).T)
-        k = int(np.argmin(d))
-        if d[k] < 2 * R + 0.02 and t[k] > (hit["t"] if hit else 0):
-            events.append({"kind": "ball", "t": float(t[k]), "r": xy[k], "with": mv["ball"], "ball_at": np.array(mv["from"]),
-                           "note": "no change of direction seen: taken from the ball having moved and the cue ball passing within reach"})
+        if by_hand_not_met(mv["from"]):
+            mv["note"] = "by hand (hand.not_met): not met by the cue ball, moved by another ball"
+            continue
+        near = passed_by(t, xy, np.array(mv["from"]), hit["t"] if hit else 0.0, t_stop)
+        # the frame before the two would meet: was the ball still there?
+        f_near = int((t0 + near["t"]) * fps) - 1 if near else None
+        if near and near["touching"] and shown([f_near]) and lies_there(
+                fnd, ycc_rest, fnd.ycc(video.frame(f_near)), next(b for b in others if _r(b["xy"]) == mv["from"])) is False:
+            mv["note"] = (f"the cue ball passed touching where it lay ({near['t']:.2f} s after the strike), but the frame before shows "
+                          "no ball of its colour there: moved by another ball first")
+        elif near and near["touching"]:
+            events.append({"kind": "ball", "t": near["t"], "r": near["r"], "with": mv["ball"], "ball_at": np.array(mv["from"]),
+                           "note": f"no change of direction seen: taken from the ball having moved and the cue ball passing {1000 * near['gap']:+.0f} mm "
+                                   "from touching where it lay. If another ball had moved it first, drop this with hand.not_met"})
+        elif near:
+            mv["note"] = ("the cue ball later went through where it lay, so it had gone by then: moved by another ball" if near["gap"] < 0
+                          else "not on the cue ball's path: moved by another ball")
         else:
             mv["note"] = "not on the cue ball's path: moved by another ball"
-    events.sort(key=lambda e: -1.0 if e["t"] is None else e["t"])
+    # nothing happens to a cue ball that has stopped
+    events = [e for e in events if e["kind"] == "stop" or e["t"] is None or e["t"] <= t_stop]
+    events.sort(key=lambda e: -1.0 if e["t"] is None else e["t"] + (1e-6 if e["kind"] == "stop" else 0.0))
     if pot_event:
-        events.insert(max(1, len([e for e in events if pot_event["t"] is not None and e["t"] < pot_event["t"]])), pot_event)
+        # in its place by time, but never after the stop, which ends the list: a ball may drop after the cue ball lies still
+        at = len([e for e in events if pot_event["t"] is not None and e["t"] is not None and e["t"] < pot_event["t"]])
+        events.insert(min(max(1, at), len(events) - 1), pot_event)
+        if pot_event["t"] is not None and pot_event["t"] > t_stop:
+            pot_event["note"] += "; after the cue ball stopped"
 
     # numbers out
     out_events, checks = [], []
@@ -1827,14 +2064,18 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
     hidden = [p["frame"] for p in raw if p["px"] is None and first_moving < p["frame"] <= stop_f]
     in_cut = [f for f in hidden if any(a <= f < b for a, b in cuts)]
     path_note = ("t = 0 is the strike, placed within its frame by how far the ball got in it (0.02 s). " if strike_seen else
-                 "The strike was not seen: t = 0 is the earliest it can have been (video_times), and the first point after the "
-                 "one at rest is where the cue ball is first seen on its way. ")
+                 "The strike was not seen from above: t = 0 is the time given by hand (video_times), and the first point is where the cue ball "
+                 "is first seen on its way. " if "strike_s" in hand else
+                 "The strike was not seen: t = 0 is the earliest it can have been (video_times), and the first point after the one at rest is "
+                 "where the cue ball is first seen on its way. ")
     path_note += (f"The points from t {min(streaks):.2f} to {max(streaks):.2f} marked `streak` are a blurred ball: the lit streak's centre, "
                   "moved by as much as the lit centre of the ball at rest stands off its outline's centre (1 to 2 cm along the path). "
                   if streaks else "")
     path_note += "Every other point is the centre of the ball's fitted outline."
     if hidden:
-        path_note += f" Not seen in {len(hidden)} frames ({len(in_cut)} of them in a cutaway): no point is given there."
+        said = len([f for f in hidden if f in by_hand_hidden])
+        path_note += (f" Not seen in {len(hidden)} frames ({len(in_cut)} of them in a cutaway"
+                      + (f", {said} given by hand: hand.hidden" if said else "") + "): no point is given there.")
 
     after_c = None
     if hit:
@@ -1882,11 +2123,8 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
         "video_times": {"strike": round(t0, 3), "strike_frame": round(math.ceil(t0 * fps - 1e-6) / fps, 2), "stop": round(t0 + stop_ev["t"], 2),
                         "all_at_rest": entry["stop_s"], "framing": fr["id"],
                         "cutaways": [[c["from_s"], c["to_s"]] for c in cutting],
-                        "note": "Seconds into broadcast.mp4, 25 frames a second. " + (
-                            "strike is when the cue ball set off; strike_frame the first frame that shows it moved." if strike_seen else
-                            "The strike was not seen: strike is the earliest it can have been (the frame after the cue ball was last "
-                            f"seen at rest), and the cue ball is first seen on its way at {video.time(first_moving)} s. Every time in "
-                            "this file counts from that earliest strike, so each is late by as long as the strike was after it.")},
+                        "note": "Seconds into broadcast.mp4, 25 frames a second. "
+                                + strike_note(strike_seen, "strike_s" in hand, video.time(first_moving))},
         "balls": balls_json, "balls_note": balls_note.strip(),
         "object_ball": ob_json,
         "cue_path": path, "cue_path_note": path_note,
@@ -1937,11 +2175,16 @@ def measure_shot(video, index, n, log, pictures=None, hand=None):
             warn.append(f"the {ob_json['ball']} at ({ob_json['r'][0]}, {ob_json['r'][1]}) is gone but its pocket was not seen: "
                         f"give hand.object_ball.pocket, one of: {names}")
     elif not ob_json["potted"]:
-        warn.append(f"the {obj['ball']} it met first is still on the table afterwards")
+        warn.append(f"the {obj['ball']} " + ("it met first" if obj is first else "given by hand as the object ball") + " is still on the table afterwards")
+    if hit is not None and met is None:
+        warn.append(f"the cue ball's track does not come to touch the {obj['ball']} given by hand as the object ball at "
+                    f"({obj['xy'][0]:.4f}, {obj['xy'][1]:.4f}): where they met, the cut and the line of centres are null")
     if len(potted) > 1:
         warn.append(f"{len(potted)} balls gone after the shot: " + ", ".join(f"{b['ball']} at ({b['xy'][0]:.3f}, {b['xy'][1]:.3f})" for b in potted))
     if arrivals:
         warn.append("balls after the shot that match none before: " + ", ".join(f"{b['ball']} at ({b['xy'][0]:.3f}, {b['xy'][1]:.3f})" for b in arrivals))
+    if unfollowed:
+        warn.append(unfollowed)
     if hidden:
         gaps = runs(np.isin(np.arange(strike_f, stop_f + 1), hidden))
         warn.append(f"cue ball not seen in {len(hidden)} frames of the run: " + ", ".join(

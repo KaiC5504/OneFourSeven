@@ -5,7 +5,8 @@ extends Control
 ## there is something to redo and Done only in edit mode. The menu opens a compact list below it:
 ## Rack, Empty table, Edit balls, Settings, Home, and the phone link's status in words; the menu
 ## button carries the link status as a dot. A press outside the open list closes it and does
-## nothing else.
+## nothing else. A solo frame (practice design 8) has the same row with Retake, Undo and Redo
+## alone (set_rewind_only).
 ##
 ## The bar covers the whole canvas but takes no touches itself; only its buttons, and the backdrop
 ## while the list is open, do.
@@ -56,6 +57,8 @@ var _backdrop: Control
 var _link_dot: Icon
 var _link_label: Label
 var _link_status := "off"
+## The menu, the overview and the gap after them: what a solo frame's row leaves out.
+var _lead: Array[Control] = []
 
 
 ## A button's icon, drawn so no icon font or asset is needed: "menu", "overview", "retake",
@@ -188,6 +191,22 @@ func set_history(can_undo: bool, can_redo: bool, can_retake: bool) -> void:
 	_fit()
 
 
+## A solo frame's row: the rewind buttons alone, where they stand on the free table's. The menu
+## closes with it.
+func set_rewind_only(on: bool) -> void:
+	if is_rewind_only() == on:
+		return
+	if on:
+		close_menu()
+	for control in _lead:
+		control.visible = not on
+	_fit()
+
+
+func is_rewind_only() -> bool:
+	return not _lead[0].visible
+
+
 func set_edit_mode(on: bool) -> void:
 	var edit: Button = _buttons["edit"]
 	edit.set_pressed_no_signal(on)
@@ -256,7 +275,7 @@ func _build() -> void:
 	overview.toggled.connect(func(on: bool) -> void:
 		(_icons["overview"] as Icon).queue_redraw()
 		overview_toggled.emit(on))
-	_spacer(_row_box)
+	_lead = [menu, overview, _spacer(_row_box)]
 	_icon_button(_row_box, "retake", "Retake").pressed.connect(retake_pressed.emit)
 	_icon_button(_row_box, "undo", "Undo").pressed.connect(undo_pressed.emit)
 	_icon_button(_row_box, "redo", "Redo").pressed.connect(redo_pressed.emit)
@@ -336,11 +355,12 @@ func _text_button(parent: Container, id: String, text: String, min_size: Vector2
 	return b
 
 
-func _spacer(parent: Container) -> void:
+func _spacer(parent: Container) -> Control:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(GROUP_GAP, GROUP_GAP)
 	spacer.mouse_filter = MOUSE_FILTER_IGNORE
 	parent.add_child(spacer)
+	return spacer
 
 
 func _from_menu(action: Callable) -> void:

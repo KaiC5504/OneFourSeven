@@ -275,3 +275,33 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   has the referee judge their log. Eight of the nine pro shots carry `measured.stop`. For the
   fit: the tools count a cushion once while the white stays within 2 cm of it; the C15 test asks
   for a 5 degree turn. Where they differ on a shot, the test's reading stands.
+- 2026-12-03, wave 2: the solo frame in `MatchController`; Home, the Practice menu, Pro shots and
+  Watch a 147 on the new screen (mode `film`); the tracker (cushion touches within 3 mm and
+  spots within 1 cm on shots 1 to 3; 26 shots seen whole, 7 with the strike in a cutaway, 33
+  stopping in one, 36 never seen to stop). The pro shots' hints no longer name spin or pace.
+- For the fit, from the measuring of shots 29 to 36:
+  - 36's `stop` event is the last sight of a ball still rolling at 0.24 m/s, 4.6 cm short of
+    the top cushion: score neither it nor any cushion after it. Its pot time is wrong (the
+    black drops about 0.76 s after the strike); the pocket is right.
+  - The black from its spot to a top corner drops on our table only when it leaves at about
+    69.6 to 71.7 degrees (30: 70.5; rattles at 68.1 and 73.1). The fit aims at the drop centre,
+    68.6 degrees from the spot, and rattles out. Shot 30's filmed black left at 70.6: aim at
+    the filmed `heading_out_deg` where the ball was tracked over many frames, or at the middle
+    of the window that drops. The other blacks off the spot may need the same.
+  - Pot times are rough (31 and 33 early, 32 missing); 33's white is last seen 7 cm short of
+    its stop, which is taken from 34's start. The pink lies 9 cm short of its spot from here on.
+- For the fit, from shots 21 to 28: every black from its spot fails the trial fit the same way
+  (22, 24, 26, 28, and 2 and 30 run for comparison), every red passes: the aim, as above.
+  Shot 24's `moved` (and `cannon.moved`) pairs the two split reds the wrong way round: the red
+  the white struck, (0.9656, -0.0269), moves 5 cm to (0.9717, -0.0734); the other,
+  (0.9114, -0.0389), runs 0.41 m to (0.522, -0.1726). Shots 23 and 27 are struck inside
+  cutaways about 0.7 s and 1.56 s after their `strike_s`. The index calls 27's cutaway a low
+  camera at the baulk end; it is behind the top cushion by the top right corner.
+- For the fit, from shots 4 to 12: the blacks off the spot (4, 6, 8, 10, 12) drop on our table
+  when they leave at 69.7 to 72.4 degrees; the film's ran at 70.6 (4, by hand), 71.3, 70.9,
+  70.5 and 71.4 (12, by hand): aim at the measured run. In 4 and 12 the file's own
+  `heading_out` is wrong (line of centres 6 degrees off; the white followed as the black) and
+  the hand values are in `confidence`. Shot 11: the white kisses the red at the pack's corner,
+  (1.0883, 0.0263), and is turned into the foot red, (1.1724, -0.0074), which is the one
+  potted; the file names the wrong red until the tracker honours `hand.object_ball.near` in a
+  shot seen whole. Shots 5 and 9 are struck about 0.94 s and 0.74 s after their `strike_s`.

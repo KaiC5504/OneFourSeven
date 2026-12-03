@@ -5,7 +5,15 @@
  "event": "World Championship 1997, first round",
  "ball": "red",
  "seen": "all",
- "named": null,
+ "named": {
+  "n": 3,
+  "ball": "red",
+  "height": "mid-low",
+  "side": "touch left",
+  "pace": 0.44,
+  "edit_time_s": 19.07,
+  "note": "Read at 19.07 s and again at 20.57 s. Pace bar x 386 to 462 (76 px), knob centre at x 419.3 (33.3 px in). Dot 0.16 R below the centre, 0.02 R left (R the picture's radius, 30.5 px); the side is under a pixel on the picture, so only the label says it."
+ },
  "video_times": {
   "strike": 20.84,
   "strike_frame": 20.84,

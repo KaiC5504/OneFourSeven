@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/view/stage.gd" id="3_stage"]
@@ -41,6 +41,8 @@
 [ext_resource type="Script" path="res://scripts/ui/shot_strip.gd" id="40_strip"]
 [ext_resource type="Script" path="res://scripts/ui/screens/practice_menu.gd" id="41_practice"]
 [ext_resource type="Script" path="res://scripts/ui/screens/pro_shots_list.gd" id="42_pro"]
+[ext_resource type="Script" path="res://scripts/ui/screens/solo_setup.gd" id="43_solo_setup"]
+[ext_resource type="Script" path="res://scripts/ui/screens/solo_summary.gd" id="44_solo_summary"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -163,6 +165,9 @@ script = ExtResource("41_practice")
 [node name="ProShotsList" type="Control" parent="Hud"]
 script = ExtResource("42_pro")
 
+[node name="SoloSetup" type="Control" parent="Hud"]
+script = ExtResource("43_solo_setup")
+
 [node name="MatchSetupScreen" type="Control" parent="Hud"]
 script = ExtResource("31_setup")
 
@@ -177,6 +182,9 @@ script = ExtResource("34_summary")
 
 [node name="ExhibitionSummary" type="Control" parent="Hud"]
 script = ExtResource("37_exhibition")
+
+[node name="SoloSummary" type="Control" parent="Hud"]
+script = ExtResource("44_solo_summary")
 
 [node name="Notice" type="Label" parent="Hud"]
 visible = false

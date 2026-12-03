@@ -280,7 +280,7 @@ class Lanes(unittest.TestCase):
     def test_quick_leaves_out_only_the_export(self):
         full = [lane.name for lane in gate.lanes(quick=False)]
         quick = [lane.name for lane in gate.lanes(quick=True)]
-        self.assertEqual(full, quick + ["windows-export"])
+        self.assertEqual(full, quick + ([] if gate.on_ci() else ["practice"]) + ["windows-export"])
 
 
 class RunLane(unittest.TestCase):
