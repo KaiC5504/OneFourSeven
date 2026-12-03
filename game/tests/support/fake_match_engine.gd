@@ -2,7 +2,8 @@ class_name FakeMatchEngine
 extends RefCounted
 ## OfsMatch's methods with scripted answers, for tests of the match flow that must not depend on
 ## the rules. A test sets `frame_view`, `match_view` and `ball_list`, queues what judge and decide
-## answer next, and reads `calls` for what was asked of the engine.
+## answer next, and reads `calls` for what was asked of the engine. A solo frame's save_frame and
+## restore_frame keep and put back frame_view, ball_list and cue_ball_place.
 
 ## Every call made, in order: [method name, args...].
 var calls: Array[Array] = []
@@ -45,6 +46,12 @@ var _polls_left := 0
 ## When false, place_cue refuses.
 var cue_legal := true
 var error := ""
+## save_frame's copies of the frame, balls and cue ball, by id from 1; start forgets them.
+var saved: Array[Dictionary] = []
+## Why save_frame refuses; "" when it saves.
+var save_refusal := ""
+## A reader job on this engine: save_frame and restore_frame refuse it, as OfsMatch does.
+var reader_busy := false
 var _left_out: Array = []
 
 
@@ -63,6 +70,7 @@ func start(config: Dictionary, match_id: String) -> Dictionary:
 		return {"ok": false, "error": "not ready"}
 	started = true
 	over = false
+	saved.clear()
 	return {"ok": true, "error": "", "match": match_state()}
 
 
@@ -201,6 +209,40 @@ func opponent_choice(level: String, player: int, seed: int) -> String:
 	if opponent_choices.is_empty():
 		return ""
 	return opponent_choices.pop_front()
+
+
+func save_frame() -> int:
+	calls.append(["save_frame"])
+	var why := save_refusal
+	if why.is_empty() and reader_busy:
+		why = "the reader is thinking about a stroke or its answer waits: reader_take or reader_cancel first"
+	if not why.is_empty():
+		error = why
+		return -1
+	saved.append({"frame": frame_view.duplicate(true), "balls": ball_list.duplicate(true), "cue_ball": cue_ball_place})
+	return saved.size()
+
+
+func restore_frame(id: int) -> Dictionary:
+	calls.append(["restore_frame", id])
+	if reader_busy:
+		return {"ok": false, "error": "the reader is thinking about a stroke: reader_take or reader_cancel first"}
+	if id < 1 or id > saved.size():
+		return {"ok": false, "error": "frame %d was not saved in this match" % id}
+	var copy: Dictionary = saved[id - 1]
+	frame_view = (copy["frame"] as Dictionary).duplicate(true)
+	ball_list = (copy["balls"] as Array).duplicate(true)
+	cue_ball_place = int(copy["cue_ball"])
+	return {"ok": true, "error": "", "frame": frame()}
+
+
+func reader_thinking() -> bool:
+	return reader_busy
+
+
+func reader_cancel() -> void:
+	calls.append(["reader_cancel"])
+	reader_busy = false
 
 
 func last_error() -> String:

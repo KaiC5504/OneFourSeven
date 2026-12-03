@@ -15,7 +15,8 @@ extends Node
 ## was racked), &"shot" (a stroke was judged: colours spotted, the cue ball in hand), &"replaced"
 ## (balls put back after a miss), &"spotted" (any other choice that moved them: a re-rack accepted
 ## while the black is re-spotted, S3.17(d), which the engine reports with no event), &"cue" (the
-## in-hand cue ball was placed), &"ended" (the match was left).
+## in-hand cue ball was placed), &"retake", &"undo" and &"redo" (a solo frame put a saved frame
+## back), &"ended" (the match was left).
 signal table_changed(balls: Array[Dictionary], cue_ball: int, reason: StringName)
 ## The frame view after anything changed it; the scoreboard and the controls follow this.
 signal frame_changed(frame: Dictionary)
@@ -48,6 +49,12 @@ signal opponent_thinking(on: bool)
 ## Watch a 147 is over: {break_points, maximum (147 made), why: "maximum" | "fouled" | "missed" |
 ## "left"}. The match is then left (table_changed(&"ended")) unless a listener moved it on.
 signal exhibition_ended(result: Dictionary)
+## A solo frame's rewind, as FreeTable's: sent when a solo frame starts, after each stroke judged,
+## after a rewind and at its end.
+signal history_changed(can_undo: bool, can_redo: bool, can_retake: bool)
+## A solo frame ended at the final black: {points, highest_break, pots, pot_attempts, strokes}, for
+## SoloSummary.show_summary. Restart and Quit end one without it.
+signal solo_ended(summary: Dictionary)
 
 const PERSON := 0
 const OPPONENT := 1
@@ -71,6 +78,8 @@ const MAX_REFUSALS := 5
 const BREAKERS := {"random": -1, "you": PERSON, "computer": OPPONENT}
 ## Offered with a pending choice too, but taken from the pause menu, never the choice strip.
 const PAUSE_DECISIONS: Array[String] = ["concede_frame", "concede_match", "claim_frame"]
+## A solo frame starts from the full rack or from one of the engine's open tables (exhibitions()).
+const SOLO_STARTS: Array[String] = ["rack", "open"]
 
 ## Matches started this session, for the match id.
 static var _matches := 0
@@ -81,13 +90,15 @@ var engine: Object
 var balls: Array[Dictionary] = []
 var cue_ball := 0
 ## The stand-in also plays the person's strokes and choices (the harness's whole-match run).
-## Changed while the person is waited for, it hands the turn over at once.
+## Changed while the person is waited for, it hands the turn over at once. A solo frame has no
+## stand-in: there it changes nothing.
 var autoplay := false:
 	set(value):
 		if autoplay == value:
 			return
 		autoplay = value
-		if _active and not _playing and _turn_player == PERSON and _waiting in ["shot", "choice", "opponent"]:
+		if _active and _solo.is_empty() and not _playing and _turn_player == PERSON \
+				and _waiting in ["shot", "choice", "opponent"]:
 			_moves += 1
 			_advance()
 ## Scales the opponent's waits; 0 acts on the next frame.
@@ -129,6 +140,18 @@ var _exhibition := -1
 ## The last judged stroke had a penalty: how an exhibition's break ended.
 var _last_fouled := false
 var _judged_break := 0
+## The solo frame on: {start, table ("" for the rack), config (start()'s, its table named, for
+## restart), ended (why, once solo.ended is logged)}; {} in a match.
+var _solo := {}
+## A solo frame's states, as FreeTable's history: {save (OfsMatch.save_frame's id, -1 when refused),
+## strokes, kind ("start" | "shot"), setup (shot_started's, of the stroke that led here), shot_id}.
+## A state's save is made again when a stroke is struck from it, so a rewind puts the cue ball back
+## where it was placed.
+var _history: Array[Dictionary] = []
+var _index := -1
+## shot_started's setup until the stroke is judged.
+var _setup := {}
+var _summary := {}
 
 
 func _init() -> void:
@@ -175,10 +198,13 @@ func waiting() -> String:
 ## config: {best_of: int, first_breaker: "random" | "you" | "computer", seed: int (optional; a
 ## fresh one when absent), level: a level id of levels() ("" or absent: the stand-in),
 ## exhibition: an index into the engine's exhibitions() (Watch a 147: best of 1 from that table,
-## the opponent at it, the person only watching; the 147's level when none is given)}. Starts
-## frame 1 and emits table_changed(&"frame"), frame_changed and the first turn. False when the
-## config or the engine refuses (refusal() says why); a config refused leaves a match still on as
-## it was, and one the engine takes is left for it.
+## the opponent at it, the person only watching; the 147's level when none is given), solo: true
+## (a frame alone, best of 1, the person breaking, with no level or exhibition: start "rack" or
+## "open", and for open layout, a name from the engine's exhibitions(), else one drawn from the
+## seed)}. Starts frame 1 and emits table_changed(&"frame"), frame_changed (and in solo
+## history_changed) and the first turn. False when the config or the engine refuses (refusal()
+## says why); a config refused leaves a match still on as it was, and one the engine takes is left
+## for it. A solo frame still on is left as quit.
 func start(config: Dictionary) -> bool:
 	var engine_config := _engine_config(config)
 	if engine_config.is_empty():
@@ -188,12 +214,21 @@ func start(config: Dictionary) -> bool:
 	var left := not _match_id.is_empty()
 	if _exhibition >= 0 and left:
 		_log_exhibition_end(_exhibition_result("left"))
+	if left and not _solo.is_empty() and not _solo.has("ended"):
+		_end_solo("quit")
 	_leave()
 	_level = level
 	_level_name = _name_of(level)
 	_exhibition = exhibition
+	if bool(engine_config.get("solo", false)):
+		var table := str(engine_config.get("layout", ""))
+		var again := config.duplicate(true)
+		if not table.is_empty():
+			again["layout"] = table
+		_solo = {"start": "open" if not table.is_empty() else "rack", "table": table, "config": again}
 	if _start(engine_config):
 		return true
+	_solo = {}
 	_level = ""
 	_level_name = STANDIN_NAME
 	_exhibition = -1
@@ -217,11 +252,13 @@ func refusal() -> String:
 
 ## Leaves the match with no winner (Quit, spec 11.2); logs through the engine. Also clears a
 ## finished match away. Emits table_changed(&"ended"); `balls` stay as they were left. An
-## exhibition ends first, as "left".
+## exhibition ends first, as "left"; a solo frame still on, as quit.
 func abandon() -> void:
 	if _exhibition >= 0 and not _match_id.is_empty():
 		_end_exhibition("left")
 		return
+	if not _solo.is_empty() and not _solo.has("ended"):
+		_end_solo("quit")
 	var was_on := not _match_id.is_empty()
 	_leave()
 	if was_on:
@@ -263,6 +300,75 @@ func level_name() -> String:
 ## Watch a 147 is on: the person only watches.
 func is_exhibition() -> bool:
 	return _exhibition >= 0
+
+
+## A solo frame is on, or its summary shows, until it is left.
+func is_solo() -> bool:
+	return not _solo.is_empty()
+
+
+## The solo frame again from the same start and table (Restart in the pause menu, Again on its
+## summary), through start(): a frame still on is logged as ended by restart. A seed the first
+## start was given is used again; otherwise a fresh one is drawn. False, nothing changed, when no
+## solo frame is on or the start is refused.
+func restart() -> bool:
+	_refusal = ""
+	if _solo.is_empty():
+		_refuse("restart with no solo frame on", false)
+		return false
+	var config: Dictionary = _solo["config"]
+	if not check_start(config):
+		return false
+	if not _solo.has("ended"):
+		_end_solo("restart")
+	return start(config)
+
+
+## Puts back the frame before the stroke that led here, as FreeTable.retake: score, break, ball on
+## and balls come back together. Returns the ShotSetup snapshot that stroke was struck with ({}
+## when refused: check can_retake()).
+func retake() -> Dictionary:
+	if not can_retake():
+		return _no_rewind("retake")
+	return _rewind("retake", _index - 1)
+
+
+## One state back, as FreeTable.undo; the snapshot of the stroke played next from there, if any.
+func undo() -> Dictionary:
+	if not can_undo():
+		return _no_rewind("undo")
+	return _rewind("undo", _index - 1)
+
+
+## One state forward, as FreeTable.redo; the snapshot of the stroke played next from there, if any.
+func redo() -> Dictionary:
+	if not can_redo():
+		return _no_rewind("redo")
+	return _rewind("redo", _index + 1)
+
+
+## A solo frame is in play with no stroke on its way, and has a state before this one.
+func can_undo() -> bool:
+	return _rewinding() and _index > 0
+
+
+func can_redo() -> bool:
+	return _rewinding() and _index >= 0 and _index < _history.size() - 1
+
+
+func can_retake() -> bool:
+	return can_undo() and _history[_index]["kind"] == "shot"
+
+
+## The harness's view of a solo frame: {solo: false} with none on, else {solo: true, start, table,
+## index, size (the rewind history's), can_retake, can_undo, can_redo, ended ("" while it is played,
+## else solo.ended's why), summary (solo_ended's, {} before the black)}.
+func solo_state() -> Dictionary:
+	if _solo.is_empty():
+		return {"solo": false}
+	return {"solo": true, "start": _solo["start"], "table": _solo["table"], "index": _index,
+			"size": _history.size(), "can_retake": can_retake(), "can_undo": can_undo(), "can_redo": can_redo(),
+			"ended": str(_solo.get("ended", "")), "summary": _summary}
 
 
 ## The person may play a stroke now: a match is on, nothing is pending, no stroke is being
@@ -373,13 +479,20 @@ func strike_blocked() -> String:
 	return "inactive"
 
 
-## The table scene struck a stroke with this id from `balls`.
-func shot_started(shot_id: String) -> void:
+## The table scene struck a stroke with this id from `balls`. In a solo frame `setup` (the
+## ShotSetup snapshot it was struck with) comes back from a rewind to before it, and the frame is
+## saved as it is struck.
+func shot_started(shot_id: String, setup: Dictionary = {}) -> void:
 	if not _stroke_awaited():
 		_error("shot_started(\"%s\") when no stroke is awaited (%s); it will not be judged" % [shot_id,
 				"a stroke is in play" if _playing else "waiting \"%s\"" % _waiting], false)
 		return
 	_driver.cancel("replaced")
+	if not _solo.is_empty():
+		var id := _save_frame("as stroke %s is struck" % shot_id)
+		if id > 0:
+			_history[_index]["save"] = id
+		_setup = setup.duplicate(true)
 	_moves += 1
 	_playing = true
 	_shot_id = shot_id
@@ -428,6 +541,12 @@ func shot_finished(record: OfsShotRecord) -> Dictionary:
 	_sync_balls()
 	tells.append(table_changed.emit.bind(balls, cue_ball, &"frame" if event == "reracked" else &"shot"))
 	tells.append(frame_changed.emit.bind(_frame))
+	var setup := _setup
+	_setup = {}
+	# A frame over can't be saved: its end is announced by _settle.
+	if judged and not _solo.is_empty() and not bool(_frame.get("over", false)):
+		_push_state(setup, shot_id)
+		tells.append(history_changed.emit.bind(can_undo(), can_redo(), can_retake()))
 	if _announce(tells):
 		if judged:
 			_settle(event)
@@ -527,7 +646,11 @@ func _start(engine_config: Dictionary) -> bool:
 	_frame_number = int(_expect(state, "frame_number", 1, "match_state"))
 	_frame = _dict(engine.frame())
 	_sync_balls()
-	if _announce([table_changed.emit.bind(balls, cue_ball, &"frame"), frame_changed.emit.bind(_frame)]):
+	var tells: Array[Callable] = [table_changed.emit.bind(balls, cue_ball, &"frame"), frame_changed.emit.bind(_frame)]
+	if not _solo.is_empty():
+		_begin_solo()
+		tells.append(history_changed.emit.bind(false, false, false))
+	if _announce(tells):
 		_advance()
 	return true
 
@@ -618,6 +741,11 @@ func _leave() -> void:
 	_level = ""
 	_level_name = STANDIN_NAME
 	_exhibition = -1
+	_solo = {}
+	_history.clear()
+	_index = -1
+	_setup = {}
+	_summary = {}
 
 
 ## The engine's start config for start(config), checked by the engine too; {}, with why logged
@@ -628,6 +756,18 @@ func _engine_config(config: Dictionary, draw_seed: bool = true) -> Dictionary:
 	var first: Variant = config.get("first_breaker", "random")
 	if not BREAKERS.has(first):
 		_refuse("start: first_breaker %s is not \"random\", \"you\" or \"computer\"" % JSON.stringify(first))
+		return {}
+	var solo: Variant = config.get("solo", false)
+	if not solo is bool:
+		_refuse("start: solo %s is not a bool" % JSON.stringify(solo))
+		return {}
+	if solo and (config.has("exhibition") or not str(config.get("level", "")).is_empty()):
+		_refuse("start: a solo frame has no opponent, but level is %s and exhibition %s" % [
+				JSON.stringify(config.get("level", "")), JSON.stringify(config.get("exhibition"))])
+		return {}
+	if not solo and (config.has("start") or config.has("layout")):
+		_refuse("start: start %s and layout %s are a solo frame's, and solo is not true" % [
+				JSON.stringify(config.get("start")), JSON.stringify(config.get("layout"))])
 		return {}
 	var exhibition := -1
 	if config.has("exhibition"):
@@ -655,6 +795,15 @@ func _engine_config(config: Dictionary, draw_seed: bool = true) -> Dictionary:
 		engine_config["exhibition"] = exhibition
 		engine_config["best_of"] = 1
 		engine_config["first_breaker"] = OPPONENT
+	if solo:
+		var table: Variant = _solo_table(config, int(engine_config["seed"]))
+		if table == null:
+			return {}
+		engine_config["solo"] = true
+		engine_config["best_of"] = 1
+		engine_config["first_breaker"] = PERSON
+		if not str(table).is_empty():
+			engine_config["layout"] = table
 	if engine != null and engine.has_method("start_refusal"):
 		var why := str(engine.start_refusal(engine_config))
 		if not why.is_empty():
@@ -735,6 +884,8 @@ func _closed(kind: String) -> String:
 		return "no frame is in play (a frame's summary is showing)"
 	if _exhibition >= 0:
 		return "the person only watches an exhibition: there is nothing to concede or claim"
+	if not _solo.is_empty():
+		return "a solo frame is neither conceded nor claimed: it is left by Restart or Quit"
 	var offered := _options(PERSON)
 	if not offered.has(kind):
 		return "not offered now (pending \"%s\", offered %s)" % [_pending(), JSON.stringify(offered)]
@@ -787,6 +938,13 @@ func _settle(event: String) -> void:
 	_driver.cancel("replaced")
 	_placing = false
 	_nominated = ""
+	if not _solo.is_empty():
+		# Best of 1: the frame was the match.
+		_active = false
+		_summary = _end_solo(str(_expect(_frame, "end_reason", "black", "frame")))
+		_wait("match_summary", PERSON, true)
+		_announce([history_changed.emit.bind(false, false, false), solo_ended.emit.bind(_summary.duplicate())])
+		return
 	var state := _dict(engine.match_state())
 	var history := _list(state.get("history"))
 	var match_over := event == "match_ended" or bool(state.get("over", false))
@@ -812,6 +970,14 @@ func _settle(event: String) -> void:
 func _advance() -> void:
 	_driver.cancel("replaced")
 	_placing = false
+	if not _solo.is_empty() and (_pending() != "none" or int(_frame.get("striker", PERSON)) != PERSON):
+		# There is no one else to ask: waiting would never end.
+		_last_refusal = "the solo frame has player %d to act with \"%s\" pending: only the person plays one" % [
+				int(_frame.get("striker", -1)), _pending()]
+		_error(_last_refusal)
+		_wait("stalled", PERSON, false)
+		stalled.emit(_last_refusal)
+		return
 	if _pending() != "none":
 		var decider := int(_expect(_frame, "decider", 0, "frame"))
 		if _exhibition >= 0 and decider == PERSON:
@@ -832,7 +998,7 @@ func _advance() -> void:
 	if _exhibition >= 0 and striker == PERSON:
 		_end_exhibition(_exhibition_why())
 		return
-	var by_hand := striker == PERSON and not autoplay
+	var by_hand := striker == PERSON and (not autoplay or not _solo.is_empty())
 	_placing = by_hand and bool(_frame.get("cue_in_hand", false))
 	_wait("shot" if by_hand else "opponent", striker, by_hand)
 	if not by_hand:
@@ -856,6 +1022,9 @@ func opponent_failed(shot_id: String, why: String) -> void:
 ## Asks a stalled opponent once more from a clean count; it stalls again if it still can't play.
 func retry_standin() -> void:
 	if not _active or _waiting != "stalled":
+		return
+	if not _solo.is_empty():
+		_advance()
 		return
 	_refusals = 0
 	_wait("opponent", _turn_player, false)
@@ -982,6 +1151,135 @@ func _end_exhibition(why: String) -> void:
 	exhibition_ended.emit(result)
 	if mine == _moves:
 		abandon()
+
+
+## The open table a solo config starts from: "" for the rack, the layout it names, or one drawn
+## from `seed` when it names none; null, with why logged, when the config is refused.
+func _solo_table(config: Dictionary, seed: int) -> Variant:
+	var start: Variant = config.get("start", "rack")
+	if not (start is String and SOLO_STARTS.has(start)):
+		_refuse("start: a solo frame's start %s is not one of %s" % [JSON.stringify(start), JSON.stringify(SOLO_STARTS)])
+		return null
+	var given: Variant = config.get("layout", "")
+	if start == "rack":
+		if config.has("layout"):
+			_refuse("start: layout %s is for an open table, and start is \"rack\"" % JSON.stringify(given))
+			return null
+		return ""
+	if not (given is String or given is StringName):
+		_refuse("start: layout %s is not an open table's name" % JSON.stringify(given))
+		return null
+	var names := PackedStringArray()
+	if ensure_engine():
+		names = engine.exhibitions()
+	if names.is_empty():
+		_refuse("start: an open table is one of the engine's exhibition tables, and it lists none")
+		return null
+	var table := str(given)
+	if table.is_empty():
+		var draw := RandomNumberGenerator.new()
+		draw.seed = seed
+		return names[draw.randi_range(0, names.size() - 1)]
+	if not names.has(table):
+		_refuse("start: layout \"%s\" is not one of the %d open tables (exhibitions.json)" % [table, names.size()])
+		return null
+	return table
+
+
+## The solo frame has started: solo.started, and its first state for rewind.
+func _begin_solo() -> void:
+	var fields := {"match_id": _match_id, "start": _solo["start"]}
+	if not str(_solo["table"]).is_empty():
+		fields["table"] = _solo["table"]
+	Log.info("match", "solo.started", fields)
+	_history = [{"save": _save_frame("at its start"), "strokes": int(_frame.get("strokes", 0)), "kind": "start",
+			"setup": {}, "shot_id": ""}]
+	_index = 0
+
+
+## The state a judged stroke left, after the one it was struck from; a redo tail is dropped.
+func _push_state(setup: Dictionary, shot_id: String) -> void:
+	_history.resize(_index + 1)
+	_history.append({"save": _save_frame("after stroke %s" % shot_id), "strokes": int(_frame.get("strokes", 0)),
+			"kind": "shot", "setup": setup, "shot_id": shot_id})
+	_index = _history.size() - 1
+
+
+## Saves the frame as it stands; the id, or -1 with app.error logged when the engine refuses.
+func _save_frame(when: String) -> int:
+	_release_engine()
+	var id := int(engine.save_frame())
+	if id < 1:
+		_error("engine.save_frame() %s refused: %s; a rewind to this state can't be made" % [when,
+				str(engine.last_error())])
+	return id
+
+
+## The engine refuses a save or restore while it holds a job; a reader's answer for a position
+## about to be put away is of no use.
+func _release_engine() -> void:
+	_driver.cancel("replaced")
+	if engine.has_method("reader_thinking") and bool(engine.reader_thinking()):
+		engine.reader_cancel()
+
+
+func _rewinding() -> bool:
+	return not _solo.is_empty() and _active and not _playing
+
+
+func _rewind(kind: String, to: int) -> Dictionary:
+	_refusal = ""
+	var id := int(_history[to]["save"])
+	_release_engine()
+	var answer := _dict(engine.restore_frame(id))
+	if not bool(answer.get("ok", false)):
+		_refused("restore_frame", [id], answer)
+		return {}
+	var from_stroke := int(_frame.get("strokes", 0))
+	_index = to
+	_moves += 1
+	_take_frame(answer)
+	_sync_balls()
+	Log.info("match", "solo.rewind", {"match_id": _match_id, "kind": kind, "from_stroke": from_stroke,
+			"to_stroke": int(_frame.get("strokes", 0))})
+	var next := {}
+	if _index + 1 < _history.size():
+		next = (_history[_index + 1]["setup"] as Dictionary).duplicate(true)
+	if _announce([table_changed.emit.bind(balls, cue_ball, StringName(kind)), frame_changed.emit.bind(_frame),
+			history_changed.emit.bind(can_undo(), can_redo(), can_retake())]):
+		_advance()
+	return next
+
+
+func _no_rewind(kind: String) -> Dictionary:
+	var why := "nothing to %s (state %d of %d)" % [kind, _index + 1, _history.size()]
+	if _solo.is_empty():
+		why = "no solo frame is on"
+	elif not _active:
+		why = "the frame is over"
+	elif _playing:
+		why = "a stroke is in play"
+	_refusal = "%s: %s" % [kind, why]
+	Log.info("match", "match.refused", {"kind": kind, "why": why, "match_id": _match_id, "frame": _frame_number})
+	return {}
+
+
+## Logs solo.ended once; returns the frame's figures for its summary.
+func _end_solo(why: String) -> Dictionary:
+	var all_stats := _list(_frame.get("stats"))
+	var stats := _dict(all_stats[PERSON]) if all_stats.size() > PERSON else {}
+	var scores := _list(_frame.get("scores"))
+	var summary := {
+		"points": int(scores[PERSON]) if scores.size() > PERSON else 0,
+		"highest_break": int(_expect(_frame, "highest_break", int(stats.get("highest_break", 0)), "frame")),
+		"pots": int(_expect(stats, "pots", 0, "frame.stats[0]")),
+		"pot_attempts": int(_expect(stats, "pot_attempts", 0, "frame.stats[0]")),
+		"strokes": int(_expect(_frame, "strokes", 0, "frame")),
+	}
+	_solo["ended"] = why
+	Log.info("match", "solo.ended", {"match_id": _match_id, "points": summary["points"],
+			"highest_break": summary["highest_break"], "strokes": summary["strokes"], "why": why})
+	return summary
 
 
 func _declare(ball: String, how: String) -> void:
