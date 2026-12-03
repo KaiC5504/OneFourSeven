@@ -1,0 +1,94 @@
+{
+  "name": "os97_32",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 32 of the break: the green into the baulk left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_32.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the height centre, the film mid-high.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          -0.4132,
+          -0.0294
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4584,
+          0.0022
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.7996,
+          -0.0078
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          0.0001,
+          -0.0037
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0519,
+          -0.0087
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0513,
+          0.2897
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": 2.6994800756462585,
+    "tip_x": -0.0638,
+    "tip_y": 0.0715,
+    "elevation_rad": 0.0,
+    "speed_m_s": 3.641
+  },
+  "measured": {
+    "cushions": [
+      {
+        "cushion": "baulk",
+        "r": [
+          -1.769,
+          -0.161
+        ],
+        "t_s": 1.1
+      },
+      {
+        "cushion": "right",
+        "r": [
+          -1.022,
+          -0.865
+        ],
+        "t_s": 3.32
+      }
+    ],
+    "stop": {
+      "r": [
+        -0.692,
+        -0.666
+      ],
+      "t_s": 6.18
+    },
+    "object_ball": 5,
+    "allowed_on_the_way": [],
+    "pocket": "baulk_left"
+  }
+}

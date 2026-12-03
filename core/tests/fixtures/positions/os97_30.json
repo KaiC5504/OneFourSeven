@@ -1,0 +1,102 @@
+{
+  "name": "os97_30",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 30 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_30.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit's pace bar shows 0.43, ours 0.55.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          1.078,
+          -0.2818
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4605,
+          0.0015
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.7994,
+          -0.008
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          0.001,
+          -0.0047
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0531,
+          -0.0083
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0498,
+          0.2896
+        ]
+      },
+      {
+        "ball": "yellow",
+        "index": 0,
+        "r": [
+          -1.0501,
+          -0.293
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": 0.5546294588352699,
+    "tip_x": 0.1628,
+    "tip_y": -0.2645,
+    "elevation_rad": 0.0,
+    "speed_m_s": 2.683
+  },
+  "measured": {
+    "cushions": [
+      {
+        "cushion": "top",
+        "r": [
+          1.758,
+          -0.139
+        ],
+        "t_s": 0.24
+      },
+      {
+        "cushion": "right",
+        "r": [
+          0.948,
+          -0.863
+        ],
+        "t_s": 1.52
+      }
+    ],
+    "stop": {
+      "r": [
+        -0.805,
+        0.225
+      ],
+      "t_s": 8.11
+    },
+    "object_ball": 1,
+    "allowed_on_the_way": [],
+    "pocket": "top_left"
+  }
+}

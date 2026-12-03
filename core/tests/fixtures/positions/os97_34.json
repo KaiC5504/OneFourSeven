@@ -1,0 +1,61 @@
+{
+  "name": "os97_34",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 34 of the break: the blue into the right middle pocket. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_34.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the side touch left, the film centre.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          -0.0621,
+          0.495
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4587,
+          0.0019
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.7993,
+          -0.0082
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          0.0009,
+          -0.0045
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": -1.4283779889516788,
+    "tip_x": -0.0275,
+    "tip_y": -0.1982,
+    "elevation_rad": 0.0,
+    "speed_m_s": 2.435
+  },
+  "measured": {
+    "cushions": [],
+    "stop": {
+      "r": [
+        0.362,
+        0.161
+      ],
+      "t_s": 2.7
+    },
+    "object_ball": 3,
+    "allowed_on_the_way": [],
+    "pocket": "middle_right"
+  }
+}

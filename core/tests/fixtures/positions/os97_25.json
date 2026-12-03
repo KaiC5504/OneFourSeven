@@ -1,0 +1,109 @@
+{
+  "name": "os97_25",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 25 of the break: the red into the right middle pocket. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_25.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          0.5329,
+          0.3907
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.4599,
+          0.001
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.7995,
+          -0.0084
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          -0.0003,
+          -0.0042
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0511,
+          -0.0084
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0501,
+          0.2894
+        ]
+      },
+      {
+        "ball": "yellow",
+        "index": 0,
+        "r": [
+          -1.0506,
+          -0.2932
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 0,
+        "r": [
+          0.5001,
+          0.2666
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 1,
+        "r": [
+          0.5221,
+          -0.1726
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 2,
+        "r": [
+          0.9717,
+          -0.0734
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": -1.7327264673971439,
+    "tip_x": -0.0605,
+    "tip_y": -0.231,
+    "elevation_rad": 0.0,
+    "speed_m_s": 1.554
+  },
+  "measured": {
+    "cushions": [],
+    "stop": {
+      "r": [
+        0.947,
+        0.365
+      ],
+      "t_s": 3.0
+    },
+    "object_ball": 7,
+    "allowed_on_the_way": [],
+    "pocket": "middle_right"
+  }
+}

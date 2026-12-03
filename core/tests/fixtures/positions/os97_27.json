@@ -1,0 +1,100 @@
+{
+  "name": "os97_27",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 27 of the break: the red into the top right corner. Seen at its start and finish and in part between: the fit holds what was seen. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_27.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The strike is inside a cutaway, so no time is given. Where the film and the edit differ the film wins: the edit's pace bar shows 0.43, ours 0.54.",
+  "cue_ball": 0,
+  "start": {
+    "balls": [
+      {
+        "ball": "cue",
+        "index": 0,
+        "r": [
+          0.3954,
+          0.3775
+        ]
+      },
+      {
+        "ball": "black",
+        "index": 0,
+        "r": [
+          1.46,
+          0.0015
+        ]
+      },
+      {
+        "ball": "pink",
+        "index": 0,
+        "r": [
+          0.7996,
+          -0.0082
+        ]
+      },
+      {
+        "ball": "blue",
+        "index": 0,
+        "r": [
+          -0.0003,
+          -0.0044
+        ]
+      },
+      {
+        "ball": "brown",
+        "index": 0,
+        "r": [
+          -1.0505,
+          -0.0089
+        ]
+      },
+      {
+        "ball": "green",
+        "index": 0,
+        "r": [
+          -1.0484,
+          0.2895
+        ]
+      },
+      {
+        "ball": "yellow",
+        "index": 0,
+        "r": [
+          -1.0503,
+          -0.293
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 0,
+        "r": [
+          0.5232,
+          -0.1725
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 1,
+        "r": [
+          0.9721,
+          -0.0728
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "aim_rad": -0.6492213738156308,
+    "tip_x": -0.0605,
+    "tip_y": -0.1741,
+    "elevation_rad": 0.0,
+    "speed_m_s": 2.604
+  },
+  "measured": {
+    "cushions": [],
+    "stop": {
+      "r": [
+        1.247,
+        0.28
+      ]
+    },
+    "object_ball": 8,
+    "allowed_on_the_way": [],
+    "pocket": "top_right"
+  }
+}
