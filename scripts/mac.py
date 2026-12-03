@@ -21,8 +21,9 @@ The bought table model (game/licensed/, fitted by tools/fit_table.py and never i
 straight to the Mac's checkout over SSH when it differs from what the Mac has, so the phone gets
 the table the PC shows. Without that folder the build draws the game's own table.
 
-Nothing runs unless the Mac's sound is muted: a run that finds it unmuted stops before touching
-anything and leaves the volume as it is.
+Nothing here makes a sound on the Mac: Godot runs headless with its dummy audio driver, and the
+build is installed on the phone, not run on the Mac. The Mac's own volume is neither read nor
+changed (KaiC, 2026-12-03: the silence is our runs', not the Mac's setting).
 """
 
 from __future__ import annotations
@@ -45,20 +46,9 @@ MAC_RUN = "~/.mac-dev/bin/mac-run"
 LICENSED = ROOT / "game" / "licensed"
 STAMP = ".stamp"
 
-MUTED = r"""
-set -euo pipefail
-# KaiC: our runs must never make a sound on the Mac, which someone else also uses. Its sound is
-# left alone (not ours to change); a run only goes ahead while it is muted.
-muted=$(osascript -e 'output muted of (get volume settings)' 2>&1 || true)
-if [ "$muted" != true ]; then
-  echo "stopped: the Mac's sound is not muted (output muted: $muted); nothing was run"
-  exit 3
-fi
-"""
-
 MAC_GAME = '"$HOME/.mac-dev/onefourseven/OneFourSeven/game"'
 
-HAS_STAMP = MUTED + f"""
+HAS_STAMP = f"""set -euo pipefail
 cat {MAC_GAME}/licensed/{STAMP} 2>/dev/null || true
 """
 
@@ -70,7 +60,8 @@ tar -xf - -C "$game/licensed.new"
 rm -rf "$game/licensed" && mv "$game/licensed.new" "$game/licensed"
 """
 
-PREPARE = MUTED + r"""
+PREPARE = r"""
+set -euo pipefail
 # cmake and uv, where the Mac keeps its own copies under ~/.mac-dev/tools instead of on PATH.
 if [ -d "$TOOLS/cmake/bin" ]; then PATH="$TOOLS/cmake/bin:$PATH"; fi
 if [ -d "$TOOLS/uv" ]; then
@@ -97,7 +88,8 @@ export OFS_GODOT="$HOME/.mac-dev/tools/godot-4.7.1/Godot.app/Contents/MacOS/Godo
 # The game's user:// data from importing and exporting stays in ~/.mac-dev, not ~/Library.
 export GODOT_HOME="$APP_DIR/godot-home"
 mkdir -p "$GODOT_HOME"
-godot() {{ HOME="$GODOT_HOME" nice -n 10 "$OFS_GODOT" "$@"; }}
+# Silent whatever the Mac's volume is: no audio device is ever opened.
+godot() {{ HOME="$GODOT_HOME" nice -n 10 "$OFS_GODOT" --audio-driver Dummy "$@"; }}
 
 nice -n 10 bash scripts/build_macos_ext.sh > "$LOGS/macos-ext.log" 2>&1 || fail macos-ext
 step "macOS extension"

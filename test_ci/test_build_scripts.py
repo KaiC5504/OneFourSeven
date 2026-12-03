@@ -610,7 +610,6 @@ class MacLicensedAssets(unittest.TestCase):
             calls, run = self.ssh([(0, b""), (0, b"")])
             with mock.patch.object(mac, "LICENSED", folder), mock.patch.object(mac.subprocess, "run", run),                     mock.patch("sys.stdout", io.StringIO()):
                 self.assertEqual(0, mac.send_licensed())
-            self.assertIn("output muted", calls[0][1].decode())
             names = tarfile.open(fileobj=io.BytesIO(calls[1][1])).getnames()
             self.assertEqual(["SnookerTable_D.jpg", "SnookerTable_D.jpg.import", "table.gltf", ".stamp"], names)
             sent = tarfile.open(fileobj=io.BytesIO(calls[1][1])).extractfile("SnookerTable_D.jpg.import").read().decode()
@@ -631,10 +630,16 @@ class MacLicensedAssets(unittest.TestCase):
                 (folder / "table.gltf").write_text("{ }")
                 self.assertNotEqual(stamp, mac.licensed_stamp(mac.licensed_files()))
 
-    def test_an_unmuted_mac_stops_before_anything_is_sent(self):
+    def test_silence_is_the_runs_own_and_the_macs_volume_is_left_alone(self):
+        scripts = mac.HAS_STAMP + mac.UNPACK + mac.PREPARE + mac.BUILD + mac.INSTALL
+        for word in ("osascript", "volume settings", "muted"):
+            self.assertNotIn(word, scripts)
+        self.assertIn('"$OFS_GODOT" --audio-driver Dummy "$@"', mac.BUILD)
+
+    def test_a_mac_that_refuses_stops_before_anything_is_sent(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = self.folder(temp)
-            calls, run = self.ssh([(3, b"stopped: the Mac's sound is not muted\n")])
+            calls, run = self.ssh([(3, b"the Mac is on battery at 12%: not building\n")])
             with mock.patch.object(mac, "LICENSED", folder), mock.patch.object(mac.subprocess, "run", run),                     mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
                 self.assertEqual(3, mac.send_licensed())
             self.assertEqual(1, len(calls))

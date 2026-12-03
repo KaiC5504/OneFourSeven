@@ -102,8 +102,8 @@ TestFlight install; `build` stops before the install. It runs headless in the Ma
 `~/.mac-dev/onefourseven` through the Mac's shared `mac-run` and `mac-sign` (the script keeps only
 this project's steps: the extension, the Godot export, xcodebuild, the signing order), signed with
 the shared development certificate, no Apple ID. The phone
-must be on the Mac's Wi-Fi. It stops before doing anything unless the Mac's sound is muted: our testing never
-makes a sound there, and its volume is not ours to change. Use it for feel checks and anything the phone must show; a TestFlight
+must be on the Mac's Wi-Fi. Our runs make no sound there by themselves (Godot headless on its dummy
+audio driver; nothing is played on the Mac), and the Mac's own volume is neither read nor changed. Use it for feel checks and anything the phone must show; a TestFlight
 build only to ship. There is no simulator run for this project on the Mac (Godot 4.7.1's
 simulator template is x86_64-only, so it needs Rosetta where the Mac has it; untried).
 
