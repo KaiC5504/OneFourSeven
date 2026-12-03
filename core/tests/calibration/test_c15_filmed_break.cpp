@@ -128,6 +128,7 @@ struct Film {
     SimInput in;
     int cue = 0;
     int object = -1;
+    int first = -1;  // the ball the white meets first: the object ball unless the fixture names a kiss
     std::string pocket;  // empty when the fixture names none
     std::vector<Touch> cushions;
     bool has_cannon = false;
@@ -231,6 +232,14 @@ bool read_film(const nlohmann::json& fx, bool break_shot, Film& f, std::vector<s
     f.cannon.erase(std::unique(f.cannon.begin(), f.cannon.end()), f.cannon.end());
     f.allowed = f.cannon;
     f.allowed.push_back(f.object);
+    f.first = f.object;
+    if (m.contains("first_ball")) {
+        if (ball_index(m["first_ball"], n, f.first)) {
+            f.allowed.push_back(f.first);
+        } else {
+            problems.push_back("measured.first_ball is not a ball in start.balls");
+        }
+    }
     if (!m.contains("allowed_on_the_way") || !m["allowed_on_the_way"].is_array()) {
         problems.push_back("no measured.allowed_on_the_way list");
     } else {
@@ -248,8 +257,9 @@ bool read_film(const nlohmann::json& fx, bool break_shot, Film& f, std::vector<s
     if (m.contains("stop")) {
         f.has_stop = m["stop"].is_object() && m["stop"].contains("r") && point(m["stop"]["r"], f.stop);
         if (!f.has_stop) problems.push_back("measured.stop has no r [x, y]");
-    } else if (break_shot) {
-        problems.push_back("no measured.stop");
+    } else if (break_shot && !(m.contains("stop_unseen") && m["stop_unseen"].is_boolean() && m["stop_unseen"].get<bool>())) {
+        // The film cut away with the white still rolling: the fixture must say so, not just lack a stop.
+        problems.push_back("no measured.stop, and no stop_unseen to say the film never shows it");
     }
     if (m.contains("loose")) {
         const nlohmann::json& l = m["loose"];
@@ -356,9 +366,9 @@ void judge(const std::string& name, const Film& f, const Run& run, bool stops, s
     }
 
     if (run.cue_potted) fail("the white goes in-off, at " + xy(run.cue_end));
-    if (run.first_ball != f.object) {
+    if (run.first_ball != f.first) {
         const std::string first = run.first_ball < 0 ? std::string("none") : ball_named(f.in, run.first_ball);
-        fail("the white's first ball is " + first + ", the film's the " + object);
+        fail("the white's first ball is " + first + ", the film's the " + ball_named(f.in, f.first));
     }
     std::vector<int> reported;
     for (const auto& [ball, when] : run.met) {
