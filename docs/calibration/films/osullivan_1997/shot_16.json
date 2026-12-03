@@ -143,10 +143,10 @@
    0.9289
   ],
   "pocket_name": "top left corner seen from baulk",
-  "heading_out_deg": 70.3,
+  "heading_out_deg": null,
   "line_of_centres_deg": 70.3,
   "object_ball_speed": null,
-  "note": "The pocket is the one its line points at (1.9 degrees off the pocket's middle); heading_out_deg is the line of centres at contact, the ball itself not followed (the black cannot be told from the shadows of moving balls); line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
+  "note": "The pocket is given by hand; the ball itself was not followed (no blob of its colour was found leaving its place), so heading_out_deg is null and its line is the line of centres; line_of_centres_deg is from the cue ball's place at contact, good to a few degrees when that is a streak."
  },
  "cue_path": [
   {
@@ -1511,6 +1511,9 @@
   "confidence": {
    "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge, none on the player's hand or cue; seven reds, the six colours and the cue ball. The black on its spot, struck almost full, into the top left corner; the score goes up by seven and the black is back on its spot before shot 17. The cue ball screws back off it, first drifting 1 cm towards the top cushion while the backspin takes, then back down the table to the right cushion (the touch maps 0.3 mm short of one ball radius off the nose), off it at about 140 degrees, bending as its spin wears off, and rolls slowly up the table to rest at (0.701, -0.230), 0.3 m short of the pink. No other ball touched or moved. At rest it repeats to under a millimetre.",
    "rough": "The cue ball reaches the black in under two frames, both long streaks, and the second holds the contact and the start of the screw back; read as the tracker reads them they put the contact 1.7 cm wrong and the black's line 20 degrees off the pocket. The two points are given by hand within 2 px of where the streaks read, on the straight line from the cue ball at rest that sends the black off at 70 degrees: the line the black took from this spot to the same corner in shot 14 and (mirrored) in shot 20, where it was followed, and the middle of what drops from the spot on our table (69.5 to 72.5 degrees; the straight line to the pocket's drop centre, 68.4, meets the top cushion's end first). So the contact (1.440, -0.048) and the cut (about 2 degrees) rest on that, not on this shot's frames, and are good to about 2 degrees. The speed before the black is not measured (about 3.7 m/s from the streaks). The black is not followed (it cannot be told from the moving shadows), so the pot is not timed. The player and the referee hide the cue ball for 8 frames (139.36 to 139.44 and 139.80 to 139.96 s) while it rolls slowly; the two bends after the cushion are its curve, read across those gaps. The last 3 s it creeps at about 2 cm/s, so the stop's time (5.9 s) is good to a few tenths."
+  },
+  "object_ball": {
+   "pocket": "top left corner"
   }
  }
 }
