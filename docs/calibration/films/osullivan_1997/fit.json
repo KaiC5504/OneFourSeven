@@ -68,8 +68,8 @@
     "ours_before": 3.05,
     "film_off_the_cue": 3.95,
     "film_before": 3.38,
-    "free_before": 3.049,
-    "free_pace": 0.625
+    "free_before": 3.153,
+    "free_pace": 0.629
    },
    "rolling_leg": null,
    "against_edit": [
@@ -1665,8 +1665,8 @@
     "ours_before": 2.4,
     "film_off_the_cue": 2.66,
     "film_before": 2.66,
-    "free_before": 2.415,
-    "free_pace": 0.496
+    "free_before": 2.38,
+    "free_pace": 0.495
    },
    "rolling_leg": null,
    "against_edit": [
@@ -1826,7 +1826,7 @@
     "ours_before": 2.282,
     "film_off_the_cue": 2.25,
     "film_before": 2.07,
-    "free_before": 2.282,
+    "free_before": 2.291,
     "free_pace": 0.472
    },
    "rolling_leg": null,

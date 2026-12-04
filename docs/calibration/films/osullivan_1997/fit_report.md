@@ -43,6 +43,19 @@ Written by `tools/film/write_break.py` from `fit.json` beside it: each measured 
 
 36 of 36 meet the standard, 0 are loose; the stop is 0.9 cm off at the median and 13.9 at the worst; the furthest another ball rests from the film's is 22.8 cm.
 
+## Fitted again
+
+Each shot whose strike or stop is not what `fit_before.json` has, the fit as it stood before the last round of refits: before → after. Tip and pace as above; the other balls are how far each rests from the film's, in cm. As it stood then: 35 of 36 meet the standard, 1 is loose; the stop is 1.0 cm off at the median and 15.8 at the worst; the furthest another ball rests from the film's is 40.8 cm.
+
+| Shot | Stop off (cm) | Tip and pace | Cushions | Other balls from the film's (cm) | Moved | Loose |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4.0 → 4.9 | mid-low, 0.62 → mid-low, 0.62 | top; film top | black 1 29.1 → 22.8; red 18 0.5 → 0.4; red 19 0.5 → 0.6 | - | no → no |
+| 11 | 0.1 → 0.3 | mid-low · a touch of right, 0.34 → mid-low · a touch of right, 0.34 | none; film none | pink 2 1.3 → 1.1; red 7 0.7 → 0.6; red 9 2.6 → 1.3 | - | no → no |
+| 13 | 0.3 → 0.3 | mid-high · a touch of left, 0.54 → mid-high · a touch of left, 0.54 | top; film top | - | - | no → no |
+| 14 | 1.8 → 0.5 | low · a touch of left, 0.89 → low, 0.84 | none; film none | pink 2 8.0 → 10.3; red 7 4.2 → 5.1; red 8 11.5 → 5.7; red 9 40.8 → 6.3; red 10 21.4 → 4.0; red 11 1.0 → 5.2; red 12 32.5 → 10.0; red 13 3.6 → 3.3; red 14 27.6 → 2.9 | red 7 by 3.0 mm, red 8 by 3.0 mm, red 9 by 3.0 mm, red 10 by 3.0 mm, red 11 by 3.0 mm, red 12 by 3.0 mm, red 13 by 2.2 mm, red 14 by 3.0 mm | no → no |
+| 22 | 2.2 → 2.3 | low · a touch of left, 0.50 → low · a touch of left, 0.50 | none; film none | red 7 2.9 → 2.0 | - | no → no |
+| 24 | 15.8 → 13.9 | mid-high · a touch of left, 0.44 → mid-high · a touch of left, 0.47 | top; film top | red 7 3.8 → 2.6; red 8 18.1 → 8.2; red 9 1.4 → 1.4 | - | yes → no |
+
 ## The loose shots
 
 None: every shot takes the film's cushions and stops within 15 cm of the film's.
@@ -130,7 +143,7 @@ The edit's pace bar is not our power bar: over the 36 shots it names, ours stand
 
 | Shot | Film (m/s) | Ours, held (m/s) | Held / film | Ours, free (m/s) | Free / film | Edit's pace | Our pace | Our pace, free |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3.38 | 3.05 | 0.90 | 3.05 | 0.90 | 0.70 | 0.62 | 0.62 |
+| 1 | 3.38 | 3.05 | 0.90 | 3.15 | 0.93 | 0.70 | 0.62 | 0.63 |
 | 2 | 2.71 | 2.90 | 1.07 | 3.01 | 1.11 | 0.46 | 0.55 | 0.56 |
 | 4 | 2.75 | 2.84 | 1.03 | 4.11 | 1.49 | 0.48 | 0.60 | 0.69 |
 | 6 | 0.93 | 0.88 | 0.95 | 0.88 | 0.94 | 0.21 | 0.29 | 0.29 |
@@ -143,8 +156,8 @@ The edit's pace bar is not our power bar: over the 36 shots it names, ours stand
 | 19 | 1.98 | 1.92 | 0.97 | 1.81 | 0.92 | 0.32 | 0.43 | 0.43 |
 | 20 | 1.80 | 1.80 | 1.00 | 1.79 | 0.99 | 0.31 | 0.39 | 0.38 |
 | 21 | 2.16 | 2.14 | 0.99 | 2.09 | 0.97 | 0.34 | 0.45 | 0.45 |
-| 22 | 2.66 | 2.40 | 0.90 | 2.42 | 0.91 | 0.46 | 0.50 | 0.50 |
-| 24 | 2.07 | 2.28 | 1.10 | 2.28 | 1.10 | 0.39 | 0.47 | 0.47 |
+| 22 | 2.66 | 2.40 | 0.90 | 2.38 | 0.89 | 0.46 | 0.50 | 0.49 |
+| 24 | 2.07 | 2.28 | 1.10 | 2.29 | 1.11 | 0.39 | 0.47 | 0.47 |
 | 26 | 1.24 | 1.33 | 1.07 | 1.34 | 1.08 | 0.25 | 0.35 | 0.35 |
 | 28 | 3.28 | 3.28 | 1.00 | 3.28 | 1.00 | 0.54 | 0.57 | 0.57 |
 | 29 | 3.25 | 3.11 | 0.96 | 2.82 | 0.87 | 0.54 | 0.57 | 0.55 |

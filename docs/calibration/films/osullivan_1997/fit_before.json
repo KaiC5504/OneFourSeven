@@ -1,0 +1,806 @@
+{
+ "note": "fit.json's lines before the last round of refits, cut to what fit_report.md's \"Fitted again\" compares. Written by tools/film/write_break.py --keep-before, never by hand.",
+ "shots": [
+  {
+   "n": 1,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "centre",
+    0.6243916244880774
+   ],
+   "stop_off": 0.04030180288130299,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [
+    {
+     "ball": "black",
+     "index": 1,
+     "ours_m": 0.361,
+     "film_m": 0.649,
+     "gap_m": 0.291
+    },
+    {
+     "ball": "red",
+     "index": 18,
+     "ours_m": 0.135,
+     "film_m": 0.131,
+     "gap_m": 0.005
+    },
+    {
+     "ball": "red",
+     "index": 19,
+     "ours_m": 0.005,
+     "film_m": 0.009,
+     "gap_m": 0.005
+    }
+   ],
+   "moves": []
+  },
+  {
+   "n": 2,
+   "ball": "black",
+   "strike": [
+    "mid-high",
+    "centre",
+    0.5474674902509069
+   ],
+   "stop_off": 0.029656524911874205,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top",
+    "left"
+   ],
+   "all_film": [
+    "top",
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 3,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4522676680482265
+   ],
+   "stop_off": 0.0029454531497151767,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 4,
+   "ball": "black",
+   "strike": [
+    "low",
+    "touch right",
+    0.6047669575265636
+   ],
+   "stop_off": 0.012597526927404276,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 5,
+   "ball": "red",
+   "strike": [
+    "low",
+    "touch left",
+    0.416472534205941
+   ],
+   "stop_off": 0.004275951924698973,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 6,
+   "ball": "black",
+   "strike": [
+    "centre",
+    "touch right",
+    0.2857747989605754
+   ],
+   "stop_off": 0.016403224113322738,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 7,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "centre",
+    0.42564012925161065
+   ],
+   "stop_off": 0.002060690526872553,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 8,
+   "ball": "black",
+   "strike": [
+    "mid-high",
+    "touch right",
+    0.39080318480986076
+   ],
+   "stop_off": 0.0009978117637031427,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 9,
+   "ball": "red",
+   "strike": [
+    "low",
+    "touch right",
+    0.4815384563039433
+   ],
+   "stop_off": 0.010433283149859016,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 10,
+   "ball": "black",
+   "strike": [
+    "centre",
+    "touch left",
+    0.25479756924119595
+   ],
+   "stop_off": 0.0075997884065561695,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 11,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "touch right",
+    0.34409655050387983
+   ],
+   "stop_off": 0.0013327089170630474,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [
+    {
+     "ball": "pink",
+     "index": 2,
+     "ours_m": 0.013,
+     "film_m": 0.0,
+     "gap_m": 0.013
+    },
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.007,
+     "film_m": 0.0,
+     "gap_m": 0.007
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.08,
+     "film_m": 0.053,
+     "gap_m": 0.026
+    }
+   ],
+   "moves": []
+  },
+  {
+   "n": 12,
+   "ball": "black",
+   "strike": [
+    "centre",
+    "centre",
+    0.4769456298201242
+   ],
+   "stop_off": 0.0013388198345640838,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 13,
+   "ball": "red",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.5430227153007866
+   ],
+   "stop_off": 0.0027894465097024796,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 14,
+   "ball": "black",
+   "strike": [
+    "low",
+    "touch left",
+    0.8874369723143812
+   ],
+   "stop_off": 0.01823919564298579,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [
+    {
+     "ball": "pink",
+     "index": 2,
+     "ours_m": 0.143,
+     "film_m": 0.081,
+     "gap_m": 0.08
+    },
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.071,
+     "film_m": 0.031,
+     "gap_m": 0.042
+    },
+    {
+     "ball": "red",
+     "index": 8,
+     "ours_m": 0.013,
+     "film_m": 0.128,
+     "gap_m": 0.115
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.656,
+     "film_m": 0.249,
+     "gap_m": 0.408
+    },
+    {
+     "ball": "red",
+     "index": 10,
+     "ours_m": 0.018,
+     "film_m": 0.216,
+     "gap_m": 0.214
+    },
+    {
+     "ball": "red",
+     "index": 11,
+     "ours_m": 0.086,
+     "film_m": 0.08,
+     "gap_m": 0.01
+    },
+    {
+     "ball": "red",
+     "index": 12,
+     "ours_m": 0.7,
+     "film_m": 0.395,
+     "gap_m": 0.325
+    },
+    {
+     "ball": "red",
+     "index": 13,
+     "ours_m": 0.0,
+     "film_m": 0.036,
+     "gap_m": 0.036
+    },
+    {
+     "ball": "red",
+     "index": 14,
+     "ours_m": 0.246,
+     "film_m": 0.031,
+     "gap_m": 0.276
+    }
+   ],
+   "moves": []
+  },
+  {
+   "n": 15,
+   "ball": "red",
+   "strike": [
+    "low",
+    "left",
+    0.35088219266656967
+   ],
+   "stop_off": 0.011309064164951444,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 16,
+   "ball": "black",
+   "strike": [
+    "low",
+    "touch right",
+    0.6493250887116498
+   ],
+   "stop_off": 0.0033939794784460693,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 17,
+   "ball": "red",
+   "strike": [
+    "centre",
+    "touch right",
+    0.24639724522311504
+   ],
+   "stop_off": 0.020578173473809844,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 18,
+   "ball": "black",
+   "strike": [
+    "mid-high",
+    "touch right",
+    0.5762032037826387
+   ],
+   "stop_off": 0.001745359552009125,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 19,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4347100347882763
+   ],
+   "stop_off": 0.009986532475552059,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 20,
+   "ball": "black",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.38603069528420414
+   ],
+   "stop_off": 0.027463940425850996,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 21,
+   "ball": "red",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.4511994688012706
+   ],
+   "stop_off": 0.003187908293474371,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 22,
+   "ball": "black",
+   "strike": [
+    "low",
+    "touch left",
+    0.4967897202898851
+   ],
+   "stop_off": 0.02205921809248712,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.296,
+     "film_m": 0.275,
+     "gap_m": 0.029
+    }
+   ],
+   "moves": []
+  },
+  {
+   "n": 23,
+   "ball": "red",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.3807300188011676
+   ],
+   "stop_off": 0.011229684175893683,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 24,
+   "ball": "black",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.44276193941940795
+   ],
+   "stop_off": 0.15766471082469022,
+   "required": [],
+   "loose": {
+    "why": "it stops 16 cm from the film's",
+    "stop_off_m": 0.158
+   },
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.061,
+     "film_m": 0.041,
+     "gap_m": 0.038
+    },
+    {
+     "ball": "red",
+     "index": 8,
+     "ours_m": 0.231,
+     "film_m": 0.412,
+     "gap_m": 0.181
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.061,
+     "film_m": 0.047,
+     "gap_m": 0.014
+    }
+   ],
+   "moves": []
+  },
+  {
+   "n": 25,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.38520487245928614
+   ],
+   "stop_off": 0.009277039458309462,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 26,
+   "ball": "black",
+   "strike": [
+    "centre",
+    "touch left",
+    0.352438789681244
+   ],
+   "stop_off": 0.003361236129790952,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 27,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.5434401842600176
+   ],
+   "stop_off": 0.0023623014508365996,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 28,
+   "ball": "black",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.5684756107905021
+   ],
+   "stop_off": 0.011059955123582465,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top",
+    "left"
+   ],
+   "all_film": [
+    "top",
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 29,
+   "ball": "red",
+   "strike": [
+    "mid-low",
+    "centre",
+    0.57051425655339
+   ],
+   "stop_off": 0.006385128782438095,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 30,
+   "ball": "black",
+   "strike": [
+    "low",
+    "touch right",
+    0.5543765830826564
+   ],
+   "stop_off": 0.03184840059402415,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top",
+    "right"
+   ],
+   "all_film": [
+    "top",
+    "right"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 31,
+   "ball": "yellow",
+   "strike": [
+    "centre",
+    "touch left",
+    0.37136378031592393
+   ],
+   "stop_off": 0.008093051587365022,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "right"
+   ],
+   "all_film": [
+    "right"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 32,
+   "ball": "green",
+   "strike": [
+    "mid-high",
+    "touch left",
+    0.6795241273796271
+   ],
+   "stop_off": 0.014433213351070655,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "baulk",
+    "right"
+   ],
+   "all_film": [
+    "baulk",
+    "right"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 33,
+   "ball": "brown",
+   "strike": [
+    "centre",
+    "touch right",
+    0.6054262119358352
+   ],
+   "stop_off": 0.01500617284011648,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 34,
+   "ball": "blue",
+   "strike": [
+    "mid-low",
+    "centre",
+    0.5196653250697938
+   ],
+   "stop_off": 0.008183554637798882,
+   "required": [],
+   "loose": null,
+   "all_ours": [],
+   "all_film": [],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 35,
+   "ball": "pink",
+   "strike": [
+    "low",
+    "touch right",
+    0.5192384075412512
+   ],
+   "stop_off": 0.03782205929789604,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "left"
+   ],
+   "all_film": [
+    "left"
+   ],
+   "others": [],
+   "moves": []
+  },
+  {
+   "n": 36,
+   "ball": "black",
+   "strike": [
+    "mid-low",
+    "touch left",
+    0.4999859246530826
+   ],
+   "stop_off": null,
+   "required": [],
+   "loose": null,
+   "all_ours": [
+    "top"
+   ],
+   "all_film": [
+    "top"
+   ],
+   "others": [],
+   "moves": []
+  }
+ ]
+}
