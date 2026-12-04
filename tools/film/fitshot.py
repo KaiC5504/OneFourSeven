@@ -1213,9 +1213,10 @@ class Shot:
     def free_of_speed(self, params, x):
         """The strike a short search from x settles on when the film's speed into the first ball is
         left out of the loss, and our cue ball's speed into the first ball with it: the pace our
-        table wants for the shot, for the report's finding. None when it loses a required point."""
+        table wants for the shot, for the report's finding. None when it loses a required point.
+        A stop kept for the fit (stop_keep) is not kept here: a fixture judged again has none."""
         self.values = self.values or table_values(params)
-        self.speed_held = False
+        self.speed_held, keep, self.stop_keep = False, self.stop_keep, None
         try:
             f = self.objective_break(params)
             x0 = [float(c) for c in x] + ([0.5] if len(x) == 3 else [])
@@ -1224,7 +1225,7 @@ class Shot:
             rec = self.shoot_break(params, *best)
             info = self.score_break(rec, best)[1]
         finally:
-            self.speed_held = True
+            self.speed_held, self.stop_keep = True, keep
         if info["required"] or not info.get("m"):
             return None
         v_in = velocity(rec, 0, info["m"]["t0"], self.table(), before=True)

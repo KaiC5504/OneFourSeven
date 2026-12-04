@@ -27,9 +27,11 @@ kept; --force writes it all the same.
 --judge fits no fixture: every fixture's strike is played again and judged, and the report rewritten.
 Either way each strike is also searched again with the film's speed into the first ball left out of
 the loss (fitshot.free_of_speed), for the report's pace finding only.
+--keep-before does nothing but copy fit.json's lines, cut to what is compared, to fit_before.json:
+run it before a round of refits, and the report sets each shot fitted again beside what it was.
 
 usage: uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json
-           [--only=1,2,3] [--jobs=2] [--prefix=os97] [--out=DIR] [--report=FILE] [--judge] [--force]
+           [--only=1,2,3] [--jobs=2] [--prefix=os97] [--out=DIR] [--report=FILE] [--judge] [--force] [--keep-before]
 """
 import json, math, re, sys
 from multiprocessing import Pool
@@ -49,6 +51,7 @@ SEEN_WORDS = {"all": "Seen whole.",
 STRIP_SIDES = {"touch right": "a touch of right", "touch left": "a touch of left"}
 OTHER_RAN_M = 0.002  # a ball that ran this far, in the film or in ours, is one the report lists
 OPENING_WHY = "so the other balls finish nearer the film's"
+BEFORE_KEYS = ("n", "ball", "strike", "stop_off", "required", "loose", "all_ours", "all_film", "others", "moves")
 
 
 def shot_files(folder, only=None):
@@ -427,7 +430,62 @@ def median(values):
     return None if not values else values[k] if len(values) % 2 else (values[k - 1] + values[k]) / 2.0
 
 
-def report(rows, title):
+def standing(rows):
+    """How the fit stands, in a sentence: how many meet the standard, the stops, the other balls."""
+    good = [r for r in rows if "error" not in r]
+    stops = [r["stop_off"] for r in good if r.get("stop_off") is not None]
+    gaps = [o["gap_m"] for r in good for o in r.get("others") or [] if o["gap_m"] is not None]
+    loose = [r for r in good if r["loose"]]
+    if not stops:
+        return ""
+    return "%d of %d meet the standard, %d %s loose; the stop is %.1f cm off at the median and %.1f at the worst%s." % (
+        len([r for r in good if not r["loose"] and not r["required"]]), len(rows), len(loose), "is" if len(loose) == 1 else "are",
+        median(stops) * 100, max(stops) * 100,
+        "; the furthest another ball rests from the film's is %.1f cm" % (max(gaps) * 100) if gaps else "")
+
+
+def keep_before(folder):
+    """fit.json's lines as they stand, cut to what the report compares, written to fit_before.json:
+    run before a round of refits, so the report can set each shot fitted again beside what it was."""
+    kept = json.loads((Path(folder) / "fit.json").read_text(encoding="utf-8")).get("shots", [])
+    rows = [{k: r[k] for k in BEFORE_KEYS if k in r} for r in kept if "error" not in r]
+    (Path(folder) / "fit_before.json").write_text(json.dumps({
+        "note": "fit.json's lines before the last round of refits, cut to what fit_report.md's \"Fitted again\" compares. "
+                "Written by tools/film/write_break.py --keep-before, never by hand.",
+        "shots": rows}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return len(rows)
+
+
+def fitted_again(rows, before):
+    """The report's lines for each shot whose strike or stop is not what `before` has: before -> after."""
+    old = {r["n"]: r for r in before}
+    out = []
+
+    def words(r):
+        h, s, p = r["strike"]
+        return "%s, %.2f" % (strip_words(h, s), p)
+
+    def gap(o):
+        return "-" if o is None else "drops" if o["gap_m"] is None else "%.1f" % (o["gap_m"] * 100)
+
+    for r in rows:
+        b = old.get(r["n"])
+        if "error" in r or b is None:
+            continue
+        same_stop = r.get("stop_off") is None or b.get("stop_off") is None or abs(r["stop_off"] - b["stop_off"]) < 5e-4
+        if r["strike"] == b["strike"] and same_stop:
+            continue
+        ours, was = ", ".join(r["all_ours"]) or "none", ", ".join(b["all_ours"]) or "none"
+        now, then = {o["index"]: o for o in r.get("others") or []}, {o["index"]: o for o in b.get("others") or []}
+        others = ["%s %d %s → %s" % ((now.get(i) or then[i])["ball"], i, gap(then.get(i)), gap(now.get(i))) for i in sorted(set(now) | set(then))]
+        out.append("| %d | %s → %s | %s → %s | %s; film %s | %s | %s | %s → %s |" % (
+            r["n"], stop_words(b), stop_words(r), words(b), words(r), ours if ours == was else "%s → %s" % (was, ours),
+            ", ".join(r["all_film"]) or "none", "; ".join(others) or "-", moved_words(r["moves"]),
+            "yes" if b["loose"] else "no", "yes" if r["loose"] else "no"))
+    return out
+
+
+def report(rows, title, before=None):
     good = [r for r in rows if "error" not in r]
     out = [f"# {title}: the fit", "",
            "Written by `tools/film/write_break.py` from `fit.json` beside it: each measured shot fitted on the "
@@ -452,14 +510,17 @@ def report(rows, title):
             row["n"], row["ball"], row["pocket"].replace("_", " "), "whole" if row["seen"] == "all" else "in part",
             strip_words(h, s), p, stop_words(row), cushions, others_words(row), "yes" if row["loose"] else "no", decided_words(row),
             moved_words(row["moves"]), "; ".join(row["required"]) or "met"))
-    stops = [r["stop_off"] for r in good if r.get("stop_off") is not None]
-    gaps = [o["gap_m"] for r in good for o in r.get("others") or [] if o["gap_m"] is not None]
     loose = [r for r in good if r["loose"]]
-    if stops:
-        out += ["", "%d of %d meet the standard, %d %s loose; the stop is %.1f cm off at the median and %.1f at the worst%s." % (
-            len([r for r in good if not r["loose"] and not r["required"]]), len(rows), len(loose), "is" if len(loose) == 1 else "are",
-            median(stops) * 100, max(stops) * 100,
-            "; the furthest another ball rests from the film's is %.1f cm" % (max(gaps) * 100) if gaps else "")]
+    if standing(rows):
+        out += ["", standing(rows)]
+    again = fitted_again(rows, before) if before else []
+    if again:
+        out += ["", "## Fitted again", "",
+                "Each shot whose strike or stop is not what `fit_before.json` has, the fit as it stood before the last round "
+                "of refits: before → after. Tip and pace as above; the other balls are how far each rests from the film's, "
+                "in cm. As it stood then: " + standing(before), "",
+                "| Shot | Stop off (cm) | Tip and pace | Cushions | Other balls from the film's (cm) | Moved | Loose |",
+                "| --- | --- | --- | --- | --- | --- | --- |"] + again
     out += ["", "## The loose shots", ""]
     if not loose:
         out.append("None: every shot takes the film's cushions and stops within 15 cm of the film's.")
@@ -564,6 +625,9 @@ def main(argv):
     if len(args) != 2:
         sys.exit(__doc__)
     folder, break_path = Path(args[0]), Path(args[1])
+    if "--keep-before" in argv:
+        print("kept %d shots' lines in %s" % (keep_before(folder), folder / "fit_before.json"))
+        return
     only, jobs_n, prefix, out_dir, report_path, judge, force = None, 2, "os97", OUT, folder / "fit_report.md", False, "--force" in argv
     for a in argv:
         if a.startswith("--only="):
@@ -609,7 +673,9 @@ def main(argv):
         "note": "What tools/film/write_break.py found for each shot: fit_report.md is written from this. Not read by the game or a test.",
         "shots": rows}, indent=1) + "\n", encoding="utf-8", newline="\n")
     update_break(break_path, rows)
-    report_path.write_text(report(rows, b.get("title", folder.name)), encoding="utf-8", newline="\n")
+    before_path = folder / "fit_before.json"
+    before = json.loads(before_path.read_text(encoding="utf-8")).get("shots", []) if before_path.exists() else None
+    report_path.write_text(report(rows, b.get("title", folder.name), before), encoding="utf-8", newline="\n")
     print("wrote %d fixtures to %s, the break's shots to %s, the table to %s" % (
         len(jobs) if not judge else 0, out_dir, break_path, report_path))
 

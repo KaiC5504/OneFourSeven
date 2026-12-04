@@ -634,9 +634,12 @@ class TheSearch(unittest.TestCase):
 
     def test_free_of_the_films_speed(self):
         # held to the film's speed the strike sits at 2.3 m/s; left free, the rest of the film wants 2.0
+        kept = []
+
         class Shot(fitshot.Shot):
             def objective_break(self, params):
                 want = 2.3 if self.speed_held else 2.0
+                kept.append(self.stop_keep)
                 return lambda x: ((float(x[0]) - want) / 0.1) ** 2 + ((float(x[3]) - 0.5) / 0.2) ** 2
 
             def shoot_break(self, params, speed, tx, ty, q=None):
@@ -647,10 +650,13 @@ class TheSearch(unittest.TestCase):
 
         shot = Shot(None, tag="test", data=copy.deepcopy(SHOT))
         shot.missed = []
+        shot.stop_keep = 0.07
         best, before = shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5))
         self.assertAlmostEqual(best[0], 2.0, delta=0.01)
         self.assertAlmostEqual(before, best[0], places=6)
         self.assertTrue(shot.speed_held)
+        # the stop the fit kept is set aside for this search, so a fixture judged again finds the same
+        self.assertEqual((set(kept), shot.stop_keep), ({None}, 0.07))
         shot.missed = ["the cue ball passes 3.0 cm from red (ball 2)"]
         self.assertIsNone(shot.free_of_speed(None, (2.3, 0.0, 0.0, 0.5)))
 
@@ -1025,6 +1031,34 @@ class FixtureWriter(unittest.TestCase):
         self.assertIn("- **8, the red:** the red (ball 2) runs 11.2 cm, the film's runs 11.2 cm, and drops. The cue ball goes "
                       "on spinning on the spot for 2.2 s after every ball has stopped.", table)
         self.assertIn("No other ball ran, in the film or in ours.", write_break.report([dict(row, others=[])], "T"))
+
+    def test_a_shot_fitted_again_beside_what_it_was(self):
+        fx, was = self.write(record(end=(0.9, 0.1)))
+        rec = record(end=(0.92, -0.1))
+        rec["final"]["balls"][2]["r"] = [1.1, -0.3]
+        move = {"ball": "red", "index": 2, "from": [1.2, -0.3], "to": [1.2012, -0.3], "by_m": 0.0012}
+        fx, now = self.write(rec, [move])
+        same = dict(now, n=8)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "fit.json").write_text(json.dumps({"shots": [dict(was, decided={"height": "film"}), same,
+                                                                   {"n": 9, "error": "ValueError: no stop"}]}))
+            self.assertEqual(write_break.keep_before(folder), 2)
+            kept = json.loads((folder / "fit_before.json").read_text())
+            self.assertIn("--keep-before", kept["note"])
+            self.assertEqual([list(r) for r in kept["shots"]], [list(write_break.BEFORE_KEYS)] * 2)
+            before = kept["shots"]
+        table = write_break.report([now, same], "T", before)
+        self.assertIn("## Fitted again", table)
+        self.assertIn("As it stood then: 1 of 2 meet the standard, 1 is loose; the stop is 11.0 cm off at the median and "
+                      "20.0 at the worst; the furthest another ball rests from the film's is 5.0 cm.", table)
+        self.assertIn("| 7 | 20.0 → 2.0 | centre, 0.50 → centre, 0.50 | top; film top | red 2 0.0 → 5.0 | red 2 by 1.2 mm | yes → no |", table)
+        # the shot whose strike and stop are what they were is not listed
+        again = table.split("## Fitted again")[1].split("## The loose shots")[0]
+        self.assertEqual(len([ln for ln in again.splitlines() if re.match(r"\| \d", ln)]), 1)
+        # nothing kept, or nothing changed: no such section
+        self.assertNotIn("## Fitted again", write_break.report([now, same], "T"))
+        self.assertNotIn("## Fitted again", write_break.report([same], "T", before))
 
     def test_a_refit_that_loses_the_standard_is_not_kept(self):
         fx, good = self.write(record())
