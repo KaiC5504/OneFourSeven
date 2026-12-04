@@ -1,6 +1,6 @@
 {
   "name": "os97_11",
-  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 11 of the break: the red into the top right corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_11.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The cue ball kisses the red (ball 14) on its way to the red: `first_ball`.",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 11 of the break: the red into the top right corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_11.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. The cue ball kisses the red (ball 14) on its way to the red: `first_ball`. `others` is where each other ball the film saw move came to rest.",
   "cue_ball": 0,
   "start": {
     "balls": [
@@ -143,11 +143,11 @@
     ]
   },
   "strike": {
-    "aim_rad": -1.2405451257325295,
-    "tip_x": 0.1709,
+    "aim_rad": -1.2355185774867858,
+    "tip_x": 0.0605,
     "tip_y": -0.0715,
     "elevation_rad": 0.0,
-    "speed_m_s": 1.312
+    "speed_m_s": 1.265
   },
   "measured": {
     "cushions": [],
@@ -161,6 +161,16 @@
     "object_ball": 15,
     "first_ball": 14,
     "allowed_on_the_way": [],
+    "others": [
+      {
+        "ball": "red",
+        "index": 9,
+        "r": [
+          0.967,
+          -0.071
+        ]
+      }
+    ],
     "pocket": "top_right"
   }
 }

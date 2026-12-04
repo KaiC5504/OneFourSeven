@@ -34,7 +34,7 @@
   {
    "ball": "black",
    "r": [
-    1.4598,
+    1.4599,
     0.0013
    ]
   },
@@ -48,7 +48,7 @@
   {
    "ball": "blue",
    "r": [
-    0.0007,
+    0.0012,
     -0.0045
    ]
   },
@@ -62,14 +62,14 @@
   {
    "ball": "green",
    "r": [
-    -1.0481,
-    0.2895
+    -1.0475,
+    0.2894
    ]
   },
   {
    "ball": "yellow",
    "r": [
-    -1.0506,
+    -1.0507,
     -0.2933
    ]
   },
@@ -83,14 +83,14 @@
   {
    "ball": "red",
    "r": [
-    0.9114,
-    -0.0389
+    0.912,
+    -0.0388
    ]
   },
   {
    "ball": "red",
    "r": [
-    0.9656,
+    0.9657,
     -0.0269
    ],
    "how": "glint"
@@ -100,11 +100,11 @@
  "object_ball": {
   "ball": "black",
   "r": [
-   1.4598,
+   1.4599,
    0.0013
   ],
   "cue_ball_at_contact": [
-   1.4396,
+   1.4397,
    0.0497
   ],
   "cut_deg": 23.5,
@@ -132,14 +132,14 @@
    "t": 0.041,
    "r": [
     1.0148,
-    0.4555
+    0.4554
    ],
    "how": "streak"
   },
   {
    "t": 0.081,
    "r": [
-    1.0834,
+    1.0835,
     0.3899
    ],
    "how": "streak"
@@ -147,7 +147,7 @@
   {
    "t": 0.121,
    "r": [
-    1.1481,
+    1.1482,
     0.3272
    ],
    "how": "streak"
@@ -155,7 +155,7 @@
   {
    "t": 0.161,
    "r": [
-    1.2119,
+    1.212,
     0.2669
    ],
    "how": "streak"
@@ -171,7 +171,7 @@
   {
    "t": 0.241,
    "r": [
-    1.3301,
+    1.3302,
     0.1531
    ],
    "how": "streak"
@@ -179,7 +179,7 @@
   {
    "t": 0.281,
    "r": [
-    1.3902,
+    1.3903,
     0.0966
    ],
    "how": "streak"
@@ -216,14 +216,14 @@
   {
    "t": 0.481,
    "r": [
-    1.6054,
+    1.6055,
     0.0613
    ]
   },
   {
    "t": 0.521,
    "r": [
-    1.6459,
+    1.6458,
     0.0559
    ]
   },
@@ -251,7 +251,7 @@
   {
    "t": 0.681,
    "r": [
-    1.7122,
+    1.7123,
     0.0368
    ]
   },
@@ -307,15 +307,15 @@
   {
    "t": 1.001,
    "r": [
-    1.494,
-    0.0256
+    1.4939,
+    0.0255
    ]
   },
   {
    "t": 1.041,
    "r": [
     1.4726,
-    0.0279
+    0.0278
    ],
    "how": "streak"
   },
@@ -364,7 +364,7 @@
   {
    "t": 1.321,
    "r": [
-    1.2995,
+    1.2996,
     0.0209
    ]
   },
@@ -385,7 +385,7 @@
   {
    "t": 1.441,
    "r": [
-    1.2278,
+    1.2277,
     0.0183
    ]
   },
@@ -406,7 +406,7 @@
   {
    "t": 1.561,
    "r": [
-    1.1563,
+    1.1564,
     0.0158
    ]
   },
@@ -420,7 +420,7 @@
   {
    "t": 1.641,
    "r": [
-    1.1106,
+    1.1105,
     0.0137
    ]
   },
@@ -462,8 +462,8 @@
   {
    "t": 1.881,
    "r": [
-    0.9906,
-    0.0215
+    0.9905,
+    0.0216
    ]
   },
   {
@@ -477,13 +477,13 @@
    "t": 1.961,
    "r": [
     0.9661,
-    0.0363
+    0.0364
    ]
   },
   {
    "t": 2.001,
    "r": [
-    0.9537,
+    0.9538,
     0.0437
    ]
   },
@@ -525,7 +525,7 @@
   {
    "t": 2.241,
    "r": [
-    0.8893,
+    0.8892,
     0.0866
    ]
   },
@@ -588,14 +588,14 @@
   {
    "t": 2.601,
    "r": [
-    0.7972,
+    0.7971,
     0.1457
    ]
   },
   {
    "t": 2.641,
    "r": [
-    0.7862,
+    0.7863,
     0.152
    ]
   },
@@ -728,7 +728,7 @@
   {
    "t": 3.401,
    "r": [
-    0.6271,
+    0.627,
     0.2563
    ]
   },
@@ -782,7 +782,7 @@
   {
    "t": 3.681,
    "r": [
-    0.5893,
+    0.5894,
     0.2891
    ],
    "how": "streak"
@@ -1016,7 +1016,7 @@
   {
    "t": 5.001,
    "r": [
-    0.5354,
+    0.5355,
     0.3874
    ]
   },
@@ -1044,7 +1044,7 @@
   {
    "t": 5.161,
    "r": [
-    0.5334,
+    0.5335,
     0.391
    ]
   },
@@ -1072,14 +1072,14 @@
   {
    "t": 5.321,
    "r": [
-    0.533,
+    0.5331,
     0.3922
    ]
   },
   {
    "t": 5.361,
    "r": [
-    0.533,
+    0.5331,
     0.3922
    ]
   },
@@ -1101,7 +1101,7 @@
    "t": 5.481,
    "r": [
     0.5326,
-    0.3917
+    0.3916
    ]
   }
  ],
@@ -1111,12 +1111,12 @@
    "kind": "ball",
    "t": 0.314,
    "r": [
-    1.4396,
+    1.4397,
     0.0497
    ],
    "with": "black",
    "ball_at": [
-    1.4598,
+    1.4599,
     0.0013
    ],
    "heading_in_deg": -43.9,
@@ -1138,13 +1138,13 @@
    "kind": "cushion",
    "t": 0.625,
    "r": [
-    1.7543,
+    1.7544,
     0.0383
    ],
    "with": "top",
    "heading_in_deg": -8.3,
    "heading_out_deg": -178.3,
-   "speed_in": 1.06,
+   "speed_in": 1.07,
    "speed_out": 0.75,
    "note": "The cue ball's centre at the turn maps 4 mm short of one ball radius off the nose"
   },
@@ -1168,7 +1168,7 @@
    ],
    "with": "red",
    "ball_at": [
-    0.9656,
+    0.9657,
     -0.0269
    ],
    "heading_in_deg": -177.8,
@@ -1231,27 +1231,29 @@
   {
    "ball": "red",
    "from": [
-    0.9114,
-    -0.0389
-   ],
-   "to": [
-    0.9717,
-    -0.0734
-   ],
-   "by_m": 0.0694,
-   "note": "not on the cue ball's path: moved by another ball"
-  },
-  {
-   "ball": "red",
-   "from": [
-    0.9656,
-    -0.0269
+    0.912,
+    -0.0388
    ],
    "to": [
     0.522,
     -0.1726
    ],
-   "by_m": 0.4669
+   "by_m": 0.4123,
+   "how": "hand",
+   "note": "not on the cue ball's path: moved by another ball"
+  },
+  {
+   "ball": "red",
+   "from": [
+    0.9657,
+    -0.0269
+   ],
+   "to": [
+    0.9717,
+    -0.0735
+   ],
+   "by_m": 0.0469,
+   "how": "hand"
   }
  ],
  "measuring_error_m": 0.01,
@@ -1292,7 +1294,7 @@
    {
     "with": "top",
     "t": 0.62,
-    "measured": 1.7543,
+    "measured": 1.7544,
     "expected": 1.7582,
     "off_m": -0.0039
    }
@@ -1316,27 +1318,27 @@
      0.00064
     ],
     "worst_m": [
-     0.00106,
+     0.00105,
      0.00177
     ]
    },
    "other_balls_sd_m": [
-    0.00029,
-    8e-05
+    0.00031,
+    9e-05
    ],
    "other_balls_worst_m": [
-    0.00101,
+    0.00182,
     0.00065
    ],
    "note": "How far a ball at rest wanders from frame to frame, along the table and across it: the cue ball over the frames before the strike and after the stop, the other balls over the layout's frames (outline fits only)."
   }
  },
  "confidence": {
-  "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge; three reds, the six colours (the black on its spot, 1 mm) and the cue ball, which agrees with shot 23's stop within 0.7 mm. The black cut about 24 degrees into the top right corner (its own track over 20 frames points 2.6 degrees off the pocket's middle); the cue ball runs on to the top cushion (the touch maps 3.9 mm short of one ball radius off the nose) and back up the table into the pair of reds below the pink, striking the lower one (0.9656, -0.0269), then drifts on to the left and just touches the red at (0.5411, 0.2689) (moved 4 cm) before it stops beside it. The black is back on its spot (1 mm) before shot 25. The cue ball at rest repeats to 0.1 mm before the strike and 0.6 mm after.",
-  "rough": "The tracker pairs the two reds of the split the wrong way round in `moved` (and so in `cannon.moved`): the frames side by side (212.88 to 213.80 s) show the red the cue ball struck, (0.9656, -0.0269), knocked into the other and moved only about 5 cm, to (0.9717, -0.0734), while the other red, (0.9114, -0.0389), runs 0.41 m towards baulk and the right to (0.522, -0.1726). `moved` cannot be set by hand; read it with that swap. The run to the black is a streak (2.07 m/s before it, good to about 3 per cent; the place of contact about 1 cm along the line). The touch on the last red is read from a gentle turn in a slow track (0.21 m/s). The struck red is placed by the lamp's reflection (about 3 mm)."
+  "sure": "Checked against the overlay pictures and the frames side by side, and again in the check round (2026-12-04) by a second look through every frame with no tracker. The layout: every outline on its ball's lit edge; three reds, the six colours (the black on its spot, 1 mm) and the cue ball, which agrees with shot 23's stop within 0.7 mm. The black cut about 24 degrees into the top right corner (its own track over 20 frames points 2.6 degrees off the pocket's middle); the cue ball runs on to the top cushion (the touch maps 3.9 mm short of one ball radius off the nose) and back up the table into the pair of reds below the pink, striking the lower one, (0.966, -0.027), then drifts on to the left and just touches the red at (0.541, 0.269) (moved 4 cm) before it stops beside it. The struck red is knocked into its partner and moves only 5 cm, to (0.972, -0.073), while the partner, (0.912, -0.039), runs 0.41 m towards baulk and the right to (0.522, -0.173): the frames side by side (212.88 to 213.80 s) show it, and `moved` is paired so by hand (hand.moved). The cue ball leaves the struck red 35 to 36 degrees off its line (the track's legs run -177.8 degrees in and 147.0 out; 35.7 by the second look), passes the last red with its line 33 to 39 mm from that red's centre, on the side nearer the left cushion, and runs on 12 cm. The black is back on its spot (1 mm) before shot 25. The cue ball at rest repeats to 0.1 mm before the strike and 0.6 mm after.",
+  "rough": "The two reds of the pair may be touching: their centres are 55.0 mm apart here, the struck one placed by the lamp's reflection (about 3 mm); the same two reds, not touched in between, are 55.1 mm apart in shot 23's layout, 54.8 in shot 22's `next_start` and 53.4 in shot 22's own layout, and 53.4 mm by the second look (about 2 mm either way); touching is 52.5. The headings out in the events after the two reds are read over the first few points of a slow leg and are 2 to 10 degrees off the legs themselves: 144.5 after the struck red, whose leg on to the last red runs 147.0, and 127.0 after the last red, whose leg to rest runs 117.7. The run to the black is a streak (2.07 m/s before it, good to about 3 per cent; the place of contact about 1 cm along the line). The touch on the last red is read from a gentle turn in a slow track (0.21 m/s). The struck red is placed by the lamp's reflection (about 3 mm)."
  },
  "cannon": {
-  "reaches": "red at (0.9656, -0.0269), 1.825 s after the strike; red at (0.5411, 0.2689), 3.601 s after the strike",
+  "reaches": "red at (0.9657, -0.0269), 1.825 s after the strike; red at (0.5411, 0.2689), 3.601 s after the strike",
   "cue_ball_finish": [
    0.5326,
    0.3921
@@ -1357,14 +1359,15 @@
    {
     "ball": "red",
     "from": [
-     0.9656,
+     0.9657,
      -0.0269
     ],
     "to": [
-     0.522,
-     -0.1726
+     0.9717,
+     -0.0735
     ],
-    "by_m": 0.4669
+    "by_m": 0.0469,
+    "how": "hand"
    }
   ]
  },
@@ -1380,21 +1383,21 @@
    {
     "ball": "brown",
     "r": [
-     -1.0513,
-     -0.0085
+     -1.0517,
+     -0.0084
     ]
    },
    {
     "ball": "green",
     "r": [
-     -1.0501,
-     0.2894
+     -1.0496,
+     0.2892
     ]
    },
    {
     "ball": "blue",
     "r": [
-     -0.0004,
+     0.0,
      -0.0042
     ]
    },
@@ -1445,8 +1448,30 @@
  },
  "hand": {
   "confidence": {
-   "sure": "Checked against the overlay pictures and the frames side by side. The layout: every outline on its ball's lit edge; three reds, the six colours (the black on its spot, 1 mm) and the cue ball, which agrees with shot 23's stop within 0.7 mm. The black cut about 24 degrees into the top right corner (its own track over 20 frames points 2.6 degrees off the pocket's middle); the cue ball runs on to the top cushion (the touch maps 3.9 mm short of one ball radius off the nose) and back up the table into the pair of reds below the pink, striking the lower one (0.9656, -0.0269), then drifts on to the left and just touches the red at (0.5411, 0.2689) (moved 4 cm) before it stops beside it. The black is back on its spot (1 mm) before shot 25. The cue ball at rest repeats to 0.1 mm before the strike and 0.6 mm after.",
-   "rough": "The tracker pairs the two reds of the split the wrong way round in `moved` (and so in `cannon.moved`): the frames side by side (212.88 to 213.80 s) show the red the cue ball struck, (0.9656, -0.0269), knocked into the other and moved only about 5 cm, to (0.9717, -0.0734), while the other red, (0.9114, -0.0389), runs 0.41 m towards baulk and the right to (0.522, -0.1726). `moved` cannot be set by hand; read it with that swap. The run to the black is a streak (2.07 m/s before it, good to about 3 per cent; the place of contact about 1 cm along the line). The touch on the last red is read from a gentle turn in a slow track (0.21 m/s). The struck red is placed by the lamp's reflection (about 3 mm)."
-  }
+   "sure": "Checked against the overlay pictures and the frames side by side, and again in the check round (2026-12-04) by a second look through every frame with no tracker. The layout: every outline on its ball's lit edge; three reds, the six colours (the black on its spot, 1 mm) and the cue ball, which agrees with shot 23's stop within 0.7 mm. The black cut about 24 degrees into the top right corner (its own track over 20 frames points 2.6 degrees off the pocket's middle); the cue ball runs on to the top cushion (the touch maps 3.9 mm short of one ball radius off the nose) and back up the table into the pair of reds below the pink, striking the lower one, (0.966, -0.027), then drifts on to the left and just touches the red at (0.541, 0.269) (moved 4 cm) before it stops beside it. The struck red is knocked into its partner and moves only 5 cm, to (0.972, -0.073), while the partner, (0.912, -0.039), runs 0.41 m towards baulk and the right to (0.522, -0.173): the frames side by side (212.88 to 213.80 s) show it, and `moved` is paired so by hand (hand.moved). The cue ball leaves the struck red 35 to 36 degrees off its line (the track's legs run -177.8 degrees in and 147.0 out; 35.7 by the second look), passes the last red with its line 33 to 39 mm from that red's centre, on the side nearer the left cushion, and runs on 12 cm. The black is back on its spot (1 mm) before shot 25. The cue ball at rest repeats to 0.1 mm before the strike and 0.6 mm after.",
+   "rough": "The two reds of the pair may be touching: their centres are 55.0 mm apart here, the struck one placed by the lamp's reflection (about 3 mm); the same two reds, not touched in between, are 55.1 mm apart in shot 23's layout, 54.8 in shot 22's `next_start` and 53.4 in shot 22's own layout, and 53.4 mm by the second look (about 2 mm either way); touching is 52.5. The headings out in the events after the two reds are read over the first few points of a slow leg and are 2 to 10 degrees off the legs themselves: 144.5 after the struck red, whose leg on to the last red runs 147.0, and 127.0 after the last red, whose leg to rest runs 117.7. The run to the black is a streak (2.07 m/s before it, good to about 3 per cent; the place of contact about 1 cm along the line). The touch on the last red is read from a gentle turn in a slow track (0.21 m/s). The struck red is placed by the lamp's reflection (about 3 mm)."
+  },
+  "moved": [
+   {
+    "from": [
+     0.9656,
+     -0.0269
+    ],
+    "to": [
+     0.9717,
+     -0.0734
+    ]
+   },
+   {
+    "from": [
+     0.9114,
+     -0.0389
+    ],
+    "to": [
+     0.522,
+     -0.1726
+    ]
+   }
+  ]
  }
 }

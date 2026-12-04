@@ -1,6 +1,6 @@
 {
   "name": "os97_14",
-  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 14 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_14.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the height mid-low, the film low.",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 14 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_14.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. `met` is every ball the cue ball met after the first, in the film's order. `others` is where each other ball the film saw move came to rest. After the black the film's cue ball meets three reds in turn, the nearest of the pack (ball 14), then ball 10, then ball 11, and rolls on 6 cm to rest. How a pack opens turns on a hair: a red a millimetre away sends the others elsewhere. So after the fit, the strike and the eight reds' places, none further than 3 mm from where it was measured, were searched by trial for the opening most like the film's: 10,000 trials from each of three seeds, the best kept. Where each ball then comes to rest against the film's is in docs/calibration/films/osullivan_1997/fit_report.md. Where the film and the edit differ the film wins: the edit names the height mid-low, the film low; the edit names the side touch left, the film centre. The red (ball 7) is moved 3.0 mm from (0.9364, -0.0197) to (0.9392, -0.0207), within the measuring error, so the other balls finish nearer the film's. The red (ball 8) is moved 3.0 mm from (0.9670, -0.0706) to (0.9641, -0.0700), within the measuring error, so the other balls finish nearer the film's. The red (ball 9) is moved 3.0 mm from (0.9861, 0.0270) to (0.9879, 0.0294), within the measuring error, so the other balls finish nearer the film's. The red (ball 10) is moved 3.0 mm from (1.0023, 0.0769) to (1.0023, 0.0799), within the measuring error, so the other balls finish nearer the film's. The red (ball 11) is moved 3.0 mm from (1.0398, 0.0038) to (1.0421, 0.0019), within the measuring error, so the other balls finish nearer the film's. The red (ball 12) is moved 3.0 mm from (1.0414, -0.0533) to (1.0404, -0.0561), within the measuring error, so the other balls finish nearer the film's. The red (ball 13) is moved 2.2 mm from (1.0875, -0.0271) to (1.0880, -0.0292), within the measuring error, so the other balls finish nearer the film's. The red (ball 14) is moved 3.0 mm from (1.0884, 0.0267) to (1.0902, 0.0243), within the measuring error, so the other balls finish nearer the film's.",
   "cue_ball": 0,
   "start": {
     "balls": [
@@ -16,7 +16,7 @@
         "ball": "black",
         "index": 0,
         "r": [
-          1.4581,
+          1.458,
           0.002
         ]
       },
@@ -24,7 +24,7 @@
         "ball": "pink",
         "index": 0,
         "r": [
-          0.8801,
+          0.88,
           0.0016
         ]
       },
@@ -32,8 +32,8 @@
         "ball": "blue",
         "index": 0,
         "r": [
-          0.0007,
-          -0.0042
+          0.0013,
+          -0.0043
         ]
       },
       {
@@ -48,8 +48,8 @@
         "ball": "green",
         "index": 0,
         "r": [
-          -1.0478,
-          0.2894
+          -1.0484,
+          0.2893
         ]
       },
       {
@@ -64,93 +64,125 @@
         "ball": "red",
         "index": 0,
         "r": [
-          0.9364,
-          -0.0197
+          0.9392,
+          -0.0207
         ]
       },
       {
         "ball": "red",
         "index": 1,
         "r": [
-          0.9666,
-          -0.0705
+          0.9641,
+          -0.07
         ]
       },
       {
         "ball": "red",
         "index": 2,
         "r": [
-          0.9861,
-          0.027
+          0.9879,
+          0.0294
         ]
       },
       {
         "ball": "red",
         "index": 3,
         "r": [
-          1.0022996,
-          0.0769403
+          1.0022521,
+          0.0799022
         ]
       },
       {
         "ball": "red",
         "index": 4,
         "r": [
-          1.0398,
-          0.0038
+          1.0421,
+          0.0019
         ]
       },
       {
         "ball": "red",
         "index": 5,
         "r": [
-          1.0414,
-          -0.0533
+          1.0404,
+          -0.0561
         ]
       },
       {
         "ball": "red",
         "index": 6,
         "r": [
-          1.0873,
-          -0.0271
+          1.088,
+          -0.0292
         ]
       },
       {
         "ball": "red",
         "index": 7,
         "r": [
-          1.0884,
-          0.0267
+          1.0902,
+          0.0243
         ]
       }
     ]
   },
   "strike": {
-    "aim_rad": 1.4467122324141732,
-    "tip_x": -0.1388,
-    "tip_y": -0.254,
+    "aim_rad": 1.4438667572430712,
+    "tip_x": -0.0272,
+    "tip_y": -0.282,
     "elevation_rad": 0.0,
-    "speed_m_s": 5.434
+    "speed_m_s": 4.999
   },
   "measured": {
     "cushions": [],
     "cannon": {
       "ball": "red",
-      "index": 10,
+      "index": 11,
       "pack": [
         7,
+        8,
         9,
         10,
         11,
+        12,
+        13,
         14
       ],
       "r": [
-        1.08,
-        0.095
+        1.025,
+        0.02
       ],
-      "t_s": 0.5
+      "t_s": 0.85
     },
+    "met": [
+      {
+        "ball": "red",
+        "index": 14,
+        "r": [
+          1.138,
+          0.061
+        ],
+        "t_s": 0.31
+      },
+      {
+        "ball": "red",
+        "index": 10,
+        "r": [
+          1.05,
+          0.085
+        ],
+        "t_s": 0.58
+      },
+      {
+        "ball": "red",
+        "index": 11,
+        "r": [
+          1.025,
+          0.02
+        ],
+        "t_s": 0.85
+      }
+    ],
     "stop": {
       "r": [
         1.028,
@@ -159,9 +191,80 @@
       "t_s": 1.87
     },
     "object_ball": 1,
-    "allowed_on_the_way": [
-      12,
-      13
+    "allowed_on_the_way": [],
+    "others": [
+      {
+        "ball": "pink",
+        "index": 2,
+        "r": [
+          0.8,
+          -0.008
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 7,
+        "r": [
+          0.911,
+          -0.038
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 8,
+        "r": [
+          0.915,
+          -0.187
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 9,
+        "r": [
+          0.745,
+          0.087
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 10,
+        "r": [
+          0.803,
+          0.16
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 11,
+        "r": [
+          0.966,
+          -0.027
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 12,
+        "r": [
+          1.019,
+          -0.447
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 13,
+        "r": [
+          1.103,
+          -0.059
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 14,
+        "r": [
+          1.119,
+          0.022
+        ]
+      }
     ],
     "pocket": "top_left"
   }

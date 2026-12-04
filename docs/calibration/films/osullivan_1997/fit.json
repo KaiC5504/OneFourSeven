@@ -7,20 +7,45 @@
    "ball": "red",
    "pocket": "top_right",
    "seen": "all",
-   "loss": 2.0084978196038805,
+   "loss": 4.2141266798560535,
    "terms": {
-    "stop": 0.65,
+    "stop": 0.973,
+    "others": 2.077,
     "order": 0.0,
-    "places": 0.326,
-    "times": 0.193,
-    "path": 0.044,
-    "heading": 0.004,
-    "speed": 0.437,
-    "aim": 0.068,
-    "named": 0.211,
-    "spin": 0.076
+    "places": 0.203,
+    "times": 0.169,
+    "path": 0.027,
+    "heading": 0.002,
+    "speed": 0.424,
+    "aim": 0.039,
+    "named": 0.226,
+    "spin": 0.075
    },
-   "stop_off": 0.04030180288130299,
+   "others": [
+    {
+     "ball": "black",
+     "index": 1,
+     "ours_m": 0.422,
+     "film_m": 0.649,
+     "gap_m": 0.228
+    },
+    {
+     "ball": "red",
+     "index": 18,
+     "ours_m": 0.133,
+     "film_m": 0.131,
+     "gap_m": 0.004
+    },
+    {
+     "ball": "red",
+     "index": 19,
+     "ours_m": 0.003,
+     "film_m": 0.009,
+     "gap_m": 0.006
+    }
+   ],
+   "spins_on_s": 0.0,
+   "stop_off": 0.04931625798869602,
    "cushions_ok": true,
    "ours": [],
    "film": [],
@@ -36,15 +61,15 @@
    "strike": [
     "mid-low",
     "centre",
-    0.6243916244880774
+    0.6246511928255233
    ],
    "speeds": {
-    "ours_off_the_cue": 4.08,
-    "ours_before": 3.045,
+    "ours_off_the_cue": 4.083,
+    "ours_before": 3.05,
     "film_off_the_cue": 3.95,
     "film_before": 3.38,
-    "free_before": 3.045,
-    "free_pace": 0.624
+    "free_before": 3.153,
+    "free_pace": 0.629
    },
    "rolling_leg": null,
    "against_edit": [
@@ -62,7 +87,7 @@
     "side": "film",
     "pace": "film"
    },
-   "q": 0.632,
+   "q": 0.6,
    "remark": ""
   },
   {
@@ -74,6 +99,7 @@
    "loss": 1.991170682355379,
    "terms": {
     "stop": 0.352,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.337,
     "times": 0.011,
@@ -83,6 +109,8 @@
     "named": 0.768,
     "spin": 0.082
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.029656524911874205,
    "cushions_ok": true,
    "ours": [
@@ -150,6 +178,7 @@
    "loss": 0.17532009439796087,
    "terms": {
     "stop": 0.003,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -159,6 +188,8 @@
     "named": 0.0,
     "spin": 0.078
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0029454531497151767,
    "cushions_ok": true,
    "ours": [],
@@ -205,6 +236,7 @@
    "loss": 3.116913729482193,
    "terms": {
     "stop": 0.063,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.108,
     "times": 0.873,
@@ -215,6 +247,8 @@
     "named": 0.134,
     "spin": 0.329
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.012597526927404276,
    "cushions_ok": true,
    "ours": [
@@ -279,6 +313,7 @@
    "loss": 0.24941338894087312,
    "terms": {
     "stop": 0.007,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -287,6 +322,8 @@
     "named": 0.0,
     "spin": 0.239
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.004275951924698973,
    "cushions_ok": true,
    "ours": [],
@@ -333,6 +370,7 @@
    "loss": 0.6008376671724083,
    "terms": {
     "stop": 0.108,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -343,6 +381,8 @@
     "named": 0.0,
     "spin": 0.054
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.016403224113322738,
    "cushions_ok": true,
    "ours": [],
@@ -396,6 +436,7 @@
    "loss": 0.2582015384485099,
    "terms": {
     "stop": 0.002,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -406,6 +447,8 @@
     "named": 0.108,
     "spin": 0.08
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.002060690526872553,
    "cushions_ok": true,
    "ours": [],
@@ -461,6 +504,7 @@
    "loss": 0.3737636698212453,
    "terms": {
     "stop": 0.0,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.007,
     "times": 0.009,
@@ -471,6 +515,8 @@
     "named": 0.0,
     "spin": 0.035
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0009978117637031427,
    "cushions_ok": true,
    "ours": [
@@ -532,6 +578,7 @@
    "loss": 0.5078512038775269,
    "terms": {
     "stop": 0.044,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -540,6 +587,8 @@
     "named": 0.168,
     "spin": 0.174
    },
+   "others": [],
+   "spins_on_s": 0.12,
    "stop_off": 0.010433283149859016,
    "cushions_ok": true,
    "ours": [],
@@ -589,6 +638,7 @@
    "loss": 0.8502533071762615,
    "terms": {
     "stop": 0.023,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -599,6 +649,8 @@
     "named": 0.0,
     "spin": 0.054
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0075997884065561695,
    "cushions_ok": true,
    "ours": [],
@@ -649,19 +701,44 @@
    "ball": "red",
    "pocket": "top_right",
    "seen": "all",
-   "loss": 0.13446837892331778,
+   "loss": 0.0797551349762374,
    "terms": {
-    "stop": 0.001,
+    "stop": 0.005,
+    "others": 0.014,
     "order": 0.0,
-    "places": 0.006,
+    "places": 0.005,
     "times": 0.0,
-    "path": 0.01,
-    "speed": 0.0,
-    "aim": 0.061,
+    "path": 0.008,
+    "speed": 0.012,
+    "aim": 0.023,
     "named": 0.0,
-    "spin": 0.057
+    "spin": 0.014
    },
-   "stop_off": 0.0013327089170630474,
+   "others": [
+    {
+     "ball": "pink",
+     "index": 2,
+     "ours_m": 0.011,
+     "film_m": 0.0,
+     "gap_m": 0.011
+    },
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.006,
+     "film_m": 0.0,
+     "gap_m": 0.006
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.067,
+     "film_m": 0.053,
+     "gap_m": 0.013
+    }
+   ],
+   "spins_on_s": 0.0,
+   "stop_off": 0.0034329968295886814,
    "cushions_ok": true,
    "ours": [],
    "film": [],
@@ -673,15 +750,15 @@
    "strike": [
     "mid-low",
     "touch right",
-    0.34409655050387983
+    0.3358289352937251
    ],
    "speeds": {
-    "ours_off_the_cue": 1.702,
-    "ours_before": 1.124,
+    "ours_off_the_cue": 1.722,
+    "ours_before": 1.138,
     "film_off_the_cue": 1.44,
     "film_before": 1.12,
-    "free_before": 1.126,
-    "free_pace": 0.345
+    "free_before": 1.14,
+    "free_pace": 0.336
    },
    "rolling_leg": {
     "roll_friction": 0.0088,
@@ -702,7 +779,7 @@
     "side": "edit",
     "pace": "film"
    },
-   "q": 0.377,
+   "q": 0.425,
    "remark": ""
   },
   {
@@ -714,6 +791,7 @@
    "loss": 0.36809839293224184,
    "terms": {
     "stop": 0.001,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -724,6 +802,8 @@
     "named": 0.0,
     "spin": 0.0
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0013388198345640838,
    "cushions_ok": true,
    "ours": [],
@@ -769,18 +849,21 @@
    "ball": "red",
    "pocket": "top_right",
    "seen": "start, finish and part of the run",
-   "loss": 0.019672389511413035,
+   "loss": 0.07127100260574402,
    "terms": {
     "stop": 0.003,
+    "others": 0.0,
     "order": 0.0,
-    "places": 0.0,
-    "times": 0.0,
+    "places": 0.037,
+    "times": 0.014,
     "path": 0.002,
     "aim": 0.0,
     "named": 0.0,
     "spin": 0.014
    },
-   "stop_off": 0.0027894465097024796,
+   "others": [],
+   "spins_on_s": 0.0,
+   "stop_off": 0.002955481620764533,
    "cushions_ok": true,
    "ours": [
     "top"
@@ -800,11 +883,11 @@
    "strike": [
     "mid-high",
     "touch left",
-    0.5430227153007866
+    0.5435793049481378
    ],
    "speeds": {
-    "ours_off_the_cue": 3.547,
-    "ours_before": 3.295,
+    "ours_off_the_cue": 3.552,
+    "ours_before": 3.301,
     "film_off_the_cue": null,
     "film_before": null
    },
@@ -822,8 +905,8 @@
     "side": "edit",
     "pace": "film"
    },
-   "q": 0.5,
-   "remark": "The shot file's notes say the cue ball meets no cushion in the cutaway. Its frames show the ball run on to the top cushion, its lower half hidden by the cushion at 109.84 s, and come away again; and the red drops only when cut towards that cushion, so no strike takes the cue ball to where it is next seen without it."
+   "q": 0.498,
+   "remark": ""
   },
   {
    "n": 14,
@@ -831,19 +914,86 @@
    "ball": "black",
    "pocket": "top_left",
    "seen": "all",
-   "loss": 5.334857638727586,
+   "loss": 3.027755396602995,
    "terms": {
-    "stop": 0.134,
+    "stop": 0.011,
+    "others": 1.476,
     "order": 0.0,
-    "places": 2.538,
-    "times": 0.6,
-    "path": 0.554,
-    "heading": 1.312,
-    "aim": 0.006,
-    "named": 0.052,
-    "spin": 0.138
+    "places": 0.155,
+    "times": 0.103,
+    "path": 0.064,
+    "heading": 0.71,
+    "aim": 0.008,
+    "named": 0.368,
+    "spin": 0.133
    },
-   "stop_off": 0.018323289301658736,
+   "others": [
+    {
+     "ball": "pink",
+     "index": 2,
+     "ours_m": 0.166,
+     "film_m": 0.081,
+     "gap_m": 0.103
+    },
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.083,
+     "film_m": 0.033,
+     "gap_m": 0.051
+    },
+    {
+     "ball": "red",
+     "index": 8,
+     "ours_m": 0.07,
+     "film_m": 0.127,
+     "gap_m": 0.057
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.304,
+     "film_m": 0.25,
+     "gap_m": 0.063
+    },
+    {
+     "ball": "red",
+     "index": 10,
+     "ours_m": 0.227,
+     "film_m": 0.215,
+     "gap_m": 0.04
+    },
+    {
+     "ball": "red",
+     "index": 11,
+     "ours_m": 0.128,
+     "film_m": 0.081,
+     "gap_m": 0.052
+    },
+    {
+     "ball": "red",
+     "index": 12,
+     "ours_m": 0.415,
+     "film_m": 0.392,
+     "gap_m": 0.1
+    },
+    {
+     "ball": "red",
+     "index": 13,
+     "ours_m": 0.0,
+     "film_m": 0.033,
+     "gap_m": 0.033
+    },
+    {
+     "ball": "red",
+     "index": 14,
+     "ours_m": 0.001,
+     "film_m": 0.029,
+     "gap_m": 0.029
+    }
+   ],
+   "spins_on_s": 0.0,
+   "stop_off": 0.0053074515383208,
    "cushions_ok": true,
    "ours": [],
    "film": [],
@@ -851,21 +1001,135 @@
    "all_film": [],
    "required": [],
    "loose": null,
-   "moves": [],
+   "moves": [
+    {
+     "ball": "red",
+     "index": 7,
+     "from": [
+      0.9364,
+      -0.0197
+     ],
+     "to": [
+      0.9392,
+      -0.0207
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 8,
+     "from": [
+      0.967,
+      -0.0706
+     ],
+     "to": [
+      0.9641,
+      -0.07
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "from": [
+      0.9861,
+      0.027
+     ],
+     "to": [
+      0.9879,
+      0.0294
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 10,
+     "from": [
+      1.0023,
+      0.0769
+     ],
+     "to": [
+      1.0023,
+      0.0799
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 11,
+     "from": [
+      1.0398,
+      0.0038
+     ],
+     "to": [
+      1.0421,
+      0.0019
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 12,
+     "from": [
+      1.0414,
+      -0.0533
+     ],
+     "to": [
+      1.0404,
+      -0.0561
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 13,
+     "from": [
+      1.0875,
+      -0.0271
+     ],
+     "to": [
+      1.088,
+      -0.0292
+     ],
+     "by_m": 0.0022,
+     "why": "so the other balls finish nearer the film's"
+    },
+    {
+     "ball": "red",
+     "index": 14,
+     "from": [
+      1.0884,
+      0.0267
+     ],
+     "to": [
+      1.0902,
+      0.0243
+     ],
+     "by_m": 0.003,
+     "why": "so the other balls finish nearer the film's"
+    }
+   ],
    "strike": [
     "low",
-    "touch left",
-    0.8874369723143812
+    "centre",
+    0.8394210455068959
    ],
    "speeds": {
-    "ours_off_the_cue": 6.454,
-    "ours_before": 6.337,
+    "ours_off_the_cue": 5.972,
+    "ours_before": 5.846,
     "film_off_the_cue": null,
     "film_before": null
    },
    "rolling_leg": null,
    "against_edit": [
-    "the edit names the height mid-low, the film low"
+    "the edit names the height mid-low, the film low",
+    "the edit names the side touch left, the film centre"
    ],
    "first_seen": true,
    "stop_unseen": false,
@@ -876,11 +1140,11 @@
    },
    "decided": {
     "height": "film",
-    "side": "edit",
+    "side": "film",
     "pace": "film"
    },
-   "q": 0.567,
-   "remark": ""
+   "q": 0.42,
+   "remark": "After the black the film's cue ball meets three reds in turn, the nearest of the pack (ball 14), then ball 10, then ball 11, and rolls on 6 cm to rest. How a pack opens turns on a hair: a red a millimetre away sends the others elsewhere. So after the fit, the strike and the eight reds' places, none further than 3 mm from where it was measured, were searched by trial for the opening most like the film's: 10,000 trials from each of three seeds, the best kept. Where each ball then comes to rest against the film's is in docs/calibration/films/osullivan_1997/fit_report.md."
   },
   {
    "n": 15,
@@ -891,6 +1155,7 @@
    "loss": 2.233381425465501,
    "terms": {
     "stop": 0.051,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -899,6 +1164,8 @@
     "named": 1.807,
     "spin": 0.289
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.011309064164951444,
    "cushions_ok": true,
    "ours": [],
@@ -948,6 +1215,7 @@
    "loss": 1.7190801878723583,
    "terms": {
     "stop": 0.005,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.06,
     "times": 0.033,
@@ -957,6 +1225,8 @@
     "named": 0.0,
     "spin": 0.279
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0033939794784460693,
    "cushions_ok": true,
    "ours": [
@@ -1016,6 +1286,7 @@
    "loss": 0.8069048514253336,
    "terms": {
     "stop": 0.169,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1026,6 +1297,8 @@
     "named": 0.0,
     "spin": 0.016
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.020578173473809844,
    "cushions_ok": true,
    "ours": [],
@@ -1074,6 +1347,7 @@
    "loss": 0.07796580729886313,
    "terms": {
     "stop": 0.001,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1082,6 +1356,8 @@
     "named": 0.0,
     "spin": 0.053
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.001745359552009125,
    "cushions_ok": true,
    "ours": [
@@ -1136,6 +1412,7 @@
    "loss": 0.478815560294984,
    "terms": {
     "stop": 0.04,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1146,6 +1423,8 @@
     "named": 0.006,
     "spin": 0.132
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.009986532475552059,
    "cushions_ok": true,
    "ours": [],
@@ -1196,6 +1475,7 @@
    "loss": 0.7459347433509967,
    "terms": {
     "stop": 0.302,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.001,
     "times": 0.001,
@@ -1206,6 +1486,8 @@
     "named": 0.0,
     "spin": 0.022
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.027463940425850996,
    "cushions_ok": true,
    "ours": [
@@ -1267,6 +1549,7 @@
    "loss": 0.2748194260223093,
    "terms": {
     "stop": 0.004,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.003,
     "times": 0.117,
@@ -1277,6 +1560,8 @@
     "named": 0.004,
     "spin": 0.097
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.003187908293474371,
    "cushions_ok": true,
    "ours": [
@@ -1337,20 +1622,31 @@
    "ball": "black",
    "pocket": "top_left",
    "seen": "all",
-   "loss": 0.9862213682707693,
+   "loss": 1.0113364327217456,
    "terms": {
-    "stop": 0.195,
+    "stop": 0.21,
+    "others": 0.016,
     "order": 0.0,
-    "places": 0.0,
-    "times": 0.054,
-    "path": 0.074,
-    "heading": 0.001,
-    "speed": 0.403,
-    "aim": 0.026,
+    "places": 0.001,
+    "times": 0.036,
+    "path": 0.078,
+    "heading": 0.002,
+    "speed": 0.425,
+    "aim": 0.011,
     "named": 0.108,
-    "spin": 0.125
+    "spin": 0.124
    },
-   "stop_off": 0.02205921809248712,
+   "others": [
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.283,
+     "film_m": 0.275,
+     "gap_m": 0.02
+    }
+   ],
+   "spins_on_s": 0.0,
+   "stop_off": 0.02293702062698137,
    "cushions_ok": true,
    "ours": [],
    "film": [],
@@ -1362,14 +1658,14 @@
    "strike": [
     "low",
     "touch left",
-    0.4967897202898851
+    0.49577058934460033
    ],
    "speeds": {
-    "ours_off_the_cue": 2.738,
-    "ours_before": 2.407,
+    "ours_off_the_cue": 2.732,
+    "ours_before": 2.4,
     "film_off_the_cue": 2.66,
     "film_before": 2.66,
-    "free_before": 2.392,
+    "free_before": 2.38,
     "free_pace": 0.495
    },
    "rolling_leg": null,
@@ -1388,7 +1684,7 @@
     "side": "edit",
     "pace": "film"
    },
-   "q": 0.376,
+   "q": 0.417,
    "remark": ""
   },
   {
@@ -1400,6 +1696,7 @@
    "loss": 1.2208994532079134,
    "terms": {
     "stop": 0.05,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.05,
     "times": 0.0,
@@ -1408,6 +1705,8 @@
     "named": 1.016,
     "spin": 0.038
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.011229684175893683,
    "cushions_ok": true,
    "ours": [
@@ -1462,20 +1761,45 @@
    "ball": "black",
    "pocket": "top_right",
    "seen": "all",
-   "loss": 14.014315240570514,
+   "loss": 10.808388339636547,
    "terms": {
-    "stop": 9.943,
+    "stop": 7.719,
+    "others": 0.302,
     "order": 0.0,
-    "places": 0.746,
-    "times": 0.842,
-    "path": 1.845,
-    "heading": 0.25,
-    "speed": 0.0,
-    "aim": 0.345,
-    "named": 0.0,
-    "spin": 0.042
+    "places": 0.389,
+    "times": 0.185,
+    "path": 1.22,
+    "heading": 0.148,
+    "speed": 0.466,
+    "aim": 0.327,
+    "named": 0.015,
+    "spin": 0.038
    },
-   "stop_off": 0.15766471082469022,
+   "others": [
+    {
+     "ball": "red",
+     "index": 7,
+     "ours_m": 0.058,
+     "film_m": 0.041,
+     "gap_m": 0.026
+    },
+    {
+     "ball": "red",
+     "index": 8,
+     "ours_m": 0.491,
+     "film_m": 0.412,
+     "gap_m": 0.082
+    },
+    {
+     "ball": "red",
+     "index": 9,
+     "ours_m": 0.061,
+     "film_m": 0.047,
+     "gap_m": 0.014
+    }
+   ],
+   "spins_on_s": 0.0,
+   "stop_off": 0.13891694542867192,
    "cushions_ok": true,
    "ours": [
     "top"
@@ -1490,23 +1814,20 @@
     "top"
    ],
    "required": [],
-   "loose": {
-    "why": "it stops 16 cm from the film's",
-    "stop_off_m": 0.158
-   },
+   "loose": null,
    "moves": [],
    "strike": [
     "mid-high",
     "touch left",
-    0.44276193941940795
+    0.47188276913624516
    ],
    "speeds": {
-    "ours_off_the_cue": 2.527,
-    "ours_before": 2.065,
+    "ours_off_the_cue": 2.793,
+    "ours_before": 2.282,
     "film_off_the_cue": 2.25,
     "film_before": 2.07,
-    "free_before": 2.342,
-    "free_pace": 0.477
+    "free_before": 2.291,
+    "free_pace": 0.472
    },
    "rolling_leg": null,
    "against_edit": [],
@@ -1518,12 +1839,12 @@
     "pace": 0.39
    },
    "decided": {
-    "height": "edit",
+    "height": "film",
     "side": "film",
     "pace": "film"
    },
-   "q": 0.03,
-   "remark": "The film's cue ball comes off the first red 36 to 38 degrees from its line, passes the last red on its far side, brushes it and runs on 12 cm. On our table a rolling ball leaves a red no more than 32 to 33 degrees off its line, so ours runs into the middle of the last red, about 5 cm from where the film's brushed it, and stops there. Of 1,500 strikes tried about the fitted one, the 50 that touch both reds all stop 15 to 20 cm from the film's in the same way."
+   "q": 0.061,
+   "remark": "The film's cue ball comes off the first red (ball 9) 35.3 to 35.7 degrees from its line, passes the last red (ball 7) on the side nearer the left cushion with its line 33 to 39 mm from that red's centre, brushes it and runs on 12 cm. Ours turns about 34 degrees off the first red and its line passes about 1 cm from the last red's centre, so it meets that red nearly full and stops by it, short of the film's stop. Of 8,000 strikes tried across the tip and the pace, 74 meet the required points: none turns more than 34.8 degrees off the first red, passes more than 14 mm to that side of the last, or stops within 10 cm of the film's. The two reds the cue ball splits lie 2.5 mm apart as measured; put touching (either moved to the other, or each half way) the fit comes no nearer, so no ball is moved."
   },
   {
    "n": 25,
@@ -1534,6 +1855,7 @@
    "loss": 0.2891444984403925,
    "terms": {
     "stop": 0.034,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1543,6 +1865,8 @@
     "named": 0.0,
     "spin": 0.094
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.009277039458309462,
    "cushions_ok": true,
    "ours": [],
@@ -1594,6 +1918,7 @@
    "loss": 0.4111520214574973,
    "terms": {
     "stop": 0.005,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.012,
@@ -1604,6 +1929,8 @@
     "named": 0.0,
     "spin": 0.029
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.003361236129790952,
    "cushions_ok": true,
    "ours": [
@@ -1667,6 +1994,7 @@
    "loss": 0.06645957744323577,
    "terms": {
     "stop": 0.002,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1675,6 +2003,8 @@
     "named": 0.005,
     "spin": 0.056
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.0023623014508365996,
    "cushions_ok": true,
    "ours": [],
@@ -1723,6 +2053,7 @@
    "loss": 1.1597957878386407,
    "terms": {
     "stop": 0.049,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.013,
     "times": 0.615,
@@ -1733,6 +2064,8 @@
     "named": 0.274,
     "spin": 0.095
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.011059955123582465,
    "cushions_ok": true,
    "ours": [
@@ -1800,6 +2133,7 @@
    "loss": 0.7261358744488786,
    "terms": {
     "stop": 0.016,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -1810,6 +2144,8 @@
     "named": 0.108,
     "spin": 0.083
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.006385128782438095,
    "cushions_ok": true,
    "ours": [],
@@ -1865,6 +2201,7 @@
    "loss": 1.3885174979667776,
    "terms": {
     "stop": 0.406,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.415,
     "times": 0.128,
@@ -1875,6 +2212,8 @@
     "named": 0.018,
     "spin": 0.159
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.03184840059402415,
    "cushions_ok": true,
    "ours": [
@@ -1942,6 +2281,7 @@
    "loss": 1.7127951860554196,
    "terms": {
     "stop": 0.026,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.497,
     "times": 0.568,
@@ -1952,6 +2292,8 @@
     "named": 0.0,
     "spin": 0.037
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.008093051587365022,
    "cushions_ok": true,
    "ours": [
@@ -2013,6 +2355,7 @@
    "loss": 3.3024555778269074,
    "terms": {
     "stop": 0.083,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.86,
     "times": 0.5,
@@ -2023,6 +2366,8 @@
     "named": 0.108,
     "spin": 0.015
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.014433213351070655,
    "cushions_ok": true,
    "ours": [
@@ -2090,6 +2435,7 @@
    "loss": 1.8322501612659472,
    "terms": {
     "stop": 0.09,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.021,
     "times": 1.206,
@@ -2100,6 +2446,8 @@
     "named": 0.108,
     "spin": 0.008
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.01500617284011648,
    "cushions_ok": true,
    "ours": [
@@ -2163,6 +2511,7 @@
    "loss": 0.7485806767334047,
    "terms": {
     "stop": 0.027,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.0,
     "times": 0.0,
@@ -2173,6 +2522,8 @@
     "named": 0.108,
     "spin": 0.066
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.008183554637798882,
    "cushions_ok": true,
    "ours": [],
@@ -2223,6 +2574,7 @@
    "loss": 3.364163597471458,
    "terms": {
     "stop": 0.572,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.376,
     "times": 0.051,
@@ -2233,6 +2585,8 @@
     "named": 0.863,
     "spin": 0.18
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": 0.03782205929789604,
    "cushions_ok": true,
    "ours": [
@@ -2291,6 +2645,7 @@
    "loss": 0.4211106904186066,
    "terms": {
     "last_seen": 0.035,
+    "others": 0.0,
     "order": 0.0,
     "places": 0.001,
     "times": 0.0,
@@ -2301,6 +2656,8 @@
     "named": 0.293,
     "spin": 0.064
    },
+   "others": [],
+   "spins_on_s": 0.0,
    "stop_off": null,
    "cushions_ok": true,
    "ours": [

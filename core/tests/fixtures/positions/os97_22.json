@@ -1,6 +1,6 @@
 {
   "name": "os97_22",
-  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 22 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_22.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the height mid-low, the film low.",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 22 of the break: the black into the top left corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_22.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. `others` is where each other ball the film saw move came to rest. Where the film and the edit differ the film wins: the edit names the height mid-low, the film low.",
   "cue_ball": 0,
   "start": {
     "balls": [
@@ -95,11 +95,11 @@
     ]
   },
   "strike": {
-    "aim_rad": 1.582838447820093,
-    "tip_x": -0.0785,
+    "aim_rad": 1.5826110114978027,
+    "tip_x": -0.075,
     "tip_y": -0.264,
     "elevation_rad": 0.0,
-    "speed_m_s": 2.276
+    "speed_m_s": 2.269
   },
   "measured": {
     "cushions": [],
@@ -126,6 +126,16 @@
     },
     "object_ball": 1,
     "allowed_on_the_way": [],
+    "others": [
+      {
+        "ball": "red",
+        "index": 7,
+        "r": [
+          0.539,
+          0.27
+        ]
+      }
+    ],
     "pocket": "top_left"
   }
 }

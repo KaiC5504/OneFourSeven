@@ -1,6 +1,6 @@
 {
   "name": "os97_01",
-  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 1 of the break: the red into the top right corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_01.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. Where the film and the edit differ the film wins: the edit names the side touch left, the film centre.",
+  "note": "Ronnie O'Sullivan v Mick Price, World Championship, first round 1997, shot 1 of the break: the red into the top right corner. Seen whole. Measured from the broadcast (docs/calibration/films/osullivan_1997/shot_01.json): `measured` holds each cushion's place and time, the cannon, where the cue ball stopped and the pocket, with times counted from the first ball contact. The strike is the pace and tip offset that fit the film best on the committed table. `met` is every ball the cue ball met after the first, in the film's order. `others` is where each other ball the film saw move came to rest. Where the film and the edit differ the film wins: the edit names the side touch left, the film centre.",
   "cue_ball": 0,
   "start": {
     "balls": [
@@ -183,11 +183,11 @@
     ]
   },
   "strike": {
-    "aim_rad": -0.40330839947039865,
-    "tip_x": -0.0144,
-    "tip_y": -0.2136,
+    "aim_rad": -0.40332044853534316,
+    "tip_x": -0.0128,
+    "tip_y": -0.2133,
     "elevation_rad": 0.0,
-    "speed_m_s": 3.207
+    "speed_m_s": 3.209
   },
   "measured": {
     "cushions": [],
@@ -203,6 +203,26 @@
       ],
       "t_s": 0.53
     },
+    "met": [
+      {
+        "ball": "red",
+        "index": 18,
+        "r": [
+          1.266,
+          -0.121
+        ],
+        "t_s": 0.28
+      },
+      {
+        "ball": "black",
+        "index": 1,
+        "r": [
+          1.426,
+          -0.05
+        ],
+        "t_s": 0.53
+      }
+    ],
     "stop": {
       "r": [
         1.467,
@@ -214,6 +234,32 @@
     "allowed_on_the_way": [
       17,
       18
+    ],
+    "others": [
+      {
+        "ball": "black",
+        "index": 1,
+        "r": [
+          1.721,
+          0.594
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 18,
+        "r": [
+          1.205,
+          0.052
+        ]
+      },
+      {
+        "ball": "red",
+        "index": 19,
+        "r": [
+          1.268,
+          0.065
+        ]
+      }
     ],
     "pocket": "top_right"
   }
