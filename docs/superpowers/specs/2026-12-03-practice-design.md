@@ -134,14 +134,17 @@ the smallest honest version.
 
 ```
  (o)  12 · Black                      PACE ▬▬▬▬▭▭▭        Break 49
-  •   low · a touch of left            ‹   ❚❚   ›    Your shot    ‹ Back
+  •   Low · a touch of left           ❙◀   ❚❚   ▶❙   Your shot    ‹ Back
  ───────────────────────────────────────────────────────────────────
           our table, our balls, the white's path in dots
 ```
 
 - **The strip** (top): the shot's number and ball; a cue ball with a dot at the tip's place;
   the tip in words; a pace bar. In the break, the break so far.
-- **Controls:** back one shot, pause or resume, forward one shot, Your shot, Back.
+- **Controls:** back one shot, pause or resume, forward one shot, Your shot, Back. The steps
+  carry skip signs, so Back's is the only chevron. A step with no shot to go to (back at the
+  first; at the last, Next and Your shot's forward) stays in place, dimmed, so nothing moves from
+  shot to shot. Forward from the last watched shot goes to the summary.
 - The view button of Watch a 147 (cue, from above, walk round) is here too.
 
 ### 6.2 Watching (O'Sullivan's 147)
@@ -165,8 +168,10 @@ player:
   tip words and the pace are hidden until Show me;
 - the full controls are live, with his guide setting.
 
-After his shot a result line: **Potted · 34 cm from his white**, or **Missed** (a pot counts
-only if the filmed ball goes in and the white stays on the table). Then:
+After his shot a result line: **Potted · 34 cm from his white** (**Potted · on his white**
+under half a centimetre), **Missed**, or **In-off**
+whenever the white goes in (a pot counts only if the filmed ball goes in and the white stays on
+the table). Then:
 - **Again:** the position back, his cue as he left it;
 - **Show me:** the filmed strike plays with the strip and the dots, as when watching;
 - **Next:** the next shot, still his to play;
@@ -187,6 +192,8 @@ replaces the dimmed spin ball and power bar there.
 The tip is read from the strike's tip offset as a fraction of the miscue limit:
 - height: high, mid-high, centre, mid-low, low;
 - side: left, a touch of left, centre, a touch of right, right.
+
+The strip starts the line with a capital, as it does every line ("Low · a touch of left").
 
 Pace is the power bar's own scale (`PullControl.power_for_speed`), so the bar on the strip is
 where the player's power bar would stand. The band edges are the builder's; the same strike

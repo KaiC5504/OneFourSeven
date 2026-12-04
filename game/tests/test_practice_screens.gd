@@ -93,6 +93,11 @@ func test_a_row_that_is_off_emits_nothing_and_says_its_note() -> void:
 	check(_says(menu, NOTE) and not _says(menu, MENU["break"][1]), "the card says the note: %s" % [_shown(menu)])
 	var name_label := menu.find_child("break", true, false).find_child("Name", true, false) as Label
 	check(name_label.get_theme_color("font_color").a < 0.6, "its name greyed: %s" % name_label.get_theme_color("font_color"))
+	var line_label := menu.find_child("break", true, false).find_child("Line", true, false) as Label
+	var on_card := func(label: Label) -> float:
+		return SettingsPanel.CARD.blend(label.get_theme_color("font_color")).get_luminance()
+	check(on_card.call(line_label) <= on_card.call(name_label), "its note no brighter than its greyed name: %.3f against %.3f"
+			% [on_card.call(line_label), on_card.call(name_label)])
 	menu.control("break").pressed.emit()
 	check_eq(got, [], "pressing it chooses nothing")
 	menu.control("solo").pressed.emit()
@@ -101,6 +106,7 @@ func test_a_row_that_is_off_emits_nothing_and_says_its_note() -> void:
 	check_eq(menu.texts()["break"], {"name": "O'Sullivan's 147", "line": MENU["break"][1], "enabled": true},
 			"back on, its own line again")
 	check_near(name_label.get_theme_color("font_color").a, 1.0, 1.0e-6, "and its name bright")
+	check_eq(line_label.get_theme_color("font_color"), SettingsPanel.MUTED, "its line as quiet as the others'")
 	menu.control("break").pressed.emit()
 	check_eq(got, ["solo", "break"], "and it chooses")
 	_mark_log()

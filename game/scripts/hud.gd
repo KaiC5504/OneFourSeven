@@ -87,3 +87,14 @@ static func layout(safe: Rect2, bar_size: Vector2, canvas := Vector2.ZERO, housi
 	var centre := Rect2(Vector2(middle - reach, top).round(), Vector2(2.0 * reach, bottom - top).round())
 	return {"bar": bar, "spin": spin, "elevation": elevation, "cue": cue, "wheel": wheel, "bottom": edit_row,
 			"break": break_band, "centre": centre}
+
+
+## The filmed shots' strip (practice design 6.1): along the top of `safe` up to the power cue
+## (`cue`, as layout gives it), less room for the view button at its right end while that shows.
+## Height 0: the strip takes its own.
+static func film_strip_area(safe: Rect2, cue: Rect2, view_shown: bool) -> Rect2:
+	var top_left := safe.position + Vector2(EDGE, EDGE)
+	var room := cue.position.x - GAP - top_left.x
+	if view_shown:
+		room -= WatchButton.SIZE.x + GAP
+	return Rect2(top_left, Vector2(room, 0.0))

@@ -79,9 +79,9 @@ func open(film_set: Dictionary, at: int, watching: bool) -> void:
 		_yours(at - 1)
 
 
-## Takes a control of the strip. One not on offer now is ignored (false).
+## Takes a control of the strip. One not on offer now, or dimmed, is ignored (false).
 func press(control: String) -> bool:
-	if not control in _controls():
+	if not control in _controls() or control in _dimmed():
 		return false
 	if control == "close":
 		_close("back", _i + 1)
@@ -153,6 +153,16 @@ func shot_finished(result: Dictionary) -> void:
 	_emit_view()
 
 
+## A ball dropped while a filmed strike plays (`index` into the shot's balls): the shot's own ball
+## counts in the break at once, as its value floats up out of the pocket.
+func ball_potted(index: int) -> void:
+	if _phase != "moving" or _mode not in ["watching", "paused", "show_me"] or _counted \
+			or index != int(_shots[_i]["object_ball"]):
+		return
+	_counted = true
+	_emit_view()
+
+
 ## Runs the pause between watched shots; _process calls it while one is pending.
 func advance(delta: float) -> void:
 	if _wait_s < 0.0:
@@ -170,12 +180,18 @@ func mode() -> String:
 	return _mode
 
 
+## Whether the view button shows: while a filmed strike is watched (design 6.1).
+func view_shown() -> bool:
+	return _mode in ["watching", "paused", "show_me"]
+
+
 func state() -> Dictionary:
 	var in_hand := _mode != "closed" and _i >= 0 and _i < _shots.size()
 	return {"open": _mode != "closed", "set": _name, "mode": _mode, "why": _closed_why,
 			"n": _i + 1 if in_hand else 0, "of": _shots.size(),
 			"position": str(_shots[_i]["position"]) if in_hand else "", "phase": _phase,
-			"controls": _controls(), "break_points": _break_points() if in_hand else -1, "result": _result,
+			"controls": _controls(), "dimmed": _dimmed(), "break_points": _break_points() if in_hand else -1,
+			"result": _result,
 			"reveal": in_hand and _reveal(), "wait_s": maxf(_wait_s, 0.0)}
 
 
@@ -255,17 +271,31 @@ func _judge(result: Dictionary) -> void:
 	potted = potted and not cue_potted
 	var data := {"set": _name, "n": _i + 1, "position": shot["position"], "shot_id": shot_id, "potted": potted,
 			"in_off": cue_potted}
-	_result = "Missed"
+	var off: Variant = null
 	if shot.has("stop") and not cue_potted and cue_stop != null:
-		var off := (cue_stop as Vector2).distance_to(shot["stop"])
+		off = (cue_stop as Vector2).distance_to(shot["stop"])
 		data["stop_m"] = off
-		if potted:
-			_result = "Potted · %d cm from his white" % roundi(off * 100.0)
-	elif potted:
-		_result = "Potted"
+	_result = result_line(potted, cue_potted, off)
 	Log.info("freetable", "film.attempt", data)
 	_phase = "after"
 	_emit_view()
+
+
+## The line after the player's attempt (design 6.3): "In-off" whenever the white went in, else
+## "Missed" unless the filmed ball went in, else "Potted" with how far the white stopped from the
+## film's (off_m in metres; null when there is no filmed stop to measure from), "on his white"
+## within half a centimetre.
+static func result_line(potted: bool, cue_potted: bool, off_m: Variant) -> String:
+	if cue_potted:
+		return "In-off"
+	if not potted:
+		return "Missed"
+	if not (off_m is float or off_m is int):
+		return "Potted"
+	var off_cm := roundi(float(off_m) * 100.0)
+	if off_cm == 0:
+		return "Potted · on his white"
+	return "Potted · %d cm from his white" % off_cm
 
 
 func _finish() -> void:
@@ -289,36 +319,36 @@ func _close(why: String, at: int, info: Dictionary = {}) -> void:
 
 func _controls() -> PackedStringArray:
 	var names := PackedStringArray()
-	var first := _i == 0
-	var last := _i == _shots.size() - 1
 	match _mode:
 		"watching", "paused":
-			if not first:
-				names.append("back")
-			names.append("pause" if _mode == "watching" else "resume")
-			names.append_array(["forward", "your_shot"])
+			names.append_array(["back", "pause" if _mode == "watching" else "resume", "forward", "your_shot"])
 		"yours":
 			if _phase == "after":
-				names.append_array(["again", "show_me"])
-				if not last:
-					names.append("next")
+				names.append_array(["again", "show_me", "next"])
 			else:
-				if not first:
-					names.append("back")
-				if not last:
-					names.append("forward")
-				names.append("show_me")
+				names.append_array(["back", "forward", "show_me"])
 			if _is_break:
 				names.append("watch")
 		"show_me":
-			names.append("again")
-			if not last:
-				names.append("next")
+			names.append_array(["again", "next"])
 			if _is_break:
 				names.append("watch")
 		_:
 			return names
 	names.append("close")
+	return names
+
+
+## The steps with no shot to go to, shown dimmed rather than left out so nothing on the strip
+## moves from shot to shot. Forward from the last watched shot goes to the summary.
+func _dimmed() -> PackedStringArray:
+	var names := PackedStringArray()
+	var first := _i == 0
+	var last := _i == _shots.size() - 1
+	for control in _controls():
+		if (control == "back" and first) or (control == "next" and last) \
+				or (control == "forward" and last and _mode == "yours"):
+			names.append(control)
 	return names
 
 
@@ -330,7 +360,8 @@ func _strip_info() -> Dictionary:
 	return {"number": _i + 1, "of": _shots.size(), "ball": shot["ball"], "hint": shot["hint"],
 			"tip": tip / limit if limit > 0.0 else tip,
 			"pace": PullControl.power_for_speed(float(strike["speed_m_s"]), Physics.param("max_cue_speed_m_s", 10.0)),
-			"reveal": _reveal(), "break_points": _break_points(), "result": _result, "controls": _controls()}
+			"reveal": _reveal(), "break_points": _break_points(), "result": _result, "controls": _controls(),
+			"dimmed": _dimmed()}
 
 
 func _marks() -> Dictionary:

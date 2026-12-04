@@ -379,3 +379,39 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   minutes; 26 shots cut to the pocket camera, 10 keep the full table. Unproven: every shot
   logged dropped frames (median 86 fps) with the PC at 65% from other agents; the phone's
   session log will say.
+- Check round, six shots by hand (2, 13, 14, 24, 32, 35; its own camera from landmarks, no
+  tracker): pockets, cushion order, balls touched and every place agree within its error (a
+  white to about 1.5 cm along the table, 3 mm across; its whites sit 8 to 13 mm towards baulk
+  of the tracker's, its own centring). Shot 13: the white does meet the top cushion, at y -0.21,
+  109.78 s (the motion reverses from 0.5 m/s in to 0.25 out within a frame); the shot file's
+  note was wrong, the fixture right. Shot 14: the white meets ball 14, then 10 at 117.88 s (the
+  file's "ball" event at 117.78 is no contact), then 11 at 118.14 (missing from the file); where
+  each red went was followed frame by frame. Shot 24: the film is as the fit says, the turn off
+  the first red 35.7 degrees (a free rolling ball turns about 32 at that cut); a lead: the pair
+  measures 53.4 mm apart, so the reds may touch. Shot 2's top cushion place is 1.2 cm off (the
+  leg out curves). All to the fix round, with the other balls' rest as a new weak term of the
+  fit (shots 1, 14, 24, 22, 11).
+- Screen fixes merged (2220dfe): hints whole on the phone (`HudScript.film_strip_area`), step
+  buttons always there and dimmed at the ends, the break counted as the ball drops, "In-off" and
+  "Potted · on his white" result lines, the strip 88 units tall without buttons. Godot suite
+  1044 of 1044.
+- Second phone build 2612040119 (87cb955, before the fix round): the Practice menu, Pro shots,
+  Watch a 147, Solo frame and O'Sullivan's 147, confirmed on the iPhone.
+- Quick gate on 2220dfe: every lane passes but physics, and there only the bench
+  (`break_off_worst` 2,035 us median against 2,000) while the film fixer's refits loaded the PC;
+  alone it was 1,372 us. Run it again with the PC quiet before shipping.
+- Stopped for the day (2026-12-04, KaiC). Left for the next session: the film fixes (shot 13's
+  note, shot 14's events, shot 24's touching pair, the other balls' rest as a weak term of the
+  fit for shots 1, 14, 24, 22, 11) on branch `worktree-agent-adbaf91b6fc6b29b8`, not merged;
+  then the quick gate alone, `tools/play_practice.py`, the third phone build, the full gate and
+  the ship steps. Worktrees still to remove: `agent-a12613f7b51c7ca95`, `agent-ae888d6d0e662d771`
+  and the film fixer's once merged.
+- The film fixer stopped clean at 4bc8225 on `worktree-agent-adbaf91b6fc6b29b8` (local, not
+  merged; the last two commits are WIP). Refitted with the other balls' rests weighed: shot 1
+  (black 29.1 to 22.8 cm off the film's, white's stop 4.9), 11, 14 (worst ball 40.8 to 10.3,
+  the film's order 14, 10, 11, no spin on the spot, eight reds moved 2.2 to 3.0 mm), 22, and 24
+  (stop 15.8 to 13.9 cm, so inside the standard by the letter; it still meets the last red
+  nearly full where the film brushes it; the touching pair gained nothing, no ball moved).
+  Left there: C15 and the film and tracker tests on the refits, the nine earlier films refitted
+  byte-identical, shot 24's hint against its new strike, the numbers in `targets.md`'s filmed
+  break section, the before and after table, the WIP marks.

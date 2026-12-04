@@ -44,6 +44,8 @@ class Row extends PanelContainer:
 	const PAD_Y := 14
 	## The name of a row that can't be chosen: still there, plainly out of reach.
 	const DIMMED := Color(SettingsPanel.TEXT, 0.38)
+	## Its note, dimmed as much, so it stays quieter than the name.
+	const DIMMED_LINE := Color(SettingsPanel.MUTED, 0.38)
 
 	var button: Button
 	var _name: Label
@@ -82,6 +84,7 @@ class Row extends PanelContainer:
 		button.disabled = not enabled
 		_line.text = _own_line if enabled else note
 		_name.add_theme_color_override("font_color", SettingsPanel.TEXT if enabled else DIMMED)
+		_line.add_theme_color_override("font_color", SettingsPanel.MUTED if enabled else DIMMED_LINE)
 
 	func title() -> String:
 		return _name.text
