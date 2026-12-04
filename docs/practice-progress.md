@@ -426,3 +426,8 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   and 36 taken as the player, a solo frame to the final black (739 decisions judged again, 0
   differences, 695 rewinds), the log clean. 14 pictures in `build/gate/practice`.
 - Third phone build 2612041235 (fcd1f58), confirmed on the iPhone. Worktrees all removed.
+- Shipped (2026-12-04): the full gate on 0921a47 passes every lane (build, workflows, tools,
+  core, physics, opponent 80 minutes, godot, logs, practice, windows-export). The Windows build
+  is `dist/windows/OneFourSeven.exe`; the phone has 2612041235; the link server was restarted
+  with the new schema. No TestFlight build. What is left is KaiC's play checklist above and
+  the open items in CLAUDE.md's status entry.
