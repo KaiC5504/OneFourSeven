@@ -156,13 +156,29 @@ the film's cushions in order up to the cannon, a cushion being a turn of 5 degre
 stop within 15 cm. A fixture marked `loose` is held to the first two and to the stop it records.
 
 The result, shot by shot, is `docs/calibration/films/osullivan_1997/fit_report.md`, written by
-the tool from `fit.json` beside it. All 36 pot their ball and meet the film's balls, with no ball
-moved from where it was measured; 35 take the film's cushions and stop within 4.0 cm of the
-film's (half of them within 1 cm; shot 36's stop is not on film). Shot 24 is loose, 16 cm off:
-the film's cue ball leaves a red 36 to 38 degrees off its line where ours leaves at 32 to 33 at
-most, and so passes the next red on the other side. What the fit is told by hand is
-`fit_hand.json` in the same folder: the potted ball's run where the tracker lost it, and the
-cushions a cutaway's own camera shows (shot 13's top cushion against the shot file's own note).
+the tool from `fit.json` beside it. All 36 pot their ball, meet the film's balls and take the
+film's cushions, and none is loose. Of the 35 whose stop is on film (shot 36's is not), 34 stop
+within 5 cm of the film's, 19 of them within 1 cm, and shot 24 stops 13.9 cm away. Shot 24
+meets the 15 cm line and no more: the film's cue ball leaves a red 35.3 to 35.7 degrees off its
+line and brushes past the next red, its line 33 to 39 mm from that red's centre, to run on
+12 cm; ours turns about 34 degrees, meets that red nearly full (its line about 1 cm from the
+centre) and stops by it. No strike tried does otherwise, nor does putting the two reds it
+splits touching.
+
+Where the other balls come to rest is fitted too, weakly and after the cue ball's stop, which
+that second search may leave no further off than 5 cm or than the first left it. The furthest
+any rests from the film's is 22.8 cm, the black in shot 1 (before these were fitted: 40.8 cm, a
+red in shot 14); after it come 10.3 and 10.0 cm in shot 14 and 8.2 in shot 24. Shot 14 pots the
+black and opens the pack, and how a pack opens turns on a hair, so its strike and its eight
+reds, each within 3 mm of where it was measured, were searched by trial for the opening most
+like the film's (10,000 trials from each of three seeds, the best kept). Those eight are the
+only balls in the break not where they were measured. Its cue ball now meets the three reds
+the film's met, in the film's order. The report's "Fitted again" sets each shot of this round
+beside what it was.
+
+What the fit is told by hand is `fit_hand.json` in the same folder: the potted ball's run where
+the tracker lost it, the cushions a cutaway's own camera shows (shot 13's top cushion with its
+place and time, measured off that camera's frames), and shot 14's search.
 
     uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json [--only=24] [--judge]
 

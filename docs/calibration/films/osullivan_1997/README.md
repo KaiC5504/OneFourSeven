@@ -144,7 +144,7 @@ also has:
     when the strike was not seen, where the one ball gone afterwards does not say, and in a
     shot seen whole, when it is not the first ball the cue ball met.
 
-## The fit: `fit_hand.json`, `fit.json`, `fit_report.md`
+## The fit: `fit_hand.json`, `fit.json`, `fit_before.json`, `fit_report.md`
 
 `tools/film/write_break.py` fits each shot on the committed table (the design's 7.2;
 `docs/calibration/targets.md`, "The filmed break") and writes the fixtures
@@ -152,7 +152,7 @@ also has:
 
     uv run tools/film/write_break.py docs/calibration/films/osullivan_1997 core/data/breaks/osullivan_1997.json [--only=24] [--judge]
 
-`fit_hand.json` is what the fit is told by hand, and the only one of the three to edit. Under
+`fit_hand.json` is what the fit is told by hand, and the only one of these files to edit. Under
 `shots`, by shot number, any of:
 
 - `object_heading_deg`: the potted ball's run, where the tracker could not follow it and it was
@@ -186,3 +186,8 @@ directions that drop the potted ball is sent).
 A shot fitted again (`--only`) replaces its fixture and its line, unless it now misses a required
 point or is loose where the kept fit was neither (`--force` writes it all the same). `--judge` fits
 nothing: every fixture's strike is played again and the two files rewritten.
+
+`fit_before.json` is `fit.json`'s lines as they stood before the last round of refits, cut to
+what is compared: with it there, the report's "Fitted again" sets each shot whose strike or stop
+has changed beside what it was. `--keep-before` writes it from `fit.json` and does nothing else;
+run it before fitting shots again.
