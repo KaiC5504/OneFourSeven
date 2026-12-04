@@ -415,3 +415,14 @@ on its Wi-Fi). The link server running so his session's logs reach the PC.
   Left there: C15 and the film and tracker tests on the refits, the nine earlier films refitted
   byte-identical, shot 24's hint against its new strike, the numbers in `targets.md`'s filmed
   break section, the before and after table, the WIP marks.
+- Film fixes merged (fcd1f58, 2026-12-04): 36 of 36 meet the standard, none loose; the stop
+  0.9 cm off at the median, 13.9 at the worst (shot 24); the furthest other ball 22.8 cm (shot
+  1's black), was 40.8. C15 0 failures, film fit tests 78, tracker tests 26, the nine earlier
+  films byte-identical, no hint changed. `fit_report.md` has "Fitted again" (from
+  `fit_before.json`, written by `write_break.py --keep-before`).
+- Quick gate on fcd1f58 with the PC quiet: every lane passes (Godot 1044 of 1044;
+  `break_off_worst` 1,933 us median with the gate's own lanes running beside it).
+- `tools/play_practice.py` on fcd1f58: every row driven, the 36 watched to "147", shots 1, 18
+  and 36 taken as the player, a solo frame to the final black (739 decisions judged again, 0
+  differences, 695 rewinds), the log clean. 14 pictures in `build/gate/practice`.
+- Third phone build 2612041235 (fcd1f58), confirmed on the iPhone. Worktrees all removed.
